@@ -1,0 +1,7 @@
+{
+  "schema": "ego_sim.reference_gallery.v1",
+  "workflow_run": "../runs/my-room-contact",
+  "episodes": ["task-01", "task-02", "task-03"],
+  "default_episode": "task-01",
+  "render": {"fps": 6, "width": 384}
+}

@@ -1,0 +1,39 @@
+# Private captures, licensed assets and generated evidence stay local.
+/fig/
+/video/
+/data/
+/inputs/
+/runs/
+/results/
+/models/
+/third_party/
+/maintenance/
+/release/
+/.trash/
+/configs/viewer-default.json
+/configs/desk-chairs-demo.json
+/configs/*.local.json
+
+# Environments, caches and build products.
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+/build/
+/dist/
+.coverage
+htmlcov/
+
+# Local agent/account configuration and credentials.
+/.agents/
+/.codex/
+/.aws/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store

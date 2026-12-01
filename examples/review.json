@@ -1,0 +1,9 @@
+{
+  "reviewer": "replace-with-your-reviewer-id",
+  "decision": "reject",
+  "comparison_sha256": "replace-with-sha256-of-the-inspected-comparison.jpg",
+  "review_sha256": "replace-with-sha256-of-the-inspected-review.json",
+  "observations": [
+    "Example only: replace with the exact inspected image, region, failure and proposed next action."
+  ]
+}

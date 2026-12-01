@@ -1,0 +1,112 @@
+"""Source-timestamped event evidence and conservative contact interval contracts."""
+import argparse
+from html import escape
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from .photo_pipeline import write_json
+from .scene_diagnostics import read_json, sha256
+from .scene_diagnostics import read_npz
+
+
+def source_files(cfg):
+    paths = set()
+    for video in cfg['videos']:
+        paths.update((Path(video['hand_geometry'])/'frames').glob('*.npz'))
+        paths.add(Path(video['hand_geometry'])/'inference.json')
+    return paths
+
+
+def prepare(request, output):
+    cfg = read_json(request); output.mkdir(parents=True, exist_ok=False)
+    stride = int(cfg.get('events', {}).get('sheet_stride', 2))
+    if stride < 1: raise ValueError('Positive sheet stride required')
+    episodes = []; sections = []
+    for video in cfg['videos']:
+        root = Path(video['hand_geometry'])
+        info = read_json(root/'inference.json')
+        if info['source_sha256'] != sha256(video['path']):
+            raise ValueError('Geometry cache belongs to another source video')
+        rows = []; tiles = []
+        files = sorted((root/'frames').glob('*.npz'))
+        for i, p in enumerate(files):
+            d = read_npz(p)
+            row = dict(index=i, time_s=float(d['t']), source=str(p.resolve()), sha256=sha256(p))
+            rows.append(row)
+            if i % stride == 0 or i == len(files)-1:
+                tile = Image.new('RGB', (384, 250), '#19232b')
+                tile.paste(Image.fromarray(d['rgb']).resize((384, 224)))
+                ImageDraw.Draw(tile).text((5, 228), f'{video["id"]} index={i} t={row["time_s"]:.3f}s', fill='white')
+                tiles.append(tile)
+        sheet = Image.new('RGB', (384*6, 250*((len(tiles)+5)//6)), '#19232b')
+        for i, tile in enumerate(tiles): sheet.paste(tile, ((i%6)*384, (i//6)*250))
+        name = video['id']+'.jpg'; sheet.save(output/name, quality=94)
+        episodes.append(dict(id=video['id'], rows=rows, sheet=name, sheet_sha256=sha256(output/name)))
+        sections.append(f'<h2>{escape(video["id"])}</h2><img width="100%" src="{escape(name)}">')
+    write_json(output/'observations.json', dict(schema='ego_sim.event_observations.v1', episodes=episodes))
+    write_json(output/'review.json', dict(automatic_gates_passed=False, audit_only=True,
+        scope='source event inspection; no event labels inferred automatically', episodes=len(episodes), issues=[]))
+    (output/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Source event evidence</title>'+''.join(sections))
+
+
+EVENTS = ('first_contact', 'lift_off', 'set_down', 'release')
+
+
+def compile_events(annotations, observations, output):
+    """Brackets refer to original observed frames; never invent an exact onset."""
+    labels = read_json(annotations); source = read_json(observations/'observations.json')
+    if labels['observations_sha256'] != sha256(observations/'observations.json'):
+        raise ValueError('Event annotations refer to different observations')
+    sources = {v['id']:v for v in source['episodes']}; episodes = []
+    if {e['id'] for e in labels['episodes']} != set(sources) or len(labels['episodes']) != len(sources):
+        raise ValueError('Annotate every episode exactly once')
+    for ep in labels['episodes']:
+        src = sources[ep['id']]
+        if (ep.get('sheet_sha256') != src['sheet_sha256'] or
+                sha256(observations/src['sheet']) != src['sheet_sha256']):
+            raise ValueError('Event review must bind the source contact sheet')
+        if ep['acting_hand'] not in ('left', 'right', 'both', 'unknown'):
+            raise ValueError('Explicit source-reviewed hand required')
+        if not ep.get('reviewer') or not ep.get('observations'):
+            raise ValueError('Event review requires reviewer and observations')
+        events = {}; previous = -np.inf
+        for name in EVENTS:
+            entry = ep['events'][name]
+            if entry is None:
+                events[name] = dict(status='unobserved', time_interval_s=None)
+                continue
+            a, b = entry['source_indices']
+            if entry.get('confidence') not in ('low', 'medium', 'high') or not entry.get('observation'):
+                raise ValueError('Event confidence and visual observation required')
+            if not 0 <= a <= b < len(src['rows']): raise ValueError('Invalid source bracket')
+            lo, hi = [src['rows'][i]['time_s'] for i in (a, b)]
+            if lo < previous: raise ValueError('Event brackets must follow task order')
+            previous = lo
+            evidence = []
+            for i in (a, b):
+                frame = src['rows'][i]
+                if sha256(frame['source']) != frame['sha256']: raise ValueError('Source evidence changed')
+                evidence.append(frame)
+            events[name] = dict(status='source_visual_bracket', time_interval_s=[lo, hi],
+                confidence=entry['confidence'], evidence=evidence, observation=entry['observation'])
+        touch, release = [events[n]['time_interval_s'] for n in ('first_contact', 'release')]
+        certain = [touch[1], release[0]] if touch and release and touch[1] < release[0] else None
+        episodes.append(dict(ep, events=events, contact_certain_interval_s=certain,
+            event_times_are_exact=False, source_video_sha256=labels.get('video_sha256', {}).get(ep['id'])))
+    result = dict(schema='ego_sim.interaction_events.v1', episodes=episodes,
+        annotations_sha256=sha256(annotations), observations=str((observations/'observations.json').resolve()),
+        observations_sha256=sha256(observations/'observations.json'),
+        limitations=['Visual event brackets, not force measurements.',
+                    'No carrying hand or event inferred from reconstructed wrist-object distance.'])
+    write_json(output, result)
+    return result
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__); s = p.add_subparsers(dest='action', required=True)
+    for action, names in [('prepare', ['request', 'output']), ('compile_events', ['annotations', 'observations', 'output'])]:
+        q = s.add_parser(action)
+        for name in names: q.add_argument(name, type=Path)
+    args = vars(p.parse_args()); action = args.pop('action'); globals()[action](**args)

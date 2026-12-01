@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ego-sim"
+version = "0.1.0"
+description = "Agent-operated mesh reconstruction and hand-object reference workflows for mjlab"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["numpy>=1.26,<3", "Pillow>=10", "scipy>=1.14"]
+
+[project.optional-dependencies]
+geometry = ["trimesh>=4", "opencv-python-headless==4.11.0.86", "open3d-cpu==0.19.0", "av==18.1.1", "matplotlib>=3.8"]
+sim = ["mjlab==1.6.0", "imageio-ffmpeg>=0.5", "coacd==1.0.14", "trimesh>=4", "opencv-python-headless==4.11.0.86"]
+test = ["pytest>=8"]
+
+[project.scripts]
+ego-sim = "ego_sim.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/LYtingN/Ego-Sim"
+Issues = "https://github.com/LYtingN/Ego-Sim/issues"
+
+[tool.setuptools]
+packages = ["ego_sim"]
+include-package-data = false

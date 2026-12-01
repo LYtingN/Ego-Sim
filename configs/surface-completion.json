@@ -1,0 +1,13 @@
+{
+  "voxel_size": 0.008,
+  "truncation": 0.04,
+  "depth_min": 0.1,
+  "depth_max": 5.0,
+  "target_triangles": 240000,
+  "agreement_absolute": 0.035,
+  "agreement_relative": 0.035,
+  "maximum_conflict_fraction": 0.34,
+  "hole_max_diameter": 0.15,
+  "hole_max_edges": 64,
+  "hole_planarity_ratio": 0.05
+}

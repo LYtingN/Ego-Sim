@@ -1,0 +1,125 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "my-room",
+  "photo_reference": "../runs/my-room-photo/scene",
+  "videos": [
+    {
+      "id": "task-01",
+      "path": "../video/task-01.mp4",
+      "split": "fit",
+      "hand_geometry": "../runs/my-motion-inference/task-01/geometry",
+      "hand_decoded": "../runs/my-motion-inference/task-01/hands",
+      "object_observations": "../runs/my-object-observations/task-01"
+    },
+    {
+      "id": "task-02",
+      "path": "../video/task-02.mp4",
+      "split": "fit",
+      "hand_geometry": "../runs/my-motion-inference/task-02/geometry",
+      "hand_decoded": "../runs/my-motion-inference/task-02/hands",
+      "object_observations": "../runs/my-object-observations/task-02"
+    },
+    {
+      "id": "task-03",
+      "path": "../video/task-03.mp4",
+      "split": "validation",
+      "hand_geometry": "../runs/my-motion-inference/task-03/geometry",
+      "hand_decoded": "../runs/my-motion-inference/task-03/hands",
+      "object_observations": "../runs/my-object-observations/task-03"
+    }
+  ],
+  "runtimes": {
+    "hand_python": "../.venv-hand/bin/python",
+    "vision_python": "../.venv-map/bin/python",
+    "sim_python": "../.venv-sim/bin/python"
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "surface_contact",
+  "baseline_scene": "../runs/my-task-trajectory/revisions/000",
+  "default_episode": "task-01",
+  "surface_contact": {
+    "episodes": [
+      "task-01",
+      "task-02",
+      "task-03"
+    ],
+    "events": "../inputs/my-room/events.json",
+    "mano": "../models/mano/MANO_RIGHT.pkl",
+    "dexagent_root": "../third_party/DexAgent",
+    "contactopt_provenance": "../licenses/ContactOpt/INTEGRATION.json",
+    "contactopt_license": "../licenses/ContactOpt/LICENSE",
+    "sample_hz": 20,
+    "control_hz": 4,
+    "sdf_resolution": 80,
+    "heldout_every": 5,
+    "heldout_offset": 2,
+    "device": "cpu",
+    "threads": 2,
+    "iterations": 160,
+    "learning_rate": 0.025,
+    "patch_vertices": 12,
+    "max_wrist_shift_m": 0.12,
+    "max_root_angle_rad": 0.6,
+    "max_finger_angle_rad": 0.9,
+    "max_object_shift_m": 0.08,
+    "contact_sigma_m": 0.008,
+    "penetration_sigma_m": 0.002,
+    "penetration_slack_m": 0.0005,
+    "penetration_weight": 6.0,
+    "capsule_weight": 0.1,
+    "image_weight": 0.5,
+    "image_sigma_px": 10.0,
+    "acceleration_sigma_m_s2": 3.0,
+    "slip_sigma_m_s": 0.08,
+    "angle_prior_rad": 0.6,
+    "wrist_prior_m": 0.08,
+    "object_prior_m": 0.03,
+    "correspondence_refresh": 20,
+    "collision_geom_prefixes": [
+      "table_0/",
+      "table_1/",
+      "chair_0/",
+      "floor/",
+      "container_0/"
+    ],
+    "gates": {
+      "contact_gap_p90_m": 0.015,
+      "penetration_m": 0.003,
+      "skin_speed_m_s": 1.5,
+      "slip_p90_m_s": 0.06,
+      "heldout_image_median_px": 20.0,
+      "contact_normal_opposition_p10": 0.2,
+      "heldout_object_iou_median": 0.65,
+      "object_iou_regression": 0.02
+    },
+    "time_budget_s": 180,
+    "orientation_prior": "video",
+    "joint_fit": {
+      "contact_axis_local": [
+        0,
+        0,
+        1
+      ],
+      "max_object_angle_rad": 0.5,
+      "object_angle_prior_rad": 0.3,
+      "anchor_sigma_m": 0.015,
+      "anchor_weight": 2.0,
+      "opposition_margin": 0.3,
+      "opposition_weight": 4.0,
+      "silhouette_resolution": 48,
+      "silhouette_softness_px": 1.0,
+      "silhouette_weight": 10.0,
+      "pose_prior_weight": 0.3
+    },
+    "fit_workers": 2
+  },
+  "investigation": {
+    "id": "my-room-contact",
+    "candidate": 1,
+    "max_candidates": 3
+  }
+}

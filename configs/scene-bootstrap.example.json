@@ -1,0 +1,113 @@
+{
+  "schema": "ego_sim.scene_bootstrap.v1",
+  "scene_id": "new-room",
+  "photos": "../data/new-room/photos",
+  "inventory_samples": 16,
+  "photo": {
+    "backend": "pi4",
+    "profile": "photo-pi4.json",
+    "checkpoint": "../models/pi4/model.safetensors",
+    "repo": "../third_party/Pi4"
+  },
+  "videos": [
+    {
+      "id": "view-a",
+      "path": "../data/new-room/video/a.mp4",
+      "split": "fit",
+      "background_intervals_s": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "view-b",
+      "path": "../data/new-room/video/b.mp4",
+      "split": "fit",
+      "background_intervals_s": [
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "view-c",
+      "path": "../data/new-room/video/c.mp4",
+      "split": "validation",
+      "background_intervals_s": [
+        [
+          0,
+          3
+        ]
+      ]
+    }
+  ],
+  "runtimes": {
+    "vision_python": "../.venv-map/bin/python",
+    "depth_python": "../.venv-moge/bin/python",
+    "sim_python": "../.venv-sim/bin/python",
+    "photo_python": "../.venv-pi4/bin/python"
+  },
+  "fusion": {
+    "max_views_per_video": 2,
+    "threads": 4,
+    "segmentation": {
+      "labels": [
+        "hand",
+        "arm",
+        "person",
+        "moving object"
+      ],
+      "registration_exclude": [
+        "hand",
+        "arm",
+        "person",
+        "moving object"
+      ],
+      "fusion_exclude": [
+        "hand",
+        "arm",
+        "person",
+        "moving object"
+      ],
+      "checkpoint": "../models/sam2/sam2.1_hiera_tiny.pt",
+      "threshold": 0.25,
+      "dilation_px": 4,
+      "fusion_keep": [],
+      "hard_exclude": [
+        "hand",
+        "arm",
+        "person",
+        "moving object"
+      ]
+    },
+    "depth": {
+      "checkpoint": "../models/moge-3-vitl/model.pt",
+      "device": "cpu",
+      "resolution_level": 0,
+      "refine_steps": 0
+    },
+    "registration": {
+      "features_per_view": 5000,
+      "min_reference_views": 2,
+      "min_matches": 30,
+      "min_inliers": 18,
+      "reprojection_px": 6,
+      "validation_px": 10,
+      "max_image_size": 960
+    },
+    "fusion": {
+      "voxel_size": 0.008,
+      "truncation": 0.04,
+      "target_triangles": 180000,
+      "hole_max_diameter": 0
+    },
+    "limits": {
+      "max_candidate_attempts": 3,
+      "metric_scale_measured": false,
+      "dynamic_grasp_required": false
+    }
+  }
+}

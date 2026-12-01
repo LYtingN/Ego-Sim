@@ -1,0 +1,41 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "pipeline": "rigid_motion",
+  "scene_id": "my-room",
+  "photo_reference": "../runs/my-photo-reference",
+  "baseline_scene": "../runs/my-three-point-workflow/revisions/000",
+  "videos": [
+    {
+      "id": "pick-place-01",
+      "path": "../video/my-task.mp4",
+      "split": "fit"
+    }
+  ],
+  "rigid_motion": {
+    "registration": "../runs/my-three-point-workflow/operations/motion.register/000",
+    "inference": "../runs/my-motion-inference",
+    "checkpoint": "../models/sam2/sam2.1_hiera_tiny.pt",
+    "target_label": "can",
+    "shape_backend": "cylinder",
+    "seed_views": 6,
+    "detection_threshold": 0.25,
+    "device": "cpu",
+    "threads": 4,
+    "validation_stride": 5,
+    "max_gap_s": 0.65,
+    "smoothing_sigma_s": 0.06,
+    "min_silhouette_iou": 0.72,
+    "min_coverage": 0.65,
+    "min_validation_iou": 0.65,
+    "min_native_iou": 0.6
+  },
+  "runtimes": {
+    "vision_python": "../.venv-map/bin/python",
+    "sim_python": "../.venv-sim/bin/python"
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  }
+}

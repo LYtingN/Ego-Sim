@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/facebookresearch/ContactOpt",
+  "source": "https://raw.githubusercontent.com/facebookresearch/ContactOpt/main/contactopt/diffcontact.py",
+  "retrieved": "2026-12-01",
+  "license": "MIT",
+  "integration": "ego_sim/contactopt_kernel.py adapts the capsule distance and reciprocal contact mapping; explicit surface correspondences replace PyTorch3D KNN.",
+  "deepcontact_checkpoint_loaded": false,
+  "full_upstream_pipeline_installed": false,
+  "limitation": "No source commit was verified through the restricted network. The workflow freezes the local adapter bytes and this provenance file. Do not claim an unmodified or fully installed ContactOpt pipeline."
+}

@@ -1,0 +1,12 @@
+{
+  "image_size": 512,
+  "confidence_threshold": 0.05,
+  "confidence_filter": "official Pi4 geometry_confidence including depth-normal edges",
+  "seed": 0,
+  "mesh_min_views": 2,
+  "pointmap_camera": {"robust_iterations": 5, "huber_pixels": 3.0, "minimum_points": 100},
+  "manual_annotations": false,
+  "per_scene_tuning": false,
+  "shape_completion": false,
+  "scope": "Geometry-only Pi4 inference on all unordered photos; no motion or hand estimation"
+}

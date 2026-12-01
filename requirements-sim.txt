@@ -1,0 +1,6 @@
+mjlab==1.6.0
+imageio-ffmpeg>=0.5
+Pillow>=10
+scipy>=1.13
+coacd==1.0.14
+opencv-python-headless==4.11.0.86

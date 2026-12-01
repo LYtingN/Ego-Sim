@@ -1,0 +1,43 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "pipeline": "three_point",
+  "scene_id": "my-room",
+  "photo_reference": "../runs/my-room-photo",
+  "baseline_scene": "../runs/my-room-scene/revisions/000",
+  "videos": [
+    {
+      "id": "task-01",
+      "path": "../video/task-01.mp4",
+      "split": "fit"
+    }
+  ],
+  "runtimes": {
+    "vision_python": "../.venv-map/bin/python",
+    "motion_python": "../.venv-hand/bin/python",
+    "sim_python": "../.venv-sim/bin/python"
+  },
+  "motion": {
+    "weights": "../models/egohsi3r",
+    "repo": "../third_party/EgoHSI3R",
+    "mano": "../models/mano/MANO_RIGHT.pkl",
+    "size": 384,
+    "subsample": 8,
+    "reset_interval": 20,
+    "device": "cpu",
+    "threads": 4,
+    "workers": 1,
+    "output_fps": 30,
+    "max_hand_gap_s": 0.65,
+    "smoothing_sigma_s": 0.1,
+    "max_camera_gap_s": 1.0,
+    "static_surface_registration": {
+      "enabled": false
+    },
+    "object_mode": "scene_initialization"
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "sam2": {
+    "url": "https://github.com/facebookresearch/sam2",
+    "commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
+    "checkpoint": "https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt",
+    "license": "Apache-2.0"
+  },
+  "DexAgent": {
+    "url": "https://github.com/dexagent1/DexAgent",
+    "commit": "e29bdad8ed3e95b2c9ee2eea9044a6b4115ec633",
+    "status": "executed: native penetration verifier and collision geometry export; not the full DexAgent pipeline"
+  },
+  "CoACD": {
+    "url": "https://github.com/SarahWeiii/CoACD",
+    "version": "1.0.14",
+    "status": "executed: arbitrary mesh convex decomposition; U-shaped cavity test passed"
+  },
+  "GroundingDINO": {
+    "url": "https://huggingface.co/IDEA-Research/grounding-dino-tiny",
+    "model_revision": "a2bb814dd30d776dcf7e30523b00659f4f141c71",
+    "checkpoint_sha256": "1a2412ef99bd74bcd3c2a246fa1e48581f8889a1300c9051974741314fc042f3",
+    "transformers_version": "4.57.6",
+    "status": "executed on CPU and CUDA; automatic text-conditioned detections for SAM2"
+  },
+  "EgoHSI3R": {
+    "url": "https://github.com/pmz-enterprise/egohsi3r",
+    "commit": "2153d2658fe86a3ca1595b4335306390cb582ead",
+    "checkpoint": "https://www.modelscope.cn/models/QwenMaxPreview/egohsi3r",
+    "checkpoint_sha256": "c0a5d9a5b94d24e154cf1f19492b43f41731626de7871b501ec9dd77f956efc5",
+    "local_patch": "patches/egohsi3r-import-guard.patch",
+    "status": "Adapter for joint video camera and hand inference; upstream checkout and checkpoints installed separately.",
+    "license_note": "No top-level LICENSE found in the pinned checkout; consult upstream and its incorporated component terms. Code and weights are not redistributed here."
+  },
+  "MoGe-3": {
+    "url": "https://github.com/microsoft/MoGe",
+    "commit": "74fbce054ebed49800de42d0ad0e83495065719a",
+    "checkpoint": "Ruicheng/moge-3-vitl",
+    "checkpoint_sha256": "9b41b7b9f65ad80aab7ad686f5e9cc0d1fd33f1964022618dfbcd52fc1fb7925",
+    "status": "Adapter supports CPU base-network inference with refine_steps=0 and optional CUDA refinement.",
+    "local_patch": "patches/moge-v3-lazy-refiner.patch"
+  },
+  "Pi4": {
+    "url": "https://github.com/yyfz/Pi4",
+    "commit": "32dfbea9ce6268ea17446208a804710df9475c32",
+    "checkpoint": "yyfz233/Pi4",
+    "checkpoint_revision": "59f307317fb630c9c5a5aa635038d98ed106aaf5",
+    "checkpoint_sha256": "fefacac1fb3d23d33c628c41f40d3ce3be98ca064c271948371805db7b5a0e69",
+    "status": "Adapter for unordered photo geometry; current inference wrapper requires CUDA.",
+    "code_license": "CC-BY-NC-4.0",
+    "weights_license": "CC-BY-NC-4.0"
+  },
+  "ContactOpt": {
+    "url": "https://github.com/facebookresearch/ContactOpt",
+    "status": "Analytic capsule contact adapter only; no DeepContact checkpoint loaded",
+    "license": "licenses/ContactOpt/LICENSE",
+    "provenance": "licenses/ContactOpt/INTEGRATION.json"
+  },
+  "MANO": {
+    "asset": "models/mano/MANO_RIGHT.pkl",
+    "status": "Preserved licensed shape asset; not an inference backbone"
+  }
+}
