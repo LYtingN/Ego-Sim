@@ -1,4 +1,5 @@
 """Calibrated cameras, visual hand meshes and synchronized real/sim panels."""
+
 import mujoco
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -16,34 +17,44 @@ def update_camera(renderer, episode, frame, name="head/ego"):
     if "intrinsics_per_frame" not in episode:
         return
     from ego_sim.geometry.camera_model import native_intrinsics
+
     model = renderer._model
     index = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_CAMERA, name)
     if index < 0:
         raise ValueError(f"Missing calibrated camera {name}")
     width, height = episode["image_size"]
     scale = model.cam_sensorsize[index] / [width, height]
-    model.cam_intrinsic[index] = native_intrinsics(episode['intrinsics_per_frame'][frame],[width,height])*np.tile(scale,2)
+    model.cam_intrinsic[index] = native_intrinsics(episode["intrinsics_per_frame"][frame], [width, height]) * np.tile(
+        scale, 2
+    )
 
 
-def add_trail(scene,points,color):
+def add_trail(scene, points, color):
     """Native inspection overlay; never adds geometry to the physics model."""
-    for a,b in zip(points[:-1],points[1:]):
-        if not np.isfinite([a,b]).all() or np.linalg.norm(np.asarray(b)-a)<1e-7:continue
-        if scene.ngeom>=scene.maxgeom:break
-        geom=scene.geoms[scene.ngeom]
-        mujoco.mjv_initGeom(geom,mujoco.mjtGeom.mjGEOM_LINE,np.zeros(3),np.zeros(3),np.eye(3).ravel(),np.asarray(color,float))
-        mujoco.mjv_connector(geom,mujoco.mjtGeom.mjGEOM_LINE,2.,a,b);scene.ngeom+=1
+    for a, b in zip(points[:-1], points[1:]):
+        if not np.isfinite([a, b]).all() or np.linalg.norm(np.asarray(b) - a) < 1e-7:
+            continue
+        if scene.ngeom >= scene.maxgeom:
+            break
+        geom = scene.geoms[scene.ngeom]
+        mujoco.mjv_initGeom(
+            geom, mujoco.mjtGeom.mjGEOM_LINE, np.zeros(3), np.zeros(3), np.eye(3).ravel(), np.asarray(color, float)
+        )
+        mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_LINE, 2.0, a, b)
+        scene.ngeom += 1
 
 
 def update_hand_meshes(renderer, episode, frame):
     from ego_sim.motion.playback import hand_surface
+
     model = renderer._model
     for side, name in enumerate(("left", "right")):
         mesh_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_MESH, f"mano_{name}")
         if mesh_id < 0:
             continue
         geom_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, f"mano_{name}")
-        track,faces=hand_surface(episode,side);vertices=track[frame]
+        track, faces = hand_surface(episode, side)
+        vertices = track[frame]
         valid = np.isfinite(vertices).all()
         model.geom_rgba[geom_id, 3] = float(valid)
         if not valid:
@@ -51,7 +62,7 @@ def update_hand_meshes(renderer, episode, frame):
         rotation = Rotation.from_quat(model.mesh_quat[mesh_id], scalar_first=True).as_matrix()
         local = (vertices - model.mesh_pos[mesh_id]) @ rotation
         start, count = model.mesh_vertadr[mesh_id], model.mesh_vertnum[mesh_id]
-        model.mesh_vert[start:start+count] = local
+        model.mesh_vert[start : start + count] = local
         normals = np.zeros_like(local)
         cross = np.cross(local[faces[:, 1]] - local[faces[:, 0]], local[faces[:, 2]] - local[faces[:, 0]])
         for j in range(3):
@@ -59,11 +70,11 @@ def update_hand_meshes(renderer, episode, frame):
         normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
         # MuJoCo may split normals at creases, so use its face-normal mapping.
         face_start = model.mesh_faceadr[mesh_id]
-        compiled_faces = model.mesh_face[face_start:face_start+len(faces)]
-        normal_ids = model.mesh_facenormal[face_start:face_start+len(faces)]
+        compiled_faces = model.mesh_face[face_start : face_start + len(faces)]
+        normal_ids = model.mesh_facenormal[face_start : face_start + len(faces)]
         normal_start = model.mesh_normaladr[mesh_id]
-        model.mesh_normal[normal_start+normal_ids.ravel()] = normals[compiled_faces.ravel()]
-        model.geom_rbound[geom_id] = max(2., float(np.linalg.norm(local, axis=1).max()))
+        model.mesh_normal[normal_start + normal_ids.ravel()] = normals[compiled_faces.ravel()]
+        model.geom_rbound[geom_id] = max(2.0, float(np.linalg.norm(local, axis=1).max()))
         mujoco.mjr_uploadMesh(model, renderer.renderer._mjr_context, mesh_id)
 
 
@@ -99,71 +110,86 @@ class ComparisonView:
     def __init__(self, demo, run, viewer_port):
         self.demo, self.run = demo, run
         from ego_sim.viewer.splats import SceneAppearance
-        self.appearance=SceneAppearance(demo.cfg,run)
-        self.input_kind = demo.cfg.get('comparison_input_kind', 'video')
-        self.payload, self.version = b'{}', 0
-        source_width,source_height=map(int,demo.episode['image_size'])
-        self.render_size=(480,round(480*source_height/source_width))
-        cfg = replace(demo.env.cfg.viewer, width=self.render_size[0], height=self.render_size[1],
-                      geom_group=(1,1,0,1,0,1), site_group=(0,0,0,0,0,0), enable_shadows=True)
+
+        self.appearance = SceneAppearance(demo.cfg, run)
+        self.input_kind = demo.cfg.get("comparison_input_kind", "video")
+        self.payload, self.version = b"{}", 0
+        source_width, source_height = map(int, demo.episode["image_size"])
+        self.render_size = (480, round(480 * source_height / source_width))
+        cfg = replace(
+            demo.env.cfg.viewer,
+            width=self.render_size[0],
+            height=self.render_size[1],
+            geom_group=(1, 1, 0, 1, 0, 1),
+            site_group=(0, 0, 0, 0, 0, 0),
+            enable_shadows=True,
+        )
         self.renderer = OffscreenRenderer(demo.sim.mj_model, cfg, demo.scene)
         self.renderer.initialize()
-        self.renderer._opt.geomgroup[:] = [1,1,0,1,0,1]
-        self.renderer._opt.geomgroup[2]=demo.cfg.get('render_background_mesh',False)
+        self.renderer._opt.geomgroup[:] = [1, 1, 0, 1, 0, 1]
+        self.renderer._opt.geomgroup[2] = demo.cfg.get("render_background_mesh", False)
         self.renderer._opt.sitegroup[:] = 0
         owner = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
-                if self.path.split('?')[0] == '/frame.json':
-                    body, kind = owner.payload, 'application/json'
-                elif self.path == '/':
-                    page = PAGE.replace('VIEWER_PORT', str(viewer_port))
-                    if owner.input_kind == 'photos':
-                        page = page.replace('原视频', '输入照片')
-                    body, kind = page.encode(), 'text/html; charset=utf-8'
+                if self.path.split("?")[0] == "/frame.json":
+                    body, kind = owner.payload, "application/json"
+                elif self.path == "/":
+                    page = PAGE.replace("VIEWER_PORT", str(viewer_port))
+                    if owner.input_kind == "photos":
+                        page = page.replace("原视频", "输入照片")
+                    body, kind = page.encode(), "text/html; charset=utf-8"
                 else:
                     self.send_error(404)
                     return
                 self.send_response(200)
-                self.send_header('Content-Type',kind)
-                self.send_header('Content-Length',str(len(body)))
-                self.send_header('Cache-Control','no-store')
+                self.send_header("Content-Type", kind)
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(body)
 
             def log_message(self, *_):
                 pass
 
-        self.http = ThreadingHTTPServer(('127.0.0.1',viewer_port+1),Handler)
-        self.thread = threading.Thread(target=self.http.serve_forever,daemon=True)
+        self.http = ThreadingHTTPServer(("127.0.0.1", viewer_port + 1), Handler)
+        self.thread = threading.Thread(target=self.http.serve_forever, daemon=True)
         self.thread.start()
-        self.url = f'http://127.0.0.1:{viewer_port+1}'
+        self.url = f"http://127.0.0.1:{viewer_port + 1}"
 
     @staticmethod
     def jpeg(pixels):
-        buf=BytesIO()
-        Image.fromarray(np.asarray(pixels,dtype=np.uint8)).save(buf,format='JPEG',quality=88)
+        buf = BytesIO()
+        Image.fromarray(np.asarray(pixels, dtype=np.uint8)).save(buf, format="JPEG", quality=88)
         return base64.b64encode(buf.getvalue()).decode()
 
-    def update(self, frame, mode='轨迹参考', physics_time=0.):
-        physics=mode=='自由物理'
-        image = self.run.parent/'capture/images'/f'{frame:06d}.jpg'
+    def update(self, frame, mode="轨迹参考", physics_time=0.0):
+        physics = mode == "自由物理"
+        image = self.run.parent / "capture/images" / f"{frame:06d}.jpg"
         if not image.exists():
             return
-        update_hand_meshes(self.renderer,self.demo.episode,frame)
-        update_camera(self.renderer,self.demo.episode,frame)
-        self.renderer._opt.geomgroup[3]=not physics
-        self.renderer._opt.geomgroup[4]=physics
-        self.renderer.update(self.demo.sim.data,camera='head/ego')
+        update_hand_meshes(self.renderer, self.demo.episode, frame)
+        update_camera(self.renderer, self.demo.episode, frame)
+        self.renderer._opt.geomgroup[3] = not physics
+        self.renderer._opt.geomgroup[4] = physics
+        self.renderer.update(self.demo.sim.data, camera="head/ego")
         rendered = self.appearance.render(self.renderer)
         with Image.open(image) as real:
-            rgb=np.asarray(real.convert('RGB').resize(self.render_size))
-        self.version+=1
-        self.payload=json.dumps({'version':self.version,'frame':int(frame),
-                                 'input_kind':self.input_kind,
-                                 'time':float(self.demo.episode['t'][frame]),'mode':mode,'physics_time':physics_time,
-                                 'real':self.jpeg(rgb),'sim':self.jpeg(rendered)}).encode()
+            rgb = np.asarray(real.convert("RGB").resize(self.render_size))
+        self.version += 1
+        self.payload = json.dumps(
+            {
+                "version": self.version,
+                "frame": int(frame),
+                "input_kind": self.input_kind,
+                "time": float(self.demo.episode["t"][frame]),
+                "mode": mode,
+                "physics_time": physics_time,
+                "real": self.jpeg(rgb),
+                "sim": self.jpeg(rendered),
+            }
+        ).encode()
 
     def close(self):
         self.http.shutdown()

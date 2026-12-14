@@ -23,8 +23,8 @@ class RigidEpisode:
             with np.load((run / self.cfg["background_asset_npz"]).resolve(), allow_pickle=False) as data:
                 self.episode.update({k: data[k] for k in ("bg_xyz", "bg_tri", "bg_uv", "bg_rgb")})
         for asset in scene_assets(self.cfg):
-            if 'asset_npz' in asset:
-                asset['asset_npz']=str((run/asset['asset_npz']).resolve())
+            if "asset_npz" in asset:
+                asset["asset_npz"] = str((run / asset["asset_npz"]).resolve())
         self.env = ManagerBasedRlEnv(environment_cfg(self.cfg, self.episode), device=device)
         self.env.reset()
         self.scene, self.sim = self.env.scene, self.env.sim
@@ -33,8 +33,9 @@ class RigidEpisode:
         self.prop = self.scene["object"]
         self.tip_targets = np.tile(PARK, (10, 1))
         self.first = int(np.flatnonzero(np.isfinite(self.episode["object"][:, 0, 0]))[0])
-        self.moving={a['name']:a for a in self.cfg.get('physical_scene',{}).get('moving_objects',[])}
-        for actor in self.moving.values():actor_poses(self.episode,actor,self.episode['t'][0])
+        self.moving = {a["name"]: a for a in self.cfg.get("physical_scene", {}).get("moving_objects", [])}
+        for actor in self.moving.values():
+            actor_poses(self.episode, actor, self.episode["t"][0])
         self.sim.forward()
 
     def tensor(self, vector):
@@ -48,24 +49,24 @@ class RigidEpisode:
         self.scene[key].write_mocap_pose_to_sim(self.tensor(np.r_[position, quat]))
 
     def step(self):
-        targets = self.tip_targets if self.cfg.get('hand_tracking', True) else np.empty(0)
+        targets = self.tip_targets if self.cfg.get("hand_tracking", True) else np.empty(0)
         self.env.step(self.tensor(targets))
 
     def observation(self):
         return self.prop.data.root_link_pos_w[0].detach().cpu().numpy().copy()
 
     def set_camera(self, camera):
-        head = camera @ np.asarray(self.cfg.get('camera_from_head', np.eye(4)))
-        self.move_marker('head', head[:3, 3], pose_vector(head)[3:])
+        head = camera @ np.asarray(self.cfg.get("camera_from_head", np.eye(4)))
+        self.move_marker("head", head[:3, 3], pose_vector(head)[3:])
 
     def set_tracking(self, i, reference=False, time=None):
         if reference:
-            stamp=self.episode['t'][i] if time is None else time
-            for name,actor in self.moving.items():
-                pose=actor_poses(self.episode,actor,stamp)[0]
-                if 'hinge' in actor:
-                    angle=np.interp(stamp,self.episode['t'],self.episode[actor['hinge']['angle_key']])
-                    self.scene[name].write_joint_state_to_sim(self.tensor([angle]),self.tensor([0.]))
+            stamp = self.episode["t"][i] if time is None else time
+            for name, actor in self.moving.items():
+                pose = actor_poses(self.episode, actor, stamp)[0]
+                if "hinge" in actor:
+                    angle = np.interp(stamp, self.episode["t"], self.episode[actor["hinge"]["angle_key"]])
+                    self.scene[name].write_joint_state_to_sim(self.tensor([angle]), self.tensor([0.0]))
                 else:
                     self.scene[name].write_root_link_pose_to_sim(self.tensor(pose_vector(pose)))
                     self.scene[name].write_root_link_velocity_to_sim(self.tensor(np.zeros(6)))
@@ -74,10 +75,10 @@ class RigidEpisode:
             self.move_marker("head", head[:3, 3], pose_vector(head)[3:])
         else:
             self.move_marker("head", PARK)
-        if not self.cfg.get('hand_tracking', True):
-            if self.cfg.get('three_point_tracking'):
-                for side, joints in zip(('left','right'), self.episode['hands'][i]):
-                    self.move_marker(f'{side}_0', joints[0] if np.isfinite(joints[0]).all() else PARK)
+        if not self.cfg.get("hand_tracking", True):
+            if self.cfg.get("three_point_tracking"):
+                for side, joints in zip(("left", "right"), self.episode["hands"][i]):
+                    self.move_marker(f"{side}_0", joints[0] if np.isfinite(joints[0]).all() else PARK)
             return
         for side, joints in zip(("left", "right"), self.episode["hands"][i]):
             for j, xyz in enumerate(joints):
@@ -87,9 +88,7 @@ class RigidEpisode:
                     index = (0 if side == "left" else 5) + FINGERTIPS.index(j)
                     self.tip_targets[index] = position
                     if reference:
-                        self.scene[name].write_joint_state_to_sim(
-                            self.tensor(position), self.tensor([0.0, 0.0, 0.0])
-                        )
+                        self.scene[name].write_joint_state_to_sim(self.tensor(position), self.tensor([0.0, 0.0, 0.0]))
                 else:
                     self.move_marker(name, position)
 
@@ -116,8 +115,8 @@ class RigidEpisode:
 
     def contact_check(self):
         """Drop the prop on the support, then displace it with one kinematic fingertip."""
-        if not self.cfg.get('hand_tracking', True):
-            raise ValueError('This contact check requires fingertip actuators')
+        if not self.cfg.get("hand_tracking", True):
+            raise ValueError("This contact check requires fingertip actuators")
         dx, _, height = self.cfg["object"]["size_m"]
         rest = height / 2
         self.set_object([0, 0, rest + 0.07, 1, 0, 0, 0])

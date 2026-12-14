@@ -30,8 +30,9 @@ def download(url, target, size, sha256, workers=4, timeout=120):
         for attempt in range(10):
             try:
                 separator = "&" if "?" in url else "?"
-                request = urllib.request.Request(url + separator + f"egosim_chunk={lo}",
-                                                  headers={"Range": f"bytes={lo}-{hi}"})
+                request = urllib.request.Request(
+                    url + separator + f"egosim_chunk={lo}", headers={"Range": f"bytes={lo}-{hi}"}
+                )
                 with urllib.request.urlopen(request, timeout=timeout) as response:
                     if response.status != 206:
                         raise ValueError("Server did not honor byte range")

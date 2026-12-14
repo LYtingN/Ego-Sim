@@ -37,9 +37,7 @@ class FingertipTargets(ActionTerm):
             changed = (old == self.park).all(-1) != (new == self.park).all(-1)
             if changed.any():
                 ids = changed.nonzero().flatten()
-                self._env.scene[key].write_joint_state_to_sim(
-                    new[ids], torch.zeros_like(new[ids]), env_ids=ids
-                )
+                self._env.scene[key].write_joint_state_to_sim(new[ids], torch.zeros_like(new[ids]), env_ids=ids)
         self.targets.copy_(actions)
 
     def reset(self, env_ids=None):
@@ -62,28 +60,33 @@ def prop_pose(env):
 
 
 def environment_cfg(cfg, episode):
-    parts=10 if cfg.get('hand_tracking',True) else 0
+    parts = 10 if cfg.get("hand_tracking", True) else 0
     for asset in scene_assets(cfg):
-        if asset.get('asset_npz'):
-            with np.load(asset['asset_npz'],allow_pickle=False) as mesh:
-                parts+=sum(k.startswith('collision_vertices_') for k in mesh.files)
-        elif asset.get('shape','none')!='none':parts+=1
-    physics=cfg.get('physics',{});contacts=physics.get('max_contacts',max(128,8*parts))
+        if asset.get("asset_npz"):
+            with np.load(asset["asset_npz"], allow_pickle=False) as mesh:
+                parts += sum(k.startswith("collision_vertices_") for k in mesh.files)
+        elif asset.get("shape", "none") != "none":
+            parts += 1
+    physics = cfg.get("physics", {})
+    contacts = physics.get("max_contacts", max(128, 8 * parts))
     return ManagerBasedRlEnvCfg(
         scene=make_scene(cfg, episode),
         sim=SimulationCfg(
-            mujoco=MujocoCfg(timestep=cfg.get('physics',{}).get('timestep_s',.002 if cfg.get('physical_scene') else .005),
-                            cone="elliptic", impratio=10,gravity=tuple(cfg.get('physics',{}).get('gravity',[0,0,-9.81]))),
+            mujoco=MujocoCfg(
+                timestep=cfg.get("physics", {}).get("timestep_s", 0.002 if cfg.get("physical_scene") else 0.005),
+                cone="elliptic",
+                impratio=10,
+                gravity=tuple(cfg.get("physics", {}).get("gravity", [0, 0, -9.81])),
+            ),
             nconmax=contacts,
-            njmax=physics.get('max_constraints',max(384,4*contacts))
+            njmax=physics.get("max_constraints", max(384, 4 * contacts)),
         ),
         decimation=1,
         episode_length_s=60,
-        actions=({"fingertips": FingertipTargetsCfg(entity_name=TIP_NAMES[0])}
-                 if cfg.get('hand_tracking', True) else {}),
-        observations={
-            "actor": ObservationGroupCfg(terms={"object_pose": ObservationTermCfg(func=prop_pose)})
-        },
+        actions=(
+            {"fingertips": FingertipTargetsCfg(entity_name=TIP_NAMES[0])} if cfg.get("hand_tracking", True) else {}
+        ),
+        observations={"actor": ObservationGroupCfg(terms={"object_pose": ObservationTermCfg(func=prop_pose)})},
         viewer=ViewerConfig(
             origin_type=ViewerConfig.OriginType.WORLD,
             distance=cfg.get("viewer", {}).get("distance", 1.15),
