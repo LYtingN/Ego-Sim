@@ -275,6 +275,12 @@ class RobotGeometryTests(unittest.TestCase):
             self.assertEqual(list(model.geom_group), [1, 3, 1, 3])
             self.assertEqual(list(model.geom_contype), [0, 1, 0, 1])
             self.assertFalse(model.geom_conaffinity.any())
+            tinted = hand_spec(path, "right", visual_rgb=[0.1, 0.7, 0.6])[0].compile()
+            np.testing.assert_allclose(tinted.geom_rgba[[0, 2]], [[0.1, 0.7, 0.6, 1]] * 2)
+            np.testing.assert_array_equal(tinted.geom_rgba[[1, 3]], model.geom_rgba[[1, 3]])
+            np.testing.assert_array_equal(tinted.geom_contype, model.geom_contype)
+            with self.assertRaisesRegex(ValueError, "hand_rgb"):
+                hand_spec(path, "right", visual_rgb=[1, float("nan"), 0])
 
     def test_distances_use_colliders_and_preserve_missing_frames(self):
         import mujoco

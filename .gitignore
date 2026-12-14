@@ -1,6 +1,9 @@
 # Private captures, licensed assets and generated evidence stay local.
 /fig/
 /video/
+# Keep the personal room and hand footage out of bulk staging.
+/docs/demos/can.gif
+/docs/demos/can.mp4
 /data/
 /inputs/
 /runs/

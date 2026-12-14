@@ -20,10 +20,14 @@ HEAD_COLOR = (0.35, 0.65, 1.0, 1.0)
 SOURCE_COLOR = (1.0, 0.65, 0.27, 1.0)
 
 
-def hand_spec(path, side):
+def hand_spec(path, side, *, visual_rgb=None):
     """Construct the hand geometry for a reference preview."""
     import mujoco
 
+    if visual_rgb is not None:
+        rgb = np.asarray(visual_rgb, dtype=float)
+        if rgb.shape != (3,) or not np.all((0 <= rgb) & (rgb <= 1)):
+            raise ValueError("hand_rgb must contain three color components in [0, 1]")
     tree = ET.parse(path).getroot()
     wrist = copy.deepcopy(next(b for b in tree.iter("body") if b.get("name") == f"{side}_wrist_yaw_link"))
     wrist.set("pos", "0 0 0")
@@ -40,6 +44,8 @@ def hand_spec(path, side):
                 geom.set("contype", "0" if visual else "1")
                 geom.set("conaffinity", "0")
                 geom.set("group", "1" if visual else "3")
+                if visual and visual_rgb is not None:
+                    geom.set("rgba", " ".join(map(str, rgb)) + " 1")
                 geom.set("name", f"{body.get('name')}/{'visual' if visual else 'collision'}_{index}")
     names = {g.get("mesh") for g in wrist.iter("geom") if g.get("mesh")}
     xml = ET.Element("mujoco")
@@ -166,7 +172,8 @@ def render(request, output, preview=False):
     scene_cfg = read_json(scene_path)
     from ego_sim.viewer.splats import SceneAppearance
 
-    appearance = SceneAppearance(scene_cfg if cfg.get("render_background", False) else {}, scene_path.parent)
+    use_appearance = cfg.get("render_background", False) and cfg.get("use_gaussians", True)
+    appearance = SceneAppearance(scene_cfg if use_appearance else {}, scene_path.parent)
     sources = {request, reference_dir / "manifest.json", reference_dir / "g1-reference.npz", scene_path, donor}
     if appearance.gaussians:
         sources.add((scene_path.parent / scene_cfg["gaussian_asset_npz"]).resolve())
@@ -260,7 +267,7 @@ def render(request, output, preview=False):
     elif not primary:
         raise ValueError("Robot reference requires its primary task object")
     for side in ("left", "right"):
-        hand, meshes = hand_spec(donor, side)
+        hand, meshes = hand_spec(donor, side, visual_rgb=cfg.get("hand_rgb"))
         sources.update(meshes)
         spec.attach(hand, prefix=f"{side}/", frame=spec.worldbody.add_frame())
     if ego:
@@ -282,6 +289,12 @@ def render(request, output, preview=False):
             camera_rotation = Rotation.from_quat(camera_cfg["quaternion_wxyz"], scalar_first=True)
     frozen = {str(p): sha256(p) for p in sorted(sources)}
     model = spec.compile()
+    if "key_light_scale" in cfg:
+        scale = float(cfg["key_light_scale"])
+        if not np.isfinite(scale) or scale < 0:
+            raise ValueError("key_light_scale must be finite and nonnegative")
+        model.light_diffuse[0] *= scale
+        model.light_specular[0] *= scale
     data = mujoco.MjData(model)
     object_id = model.body("object").mocapid[0] if primary else None
     moving_ids = {name: model.body(name).mocapid[0] for name in moving}
@@ -308,7 +321,8 @@ def render(request, output, preview=False):
     path = tr["task_position"]
     trail_ids = np.linspace(0, len(task_t) - 1, min(180, len(task_t))).astype(int)
     fontpath = cfg.get("font", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
-    fonts = [ImageFont.truetype(fontpath, size) for size in (30, 21, 18)]
+    labels = not ego or cfg.get("show_labels", True)
+    fonts = [ImageFont.truetype(fontpath, size) for size in (30, 21, 18)] if labels else []
     output.mkdir(parents=True)
     write_json(output / "request.json", cfg)
 
@@ -415,7 +429,7 @@ def render(request, output, preview=False):
                         line(visual, centre - 0.05 * axis, centre + 0.05 * axis, 0.0015, TASK_COLOR)
                 canvas.paste(Image.fromarray(appearance.render(renderer)), (0 if panel == 0 else left_w, header))
             draw = ImageDraw.Draw(canvas)
-            if ego:
+            if ego and labels:
                 draw.rounded_rectangle((16, 16, 420, 65), radius=8, fill="#101b2b")
                 camera_label = (
                     "仿真第一视角 · 源视频相机" if source_camera is not None else "G1 头部相机 · 仿真第一视角"
@@ -428,7 +442,7 @@ def render(request, output, preview=False):
                     font=fonts[2],
                     fill="#b9cede",
                 )
-            else:
+            elif not ego:
                 draw.text((26, 10), "G1 / Dex3 · 保持任务抓握中心的 3D 参考", font=fonts[0], fill="#edf4ff")
                 subtitle = "抓握中心 XYZ 不变   /   腕部按手掌几何换算"
                 subtitle += "   /   head 独立适配" if head_requested else "   /   手部参考"
@@ -518,6 +532,8 @@ def render(request, output, preview=False):
             camera_mode=cfg.get("camera_mode", "head") if ego else "orbit",
             sampling="nearest robot source sample, shared by hands, primary object, moving actors and camera",
             background_representation="existing_textured_mesh" if cfg.get("render_background") else "scene_assets",
+            gaussian_appearance=appearance.gaussians is not None,
+            labels=labels,
             finger_closure="illustrative half-close template weighted by source contact",
             fps=fps,
             frames=len(times),

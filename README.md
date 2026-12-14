@@ -5,16 +5,37 @@
 Agent-operated reconstruction of mesh scenes and hand–object references from
 photos and egocentric videos, with versioned workflows and native mjlab checks.
 
+## 公开数据集演示
+
+从左到右依次是**实拍视频、人手与物体的仿真回放、G1/Dex3 手部参考**。点击动图可查看完整 MP4，包含外部视角和原视频时间。青绿色机械手按参考轨迹运动，手指闭合仅作示意。两个场景均未验证机器人自主抓取。
+
+### 拿起纸盒走向收纳箱 · [完整视频](docs/demos/carton.mp4)
+
+[![人从桌上拿起黄色纸盒，转身走向箱子](docs/demos/carton.gif)](docs/demos/carton.mp4)
+
+使用 [EgoHumanoid](examples/public-loco/egohumanoid/README.md) 单目视频。人手回放使用高斯背景，机器人视角使用纹理网格。转身时能看到未重建区域，纸盒进入箱内时的接触仍有遮挡。
+
+### 双手配合倾倒 · [完整视频](docs/demos/mug.mp4)
+
+[![左手倾斜容器，右手握杯，机器人视角只映射右手](docs/demos/mug.gif)](docs/demos/mug.mp4)
+
+[HOT3D](examples/public-loco/hot3d/README.md) 提供相机、手和物体标注。这里展示标注驱动的场景组装与右手持杯参考，机器人轨迹从约第 2 秒开始。装配和接触检查均未通过。
+
+[视频来源、许可与参考轨迹说明](docs/demos/README.md) · [已知结果与限制](#已知结果与限制) · [用 CPU 跑合成例子](#快速开始)
+
+## 工具与工作流
+
 项目展示名为 **Ego Sim**，Python 包名保持 `ego_sim`。适合将一个静态场景的多张照片、多个任务视频整理为可检查、可迭代、可在 mjlab 中回放的重建结果。
 
 项目仓库：[LYtingN/Ego-Sim](https://github.com/LYtingN/Ego-Sim)。
 
 从自己的照片和视频运行到接触参考，使用 [完整请求集](examples/contact-pipeline/plan.json) 和 [运行步骤](docs/contact_workflow.md#从新素材运行完整主线)。计划自动绑定上游产物；回放与 G1 导出共用参考选择入口，优先读取已存在的表面接触修复，并保留原始观测。
 
-> 当前发布范围是重建工具、运动学参考、接触拟合与验收协议。完整 RL 训练任务、机器人全身 retarget、真实抓握动力学验证和无人值守 LLM 服务不在当前实现范围。公开源码不包含个人场景、视频、照片、模型权重或预生成 demo。
+> 当前发布范围是重建工具、运动学参考、接触拟合与验收协议。完整 RL 训练任务、机器人全身 retarget、真实抓握动力学验证和无人值守 LLM 服务不在当前实现范围。仓库中的演示仅使用公开数据集，不包含个人拍摄的房间和手部画面。完整采集数据、模型权重、场景资产和可执行的回放包需单独准备。
 
 ## 目录
 
+- [公开数据集演示](#公开数据集演示)
 - [功能与适用范围](#功能与适用范围)
 - [Agent 如何工作](#agent-如何工作)
 - [快速开始](#快速开始)

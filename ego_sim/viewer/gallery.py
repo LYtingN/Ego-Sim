@@ -349,8 +349,10 @@ def render_episode(row, settings, output):
                 from ego_sim.perception.texture import source_camera_transform
 
                 with Image.open(rgb_path) as rgb:
+                    # A legacy bundle may predate the explicit source preprocessing field.
+                    preprocessing = demo.cfg.get("replay", {}).get("source_preprocessing")
                     transform = source_camera_transform(
-                        rgb.size, d["image_size"], demo.cfg.get("replay", {}).get("source_preprocessing")
+                        rgb.size, d["image_size"], preprocessing or settings.get("source_preprocessing")
                     )
                     pixels = cv2.warpPerspective(
                         np.asarray(rgb.convert("RGB")), transform, tuple(map(int, d["image_size"]))

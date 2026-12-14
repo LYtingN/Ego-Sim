@@ -5,6 +5,10 @@ not relicense external repositories, checkpoints, datasets, MANO assets, or
 third-party portions identified below. The source release excludes `third_party/`,
 `models/`, private captures, reconstructed demo assets and run history.
 
+The repository also contains [edited demonstration media](docs/demos/README.md).
+These clips and animations have separate source terms, including the HOT3D
+terms for sequence, hand and model data. The code license does not apply to the media.
+
 ## Material included in this source release
 
 | Material | Attribution and terms |
@@ -34,7 +38,7 @@ not a complete transitive dependency or CUDA environment lock.
 | ContactOpt | Analytic contact formulation | [Upstream](https://github.com/facebookresearch/ContactOpt), MIT; included adapter attributed above. |
 | MANO | Parametric hand geometry | [Official license](https://mano.is.tue.mpg.de/license.html). Obtain licensed model files from the provider. They are not included or automatically downloaded. |
 | SMPL-X software | MANO decoding and differentiable geometry in the optional `contact` installation | [Software terms](https://github.com/vchoutas/smplx/blob/main/LICENSE) cover non-commercial scientific research; installed separately from PyPI. Model weights are separate licensed inputs. |
-| Hand Tracking Toolkit / HOT3D | Optional calibrated camera and MANO interface audit | [Toolkit](https://github.com/facebookresearch/hand_tracking_toolkit) is Apache-2.0. [HOT3D data](https://facebookresearch.github.io/hot3d/) has separate dataset terms; neither samples nor meshes are included. |
+| Hand Tracking Toolkit / HOT3D | Optional calibrated camera and MANO interface audit | [Toolkit](https://github.com/facebookresearch/hand_tracking_toolkit) is Apache-2.0. [HOT3D data](https://facebookresearch.github.io/hot3d/) has separate dataset terms; raw clips and mesh files are obtained separately. The README includes edited views. |
 | Ropedia Xperience 2 | Optional synchronized capture input audit | [Dataset](https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2), CC BY-NC 4.0. Images, motion and scene assets are downloaded separately and are not included in the source release. |
 | mjlab / MuJoCo / CoACD | Simulation, native rendering, collision decomposition | Install from their official distributions and retain their own license notices. |
 | gsplat | Optional Gaussian background appearance fitting and rendering | [Upstream](https://github.com/nerfstudio-project/gsplat), Apache-2.0. Version 1.5.3 is installed separately; CUDA and PyTorch retain their own terms. |
