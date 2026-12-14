@@ -51,11 +51,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Run the CPU synthetic candidate without automatic visual approval
+      - name: Install Mesa for headless CPU rendering
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglib2.0-0
+      - name: Install the synthetic quick-start environment
         run: |
           python -m pip install uv
-          uv pip install --system --torch-backend cpu -e '.[sim]'
-          python examples/synthetic/generate.py runs/smoke --small
-          python examples/synthetic/fit.py runs/smoke
-          python -m ego_sim plan run runs/smoke/plan.json
-          python examples/synthetic/score.py runs/smoke
+          uv venv --python "$(command -v python)" .venv-sim
+          uv pip install --python .venv-sim/bin/python --torch-backend cpu -e '.[sim]'
+          echo "$PWD/.venv-sim/bin" >> "$GITHUB_PATH"
+      - name: Generate calibrated captures
+        run: python examples/synthetic/generate.py runs/smoke --small
+      - name: Fit the synthetic objects
+        run: python examples/synthetic/fit.py runs/smoke
+      - name: Run the candidate without automatic visual approval
+        run: python -m ego_sim plan run runs/smoke/plan.json
+      - name: Check delivery and score against held truth
+        run: python examples/synthetic/score.py runs/smoke
+      - name: Surface simulation errors in the check summary
+        if: failure()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          for log in Path("runs/smoke").glob("*/operations/*/*.log"):
+              for line in log.read_text(errors="replace").splitlines()[-12:]:
+                  if "Error:" in line or "Exception:" in line:
+                      print(f"::error file={log}::{line[:500].replace('%', '%25')}")
+          PY
