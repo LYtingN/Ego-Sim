@@ -106,6 +106,7 @@ source .venv-sim/bin/activate
 uv pip install --torch-backend cpu -e '.[sim]'
 export CUDA_VISIBLE_DEVICES="" MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+python -m ego_sim models --preflight synthetic
 out=runs/synthetic
 python examples/synthetic/generate.py "$out"
 ```
@@ -159,7 +160,7 @@ python -m ego_sim demo status "$out/demo"
 
 ## 模型与运行环境
 
-模型按阶段使用；五组模型不等于五个 agent，也不表示只有五个内部网络。
+按[三档安装说明与环境矩阵](docs/installation.md#choose-an-installation-tier)选择依赖。运行 `python -m ego_sim models --preflight synthetic` 检查当前解释器，`--preflight public` 检查 [HOT3D](examples/public-loco/hot3d/README.md)，`--preflight own` 检查自有视频的标准流程。后两档可用 `--runtimes 文件路径` 替换示例配置。退出码 1 表示相应阶段缺少依赖，逐项查看 errors、actions 和 access。
 
 | 组件 | 职责 | 默认资产位置 |
 |---|---|---|

@@ -43,10 +43,11 @@ def resolve_runtimes(cfg, base):
     return cfg["runtimes"]
 
 
-def probe(runtimes, require_photo_cuda=True, segmentation_backend="grounded_sam2"):
+def probe(runtimes, require_photo_cuda=True, segmentation_backend="grounded_sam2", *, modules_by_role=None):
     """Probe runtime modules without loading inference models."""
     if segmentation_backend not in {"grounded_sam2", "sam3"}:
         raise ValueError("Unknown segmentation backend")
+    required = MODULES if modules_by_role is None else modules_by_role
     groups = {}
     for role, executable in runtimes.items():
         groups.setdefault(executable, []).append(role)
@@ -63,19 +64,23 @@ for name in json.loads(sys.argv[1]):
 print('EGO_RUNTIME_JSON=' + json.dumps(result))
 """
     for executable, roles in groups.items():
-        modules = sorted({name for role in roles for name in MODULES.get(role, [])})
+        modules = sorted({name for role in roles for name in required.get(role, [])})
         if segmentation_backend == "sam3" and "vision_python" in roles:
             modules = sorted(
                 {
                     name
                     for role in roles
                     for name in (
-                        [m for m in MODULES.get(role, []) if m not in {"sam2", "transformers"}] + ["sam3"]
+                        [m for m in required.get(role, []) if m not in {"sam2", "transformers"}] + ["sam3"]
                         if role == "vision_python"
-                        else MODULES.get(role, [])
+                        else required.get(role, [])
                     )
                 }
             )
+        # Load Torch before native collision extensions that register conflicting symbols.
+        if "torch" in modules:
+            modules.remove("torch")
+            modules.insert(0, "torch")
         row = dict(python=executable, roles=roles, ready=False)
         try:
             result = subprocess.run(

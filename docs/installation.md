@@ -5,6 +5,34 @@ reference platform. The workflow uses POSIX file locks; Windows is not tested.
 Use an editable source checkout: source snapshots, configs and scripts live
 alongside the Python package. A standalone wheel is not the supported distribution.
 
+## Choose an installation tier
+
+Run `python -m ego_sim models --preflight TIER` from an editable checkout. Use `--runtimes path/to/profile.json` to override the template. Each row lists the stage, interpreter, model names, licensing steps, missing prerequisites and actions. Exit code 1 means at least one required stage is blocked. A pass covers file availability and imports. It does not grant a license, load checkpoints, verify the GPU driver for every model or guarantee reconstruction quality.
+
+### Tier 1 · Synthetic transfer
+
+Use the [README quick start](../README.md#快速开始) with one CPU environment. Activate it and run `python -m ego_sim models --preflight synthetic`. Without a profile this probes the active interpreter. No upstream checkout, model or dataset is required. The four videos and their G1 references exercise only the calibrated, kinematic endpoint.
+
+### Tier 2 · Public examples
+
+Start with [HOT3D](../examples/public-loco/hot3d/README.md). Read the dataset terms, obtain the pinned files, the annotation decoder, SAM2 and licensed MANO_RIGHT, and install DexAgent for contact. Follow the component recipes below. Use one vision interpreter and one combined contact/simulation interpreter. Point both hand and sim roles to the latter. The example names it `.venv-interaction-cpu`; if using `.venv-contact`, update the interpreter in the commands and profile. Run `python -m ego_sim models --preflight public` against `examples/public-loco/runtimes.json` before importing. Provide the decoder on PYTHONPATH as shown in the example. The RGB [EgoHumanoid recipe](../examples/public-loco/egohumanoid/README.md) instead uses the photo and motion roles from tier 3. Inventory and source inspection can run before installing the neural runtimes.
+
+### Tier 3 · Your captures
+
+First read the [capture protocol](capture_protocol.md). Install the components used in the [contact pipeline](contact_workflow.md) and adapt `examples/contact-pipeline/runtimes.json`. Run `python -m ego_sim models --preflight own` on the target machine. For optional SAM 3 add `--segmentation-backend sam3`. The preflight covers the standard path. Optional SAM 3D Objects and FoundationPose have separate upstream environments and access restrictions documented in [object adapters](object_model_adapters.md).
+
+| Role | Stages and model files | Sharing and constraints |
+|---|---|---|
+| Active Python or sim_python | Synthetic fit, native assembly and playback, G1 export. No weights | One CPU Torch, mjlab and Mesa EGL environment suffices. Use the pinned mjviser version below to avoid replacing the MuJoCo namespace. |
+| hand_python and sim_python | Hand decoding, native contact and review. MANO_RIGHT and DexAgent sources | Both roles can use the contact extra. The own-data template shares .venv-contact. Tier 1 needs only sim. |
+| vision_python | RGB inventory, masks and geometry. GroundingDINO and SAM2 or SAM 3. The HOT3D prompt route only needs SAM2 | Keep segmentation packages out of the minimal viewer. Geometry uses OpenCV headless while motion pins the desktop wheel. Avoid installing both cv2 providers together. |
+| photo_python | Photo pointmaps. Pi4 checkpoint | Pi4 needs CUDA and compiled FlexGEMM. A CPU rendering environment cannot replace it. |
+| depth_python | Depth prediction. MoGe-3 checkpoint | Use the patched upstream source. GPU refinement has additional requirements. Share with Pi4 only in a verified compatible build. |
+| motion_python | RGB camera and hand inference. EgoHSI3R, detector, mean parameters, MANO | Uses the pinned TorchVision and Transformers stack. A combined motion and contact runtime is possible with compatible builds. Check native operators before reuse. |
+| appearance_python, pose_python | Optional gsplat rendering or FoundationPose weights | Additional compiled CUDA dependencies, including nvdiffrast and PyTorch3D for pose. These roles are outside the three default checks. |
+
+The next sections give reusable component recipes. Select just the rows for your tier. Profile paths are relative to the profile, and checkpoint paths use the repository layout in `configs/model-stack.json`.
+
 ## 1. Lightweight tools
 
 ```bash
@@ -29,7 +57,7 @@ runs the tests from the unpacked archive. This also checks the shipped examples.
 | `depth_python` | `.venv-moge/bin/python` | MoGe-3 depth |
 | `motion_python` | `.venv-motion/bin/python` | EgoHSI3R inference and raw MANO decoding |
 | `hand_python` | `.venv-contact/bin/python` | Registered MANO reconstruction, contact fitting and review |
-| `sim_python` | `.venv-sim/bin/python` | Native mjlab rendering and collision checks |
+| `sim_python` | `.venv-sim/bin/python` or shared `.venv-contact/bin/python` | Native mjlab rendering and collision checks |
 
 These paths are defaults in example JSON, relative to the request file. They are
 not mandatory environment names. Update all runtime paths to actual executable

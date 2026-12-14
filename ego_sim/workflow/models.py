@@ -46,7 +46,16 @@ if __name__ == "__main__":
         "--runtimes", type=Path, help="Also check a shared runtime JSON profile and Pi4 CUDA availability"
     )
     parser.add_argument("--segmentation-backend", choices=["grounded_sam2", "sam3"], default="grounded_sam2")
+    parser.add_argument(
+        "--preflight", choices=["synthetic", "public", "own"], help="Check only the selected workflow stages"
+    )
     args = parser.parse_args()
+    if args.preflight:
+        from ego_sim.workflow.preflight import check
+
+        report = check(args.preflight, args.config, args.runtimes, args.segmentation_backend)
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        raise SystemExit(0 if report["ready"] else 1)
     report = status(args.config)
     if args.runtimes:
         from ego_sim.workflow.runtime import probe, resolve_runtimes

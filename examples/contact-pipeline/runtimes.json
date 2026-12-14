@@ -1,8 +1,8 @@
 {
   "vision_python": "../../.venv-map/bin/python",
-  "hand_python": "../../.venv-hand/bin/python",
-  "motion_python": "../../.venv-hand/bin/python",
-  "sim_python": "../../.venv-sim/bin/python",
+  "hand_python": "../../.venv-contact/bin/python",
+  "motion_python": "../../.venv-motion/bin/python",
+  "sim_python": "../../.venv-contact/bin/python",
   "depth_python": "../../.venv-moge/bin/python",
   "photo_python": "../../.venv-pi4/bin/python"
 }
