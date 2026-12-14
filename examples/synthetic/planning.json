@@ -1,0 +1,48 @@
+{
+  "rate_hz": 50.0,
+  "path_sample_hz": 200.0,
+  "max_gap_s": 0.65,
+  "grasp_center_joints": [
+    4,
+    8
+  ],
+  "hand_smooth_window": 9,
+  "timing": {
+    "linear_speed_m_s": 1.0,
+    "angular_speed_rad_s": 4.0,
+    "sampling_margin": 1.02
+  },
+  "collision_geom_prefixes": [
+    "platform0/",
+    "platform1/"
+  ],
+  "gates": {
+    "coverage": 1.0,
+    "contact_position_m": 0.005,
+    "contact_rotation_rad": 0.05,
+    "penetration_m": 0.003,
+    "linear_speed_m_s": 1.0,
+    "angular_speed_rad_s": 4.0,
+    "airborne_clearance_m": 0.02,
+    "static_position_m": 0.001,
+    "static_rotation_rad": 0.001
+  },
+  "planning": {
+    "support_geom_names": [
+      "platform0/collision_0",
+      "platform1/collision_0"
+    ],
+    "pick_support_geom": "platform0/collision_0",
+    "place_support_geom": "platform1/collision_0",
+    "rest_object_axis": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "clearance_m": 0.001,
+    "airborne_clearance_m": 0.03,
+    "max_object_lift_m": 0.25,
+    "max_task_lift_m": 0.65,
+    "smoothing_window_s": 0.12
+  }
+}

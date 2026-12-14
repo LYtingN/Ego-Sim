@@ -96,23 +96,46 @@ flowchart TD
 
 ## 快速开始
 
-建议 Linux、Python 3.11。以下只安装轻量工作流依赖，**不下载权重，不运行重建，不要求 GPU**。从本仓库根目录运行；使用 editable checkout，保留 `configs/`、`scripts/`、许可证及源快照所需文件。当前没有承诺脱离源码目录的独立 wheel 或 PyPI 安装。
+在 Linux x86-64 上用 Python 3.11、[uv](https://docs.astral.sh/uv/) 和 Mesa EGL 运行双支撑面搬运。Ubuntu 需要 `libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglib2.0-0`。生成器创建圆柱和有把手的非凸物体。无需 GPU、权重、私有素材、MANO 或 Blender。首次安装及 CPU 编译可能需要数分钟。以下命令使用 Bash 和新目录，从源码仓库根目录执行脚本。
 
 ```bash
 git clone https://github.com/LYtingN/Ego-Sim.git
 cd Ego-Sim
-python3.11 -m venv .venv-map
-source .venv-map/bin/activate
-python -m pip install -e .
-
-python -m ego_sim --help
-python -m ego_sim models
-python -m ego_sim workflow catalog
-python -m ego_sim workflow catalog --pipeline surface_contact
-
-# 无私有数据、无权重、无 GPU 的语法检查
-python -m compileall -q ego_sim scripts
+uv venv --python 3.11 .venv-sim
+source .venv-sim/bin/activate
+uv pip install --torch-backend cpu -e '.[sim]'
+export CUDA_VISIBLE_DEVICES="" MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
+out=runs/synthetic
+python examples/synthetic/generate.py "$out"
 ```
+
+查看 `runs/synthetic/inputs.jpg`。两块支撑面固定，四段各有一个物体从左向右移动。继续使用同一终端。
+
+```bash
+python examples/synthetic/fit.py "$out"
+python -m ego_sim plan run "$out/plan.json"
+for op in status diagnose next; do python -m ego_sim workflow "$op" --run "$out/assembly"; done
+```
+
+计划停在装配审阅。查看 `runs/synthetic/assembly/operations/assembly.review/000/comparison.jpg` 和同目录的 `review.json`，对比物体、把手与两块支撑面的投影。确认自动门槛通过且图像符合声明范围后，执行下组命令。在提示处输入审阅者名称和实际观察。若不符合，给 review.py 加 `--reject` 并停止。
+
+```bash
+python examples/synthetic/review.py "$out" assembly
+python -m ego_sim plan run "$out/plan.json"
+for op in status diagnose next; do python -m ego_sim workflow "$op" --run "$out/task"; done
+```
+
+查看 `runs/synthetic/task/operations/trajectory.review/000/` 下的 `comparison.jpg`、四张分段对照图及 `review.json`。确认起始静置、抬升、放置与代理碰撞检查，按同样原则提交轨迹审阅。
+
+```bash
+python examples/synthetic/review.py "$out" task
+python -m ego_sim plan run "$out/plan.json"
+python examples/synthetic/score.py "$out"
+python -m ego_sim demo status "$out/demo"
+```
+
+在浏览器打开 `runs/synthetic/demo/index.html`，或直接播放 `runs/synthetic/demo/movies/handle-validation.mp4`。检查最终 `ready_for_use` 和 `delivery.complete` 均为 true，G1 参考在 `runs/synthetic/g1/`，真值误差在 `errors.json`。重跑请使用新的输出目录。合成例子验证几何约定、阶段衔接和验收协议，不能证明真实感知精度、手部接触或机器人抓取。[输入、留出和评分范围](examples/synthetic/README.md)
 
 安装后也可以使用 `ego-sim`，与 `python -m ego_sim` 是同一个入口。`models` 检查的是文件是否存在，不会加载模型；新 checkout 报告缺失权重是预期行为。
 

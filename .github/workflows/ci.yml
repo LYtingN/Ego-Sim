@@ -31,3 +31,26 @@ jobs:
           python -m ego_sim workflow catalog
           python -m ego_sim workflow catalog --pipeline surface_contact
           python -m ego_sim workflow catalog --pipeline assembly
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      MUJOCO_GL: egl
+      EGL_PLATFORM: surfaceless
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run the CPU synthetic candidate without automatic visual approval
+        run: |
+          python -m pip install uv
+          uv pip install --system --torch-backend cpu -e '.[sim]'
+          python examples/synthetic/generate.py runs/smoke --small
+          python examples/synthetic/fit.py runs/smoke
+          python -m ego_sim plan run runs/smoke/plan.json
+          python examples/synthetic/score.py runs/smoke
