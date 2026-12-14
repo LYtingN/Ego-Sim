@@ -44,6 +44,7 @@ class PreflightTests(unittest.TestCase):
         ):
             rows = check("public", self.cfg)["stages"]
         self.assertIn("absent.tar", rows[0]["errors"])
+        self.assertIn("contact,captures", rows[0]["actions"][0])
         self.assertFalse(any(r["role"] in ("photo_python", "motion_python") for r in rows))
 
     def test_torch_import_precedes_native_extensions(self):

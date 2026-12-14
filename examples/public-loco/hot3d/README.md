@@ -6,23 +6,49 @@ It uses supplied camera, object and hand annotations. It is a calibrated contact
 fixture, not RGB reconstruction or a locomotion benchmark; use
 [EgoHumanoid](../README.md) for the executed walking/carrying sample.
 
-Run commands from the repository root. Follow [installation](../../../docs/installation.md)
-for the vision and simulation/contact environments, including SAM2 tiny, CoACD,
-MANO_RIGHT and the pinned DexAgent checkout. The `contact` extra supports a fresh
-CPU environment for this annotated fixture; EgoHSI3R inference is separate.
-Configure their Python paths once in
-[`../runtimes.json`](../runtimes.json). The commands below use the checked local
-environment names. MANO and HOT3D data have separate terms from this repository.
+## CPU setup from a fresh checkout
 
-Download the eight files in [`../hot3d-source.json`](../hot3d-source.json) using
-the [manifest downloader](../README.md), changing its manifest path to
-`examples/public-loco/hot3d-source.json`. It verifies every file's SHA256.
-Install the publisher's annotation decoder at the pinned commit:
+Run these commands from the repository root on Linux with the [quick start](../../../README.md#快速开始) system libraries and uv. Review the [HOT3D terms](https://www.projectaria.com/datasets/hot3d/license/) and [upstream licenses](../../../THIRD_PARTY_NOTICES.md) before downloading. Request [MANO](https://mano.is.tue.mpg.de/) separately and place the licensed right-hand model in `models/mano/MANO_RIGHT.pkl`. Without it, stop at the preflight and keep the list of missing inputs.
+
+These names match [the runtime profile](../runtimes.json). The second environment includes `captures` to match the clean public-adapter setup. HOT3D uses PyAV from the geometry extra. The additional HDF5 and PLY readers are for other adapters and are optional for this clip. EgoHSI3R, Pi4 and MoGe are unnecessary here.
 
 ```bash
+uv venv --python 3.11 .venv-map
+uv venv --python 3.11 .venv-interaction-cpu
+uv pip install --python .venv-map/bin/python --torch-backend cpu -e '.[geometry]' torch torchvision setuptools wheel
+uv pip install --python .venv-interaction-cpu/bin/python --torch-backend cpu -e '.[contact,captures]' torch torchvision
 git clone https://github.com/facebookresearch/hand_tracking_toolkit third_party/hand_tracking_toolkit
-git -C third_party/hand_tracking_toolkit checkout 1aed9608616f62b6468c9c1a1042d60e9c210c70
+git -C third_party/hand_tracking_toolkit checkout --detach 1aed9608616f62b6468c9c1a1042d60e9c210c70
+.venv-map/bin/python - <<'PY'
+import hashlib, json, shutil, subprocess
+from pathlib import Path
+from urllib.request import urlopen
+
+lock = json.loads(Path("third_party.lock.json").read_text())
+for name in ("DexAgent", "sam2"):
+    dest = Path("third_party") / name
+    subprocess.run(["git", "clone", lock[name]["url"], dest], check=True)
+    subprocess.run(["git", "-C", dest, "checkout", "--detach", lock[name]["commit"]], check=True)
+manifest = json.loads(Path("examples/public-loco/hot3d-source.json").read_text())
+inputs = [(Path(manifest["destination"]) / f["path"], f["url"], f["sha256"]) for f in manifest["files"]]
+inputs.append((Path("models/sam2/sam2.1_hiera_tiny.pt"), lock["sam2"]["checkpoint"], None))
+for path, url, digest in inputs:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path if path.exists() else path.with_suffix(path.suffix + ".partial")
+    if tmp != path:
+        with urlopen(url, timeout=120) as source, tmp.open("wb") as target:
+            shutil.copyfileobj(source, target)
+    with tmp.open("rb") as stream:
+        if digest and hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+            raise ValueError(f"Bad digest for {tmp}")
+    if tmp != path:
+        tmp.rename(path)
+PY
+SAM2_BUILD_CUDA=0 uv pip install --python .venv-map/bin/python --no-build-isolation -e third_party/sam2
+.venv-map/bin/python -m ego_sim models --preflight public
 ```
+
+The eight data files have pinned SHA256 digests. For SAM2 the lock supplies the publisher URL only. Check all four preflight rows before continuing. The decoder is loaded on PYTHONPATH for the import command below. The expected result is a delivered candidate with failed quality checks.
 
 Use a fresh `runs/public-hot3d` directory. Import all 150 source frames, preserving
 their camera/object poses and timestamps, and generate source-bound review masks:

@@ -15,7 +15,7 @@ Use the [README quick start](../README.md#快速开始) with one CPU environment
 
 ### Tier 2 · Public examples
 
-Start with [HOT3D](../examples/public-loco/hot3d/README.md). Read the dataset terms, obtain the pinned files, the annotation decoder, SAM2 and licensed MANO_RIGHT, and install DexAgent for contact. Follow the component recipes below. Use one vision interpreter and one combined contact/simulation interpreter. Point both hand and sim roles to the latter. The example names it `.venv-interaction-cpu`; if using `.venv-contact`, update the interpreter in the commands and profile. Run `python -m ego_sim models --preflight public` against `examples/public-loco/runtimes.json` before importing. Provide the decoder on PYTHONPATH as shown in the example. The RGB [EgoHumanoid recipe](../examples/public-loco/egohumanoid/README.md) instead uses the photo and motion roles from tier 3. Inventory and source inspection can run before installing the neural runtimes.
+Follow the [HOT3D CPU setup](../examples/public-loco/hot3d/README.md#cpu-setup-from-a-fresh-checkout) for copyable uv commands using the default paths. It includes the three required checkouts, eight data files, SAM2 tiny, the separate MANO application and the public preflight. It installs the geometry and segmentation packages in `.venv-map` and `.[contact,captures]` in `.venv-interaction-cpu` for both hand and sim roles. The RGB [EgoHumanoid recipe](../examples/public-loco/egohumanoid/README.md) uses the photo and motion roles from tier 3. Inventory and source inspection can run before installing the neural runtimes.
 
 ### Tier 3 · Your captures
 

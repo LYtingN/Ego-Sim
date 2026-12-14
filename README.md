@@ -127,16 +127,17 @@ python -m ego_sim plan run "$out/plan.json"
 for op in status diagnose next; do python -m ego_sim workflow "$op" --run "$out/task"; done
 ```
 
-查看 `runs/synthetic/task/operations/trajectory.review/000/` 下的 `comparison.jpg`、四张分段对照图及 `review.json`。确认起始静置、抬升、放置与代理碰撞检查，按同样原则提交轨迹审阅。
+查看 `runs/synthetic/task/operations/trajectory.review/000/` 下的 `comparison.jpg`、四张分段对照图及 `review.json`。按时间戳辨认各帧，最右列可能是 0 秒。旧版图注中的 can 指当前搬运物体，带把手的方块也会显示这个词。确认起始静置、抬升、放置与代理碰撞检查，按同样原则提交轨迹审阅。
 
 ```bash
 python examples/synthetic/review.py "$out" task
 python -m ego_sim plan run "$out/plan.json"
 python examples/synthetic/score.py "$out"
 python -m ego_sim demo status "$out/demo"
+python -m ego_sim plan status "$out/plan.json"
 ```
 
-在浏览器打开 `runs/synthetic/demo/index.html`，或直接播放 `runs/synthetic/demo/movies/handle-validation.mp4`。检查最终 `ready_for_use` 和 `delivery.complete` 均为 true，G1 参考在 `runs/synthetic/g1/`，真值误差在 `errors.json`。重跑请使用新的输出目录。合成例子验证几何约定、阶段衔接和验收协议，不能证明真实感知精度、手部接触或机器人抓取。[输入、留出和评分范围](examples/synthetic/README.md)
+在浏览器打开 `runs/synthetic/demo/index.html`，或直接播放 `runs/synthetic/demo/movies/handle-validation.mp4`。检查最后一条 `plan status` 的 `ready_for_use` 和 `delivery.complete` 均为 true。前一条 `demo status` 核对回放包完整性，预期 `complete=true`、`reference_only=true`、`reconstruction_accepted=false`。本例的验收范围只到装配和运动学轨迹。G1 参考在 `runs/synthetic/g1/`，真值误差在 `errors.json`。重跑请使用新的输出目录。合成例子验证几何约定、阶段衔接和验收协议，不能证明真实感知精度、手部接触或机器人抓取。[输入、留出和评分范围](examples/synthetic/README.md)
 
 安装后也可以使用 `ego-sim`，与 `python -m ego_sim` 是同一个入口。`models` 检查的是文件是否存在，不会加载模型；新 checkout 报告缺失权重是预期行为。
 
@@ -159,6 +160,8 @@ python -m ego_sim demo status "$out/demo"
 各子命令均支持 `--help`。环境完整安装与模型来源见 [docs/installation.md](docs/installation.md)。
 
 ## 模型与运行环境
+
+公开样例 [HOT3D 的 CPU 安装步骤](examples/public-loco/hot3d/README.md#cpu-setup-from-a-fresh-checkout)使用已标注的相机、手和物体轨迹，需单独申请 [MANO](https://mano.is.tue.mpg.de/)。预期能导出候选回放，装配与接触质量检查仍会失败。
 
 按[三档安装说明与环境矩阵](docs/installation.md#choose-an-installation-tier)选择依赖。运行 `python -m ego_sim models --preflight synthetic` 检查当前解释器，`--preflight public` 检查 [HOT3D](examples/public-loco/hot3d/README.md)，`--preflight own` 检查自有视频的标准流程。后两档可用 `--runtimes 文件路径` 替换示例配置。退出码 1 表示相应阶段缺少依赖，逐项查看 errors、actions 和 access。
 

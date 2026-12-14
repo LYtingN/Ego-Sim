@@ -76,6 +76,7 @@ def check(tier, config, profile=None, backend="grounded_sam2"):
     roles = {role: interpreters[role] for _, role, _, _ in entries if role in interpreters}
     modules = dict(MODULES, sim_python=SIM, hand_python=[*SIM, "smplx"], depth_python=["torch", "cv2", "moge"])
     if tier == "public":
+        modules["hand_python"].append("av")
         modules["vision_python"] = ["torch", "torchvision", "sam2", "cv2", "numpy", "trimesh"]
     probes = probe(roles, segmentation_backend=backend, modules_by_role=modules)
     inventory = {r["name"]: r for r in status(config)["components"]}
@@ -101,7 +102,13 @@ def check(tier, config, profile=None, backend="grounded_sam2"):
                 if role == "photo_python" and not details.get("cuda_available"):
                     errors.append("Pi4 inference requires CUDA")
         if errors:
-            todo.append(INSTALL[role])
+            if tier == "public":
+                todo.append(
+                    "Follow examples/public-loco/hot3d/README.md for .venv-map (geometry and SAM2) "
+                    "and .venv-interaction-cpu (contact,captures)."
+                )
+            else:
+                todo.append(INSTALL[role])
         for name in weights:
             if name in ACCESS:
                 access.append(ACCESS[name])
