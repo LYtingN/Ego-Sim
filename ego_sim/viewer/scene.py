@@ -16,11 +16,13 @@ PARK = (0.0, 0.0, 10.0)
 
 
 def pose_vector(matrix):
+    """Convert a transform to a position and scalar-first quaternion."""
     quat = Rotation.from_matrix(matrix[:3, :3]).as_quat(scalar_first=True)
     return np.r_[matrix[:3, 3], quat]
 
 
 def hinged_spec(obj):
+    """Build a prop with a constrained hinge joint."""
     spec = prop_spec(obj, fixed=True, top_rgb=np.zeros((256, 256, 3), np.uint8))
     spec.compiler.degree = False
     h = obj["hinge"]
@@ -37,6 +39,7 @@ def hinged_spec(obj):
 
 
 def prop_spec(obj, top_rgb, fixed=False):
+    """Build native visual and collision geometry for a prop."""
     if obj["shape"] == "none":
         # Background-only scenes use a geometry-free compatibility body. It
         # represents no reconstructed object and cannot make contact.
@@ -110,6 +113,7 @@ def prop_spec(obj, top_rgb, fixed=False):
 
 
 def marker_spec(kind, rgba, camera_mount=None, fovy=45.0, intrinsics=None, image_size=None):
+    """Build a marker with an optional mounted camera."""
     spec = mujoco.MjSpec()
     body = spec.worldbody.add_body(name="tracker", mocap=True)
     if kind == "head":
@@ -140,6 +144,7 @@ def marker_spec(kind, rgba, camera_mount=None, fovy=45.0, intrinsics=None, image
 
 
 def fingertip_spec(rgba):
+    """Construct a fingertip collision proxy."""
     spec = mujoco.MjSpec()
     pad = spec.worldbody.add_body(name="pad", gravcomp=1)
     for name, axis in zip(("x", "y", "z"), np.eye(3), strict=False):
@@ -157,6 +162,7 @@ def fingertip_spec(rgba):
 
 
 def background(spec, support, episode, physical_scene=None, appearance=None):
+    """Create the static scene background."""
     from ego_sim.motion.playback import hand_surface
 
     for side, name in enumerate(("left", "right")):
@@ -240,6 +246,7 @@ def background(spec, support, episode, physical_scene=None, appearance=None):
 
 
 def make_scene(cfg, episode):
+    """Assemble the native scene and its tracking entities."""
     poses = episode["object"]
     first = pose_vector(poses[np.flatnonzero(np.isfinite(poses[:, 0, 0]))[0]])
     # Measured poses can start slightly embedded in the support. Lift only the
@@ -338,6 +345,7 @@ def make_scene(cfg, episode):
 
 
 def add_pallet_and_floor(spec, cfg, floor_rgb=None):
+    """Add the configured pallet and floor geometries."""
     if "floor_z_m" not in cfg:
         return
     floor = cfg["floor_z_m"]

@@ -84,7 +84,7 @@ class BeforeCaptureTests(unittest.TestCase):
         state = dict(
             request_sha256=sha256(self.root / "request.json"), code_sha256={}, source_sha256={str(live): sha256(backup)}
         )
-        with patch("ego_sim.scene_workflow.ROOT", self.root):
+        with patch("ego_sim.workflow.runs.ROOT", self.root):
             with self.assertRaisesRegex(ValueError, "inputs changed"):
                 verify_sources(self.root, state)
             verify_sources(self.root, state, archive)

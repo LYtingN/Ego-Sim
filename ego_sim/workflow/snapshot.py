@@ -9,6 +9,7 @@ from ego_sim.io import sha256, write_json
 
 
 def snapshot(output):
+    """Snapshot the requested runtime dependencies."""
     root = ROOT / "ego_sim"
     hashes = {}
     for p in sorted(root.rglob("*.py")):
@@ -21,6 +22,7 @@ def snapshot(output):
 
 
 def binding_parent(cfg, binding):
+    """Locate the container and key for a dependency binding."""
     parts = binding.split(".")
     parent = cfg
     for part in parts[:-1]:
@@ -29,6 +31,7 @@ def binding_parent(cfg, binding):
 
 
 def freeze(cfg, run):
+    """Freeze the declared dependencies and bind the request to their snapshots."""
     spec = cfg.get("dependency_snapshot")
     if not spec:
         return cfg

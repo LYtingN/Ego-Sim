@@ -15,6 +15,8 @@ from ego_sim.geometry.mesh import fill_local_holes
 
 @dataclass(frozen=True)
 class CompletionConfig:
+    """Configure which unsupported surface gaps may be filled."""
+
     voxel_size: float = 0.008
     truncation: float = 0.04
     depth_min: float = 0.1
@@ -78,6 +80,7 @@ def depth_evidence(points, predictions, valid, config):
 
 
 def acceptable(evidence, config):
+    """Check a proposed patch against the completion limits."""
     support, conflict = evidence["support"], evidence["conflict"]
     return (support >= 1) & (conflict / np.maximum(support + conflict, 1) <= config.maximum_conflict_fraction)
 
@@ -155,6 +158,7 @@ def evidence_surface(surface):
 
 
 def complete_surface(predictions, config=None):
+    """Fill eligible gaps while retaining observed geometry separately."""
     import open3d as o3d
 
     cfg = (config or CompletionConfig()).validate()

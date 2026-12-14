@@ -10,6 +10,7 @@ from ego_sim.io import read_json, sha256, write_json
 
 
 def capture_inputs(cfg, video):
+    """Resolve the files required by a calibrated capture."""
     source = Path(video["calibrated_capture"])
     report = read_json(source)
     reference = Path(cfg["photo_reference"]) / "calibration.json"
@@ -43,6 +44,7 @@ def capture_inputs(cfg, video):
 
 
 def capture_track(cfg, video, indices, times):
+    """Read camera observations for a capture."""
     from ego_sim.geometry.registration import camera_matrix
     from ego_sim.io import read_npz
 
@@ -86,6 +88,7 @@ def capture_track(cfg, video, indices, times):
 
 
 def inputs(source):
+    """List source dependencies for the calibrated import."""
     cfg = read_json(source)
     metadata = cfg["calibration"]
     if metadata["units"] != "metres" or not metadata["coordinate_frame"] or not metadata["depth_kind"]:
@@ -108,12 +111,14 @@ def inputs(source):
 
 
 def pointmap(depth, camera, intrinsic):
+    """Recover camera-space points from calibrated measurements."""
     y, x = np.indices(depth.shape)
     rays = np.stack([x, y, np.ones_like(x)], -1) @ np.linalg.inv(intrinsic).T
     return (rays * depth[..., None]) @ camera[:3, :3].T + camera[:3, 3]
 
 
 def import_views(source, output, profile):
+    """Import selected calibrated views."""
     from ego_sim.perception.photos import prepare, validate_predictions
 
     metadata, frames, hashes = inputs(source)
@@ -177,6 +182,7 @@ def import_views(source, output, profile):
 
 
 def world_transform(pred):
+    """Transform calibrated measurements into the scene frame."""
     world = np.eye(4)
     if "gravity_world" not in pred:
         world[:3, :3] = [[1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]]

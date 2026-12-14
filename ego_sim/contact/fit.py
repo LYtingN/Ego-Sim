@@ -16,6 +16,7 @@ from ego_sim.motion.playback import actor_poses, fixed_target, fixed_target_pose
 
 
 def source_files(cfg):
+    """Enumerate contact model inputs and upstream references."""
     from ego_sim.contact.events import source_evidence
 
     s = cfg["surface_contact"]
@@ -50,6 +51,8 @@ def source_files(cfg):
 
 
 def compatible_review_cache(previous, current):
+    """Check whether an existing review cache matches this request."""
+
     def scientific(cfg):
         return dict(
             baseline=cfg["baseline_scene"],
@@ -103,6 +106,7 @@ def source_contact_probability(frame, inference, acting_hand):
 
 
 def contact_times(begin, end, rate, source_times=None):
+    """Select times supported by the annotated contact windows."""
     if not np.isfinite([begin, end, rate]).all() or begin >= end or rate <= 0:
         raise ValueError("Invalid contact sampling interval or rate")
     anchors = np.array([begin, end])
@@ -117,6 +121,7 @@ def contact_times(begin, end, rate, source_times=None):
 
 
 def hand_scale(hand, side):
+    """Resolve the scale applied to hand geometry."""
     scale = np.asarray(hand["inherited_scale"], float)
     if scale.shape not in [(), (2,)] or side not in [0, 1]:
         raise ValueError("Expected scalar or left/right hand scales")
@@ -126,6 +131,7 @@ def hand_scale(hand, side):
 
 
 def initial_reference(folder, data, hand, event, video, settings):
+    """Choose the configured initial motion reference."""
     from ego_sim.motion.playback import TaskPlayback
 
     side = ["left", "right"].index(event["acting_hand"])
@@ -180,6 +186,7 @@ def initial_reference(folder, data, hand, event, video, settings):
 
 
 def check_inputs(cfg):
+    """Check hand, object and contact coverage before optimization."""
     from ego_sim.motion.task import event_schedule
 
     s = cfg["surface_contact"]
@@ -251,6 +258,7 @@ def check_inputs(cfg):
 
 
 def native_geometry(folder, prefixes, dexagent_root, target="object"):
+    """Load native geometry for contact fitting."""
     import mujoco
     from scipy.spatial import ConvexHull
 
@@ -345,6 +353,7 @@ def native_geometry(folder, prefixes, dexagent_root, target="object"):
 
 
 def cached_hand_source(data, hand):
+    """Resolve the cached hand observations."""
     capture = dict(
         zip(
             data.get("source_capture_index", np.arange(len(data["t"]))),
@@ -371,6 +380,7 @@ def cached_hand_source(data, hand):
 
 
 def prepare(request, output):
+    """Prepare the contact optimization inputs and coverage report."""
     from PIL import Image, ImageDraw
 
     from ego_sim.contact.events import source_evidence
@@ -587,6 +597,7 @@ def prepare(request, output):
 
 
 def optimize(prepared, settings):
+    """Solve for contact corrections under the configured losses."""
     import smplx
     import torch
 
@@ -937,6 +948,7 @@ def optimize(prepared, settings):
 
 
 def fit_binding(request, prepared, identity):
+    """Bind a fit to its source files and settings."""
     from ego_sim.scene_workflow import digest
 
     state = request.parent / "workflow.json"
@@ -948,6 +960,7 @@ def fit_binding(request, prepared, identity):
 
 
 def resume_episode(request, prepared, output, identity):
+    """Recover an episode only when its saved dependencies agree."""
     binding = fit_binding(request, prepared, identity)
     if binding["code"] is None:
         return False
@@ -1016,6 +1029,7 @@ def fit_episode(request, prepared, output, identity):
 
 
 def fit(request, prepared, output):
+    """Fit all requested hand and object contact trajectories."""
     from ego_sim.io import clone_episode
 
     cfg = read_json(request)

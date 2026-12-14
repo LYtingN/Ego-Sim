@@ -13,6 +13,8 @@ import numpy as np
 
 @dataclass(frozen=True)
 class RegistrationConfig:
+    """Configure map construction and camera localization."""
+
     matcher: str = "sift"
     features_per_view: int = 3000
     ratio: float = 0.72
@@ -72,6 +74,7 @@ def depth_scale(points, pixels, pose, K, depth, valid, minimum=18, max_relative_
 
 
 def camera_matrix(K):
+    """Validate a pinhole intrinsic matrix."""
     K = np.asarray(K, dtype=float)
     if (
         K.shape != (3, 3)
@@ -86,6 +89,7 @@ def camera_matrix(K):
 
 
 def resize_camera(rgb, K, maximum):
+    """Adjust intrinsics for image resizing."""
     from ego_sim.perception.texture import resize_transform
 
     h, w = rgb.shape[:2]
@@ -96,6 +100,7 @@ def resize_camera(rgb, K, maximum):
 
 
 def build_map(prediction, excluded=None, config=None, source_images=None):
+    """Construct a map of reference feature observations."""
     config = config or RegistrationConfig()
     config.validate()
     rgb = np.clip(prediction["img_no_norm"] * 255, 0, 255).astype(np.uint8)
@@ -167,6 +172,7 @@ def build_map(prediction, excluded=None, config=None, source_images=None):
 
 
 def solve_camera(points, pixels, K, reference_views, image_size, config=None):
+    """Estimate a camera pose from image correspondences."""
     config = config or RegistrationConfig()
     config.validate()
     points, pixels = np.asarray(points, float), np.asarray(pixels, float)
@@ -427,6 +433,7 @@ def flow_matches(rgb, feature_map, allowed=None, excluded_views=()):
 
 
 def localize(rgb, K, feature_map, config=None, excluded=None, exclude_reference_views=()):
+    """Localize a query image in the reference map."""
     points, pixels, views, K, metadata = match_map(rgb, K, feature_map, config, excluded, exclude_reference_views)
     pose, report = solve_camera(points, pixels, K, views, metadata["evaluation_size"], config)
     if not len(points):

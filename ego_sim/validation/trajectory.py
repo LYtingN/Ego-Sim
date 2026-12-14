@@ -12,6 +12,7 @@ from ego_sim.motion.playback import TaskPlayback
 
 
 def sample_wrist(stored, subdivisions):
+    """Sample supported human wrist positions."""
     if not isinstance(subdivisions, int) or subdivisions < 2:
         raise ValueError("Audit must include samples between exported knots")
     times = stored["source_time_s"]
@@ -37,6 +38,7 @@ def sample_wrist(stored, subdivisions):
 
 
 def rates(bundle):
+    """Compute motion rates on the reference timeline."""
     valid = bundle["task_valid"]
     adjacent = valid[:-1] & valid[1:]
     dt = np.diff(bundle["playback_time_s"])
@@ -54,12 +56,14 @@ def rates(bundle):
 
 
 def source_files(cfg):
+    """Collect the inputs used by the trajectory audit."""
     from ego_sim.motion.task import source_files as event_files
 
     return event_files(dict(task_trajectory=cfg["trajectory_audit"]))
 
 
 def audit(request, output):
+    """Measure trajectory consistency without changing source motion."""
     import mujoco
 
     from ego_sim.validation.support import render_options

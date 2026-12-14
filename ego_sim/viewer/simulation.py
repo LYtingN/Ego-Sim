@@ -15,6 +15,8 @@ from ego_sim.viewer.scene import FINGERTIPS, PARK, pose_vector
 
 
 class RigidEpisode:
+    """Run one native scene in reference or free-object mode."""
+
     def __init__(self, run, device="cpu"):
         with np.load(run / "episode.npz", allow_pickle=False) as data:
             self.episode = dict(data)

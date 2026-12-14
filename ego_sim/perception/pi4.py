@@ -17,6 +17,7 @@ from ego_sim.perception.texture import preprocessing_transform
 
 
 def infer(source, output, checkpoint, profile, repo):
+    """Run the configured Pi4 photo inference adapter."""
     import torch
 
     sys.path.insert(0, str(repo.resolve()))

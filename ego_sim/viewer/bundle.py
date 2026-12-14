@@ -16,6 +16,7 @@ from ego_sim.viewer import gallery as reference_gallery
 
 
 def local(root, value):
+    """Resolve a dependency within the playback bundle."""
     path = root / value
     if Path(value).is_absolute() or not path.resolve().is_relative_to(root.resolve()):
         raise ValueError("Bundle path escapes release: " + str(value))
@@ -23,6 +24,7 @@ def local(root, value):
 
 
 def asset_fields(cfg):
+    """Enumerate the asset paths stored in a scene."""
     for obj in scene_assets(cfg):
         if "asset_npz" in obj:
             yield obj, "asset_npz"
@@ -32,6 +34,7 @@ def asset_fields(cfg):
 
 
 def export(source, output):
+    """Export a self-contained reference playback bundle."""
     source, output = source.resolve(), output.absolute()
     if output.exists() or output.is_symlink() or output.is_relative_to(source):
         raise ValueError("Use a fresh directory outside the source gallery")
@@ -182,6 +185,7 @@ def export(source, output):
 
 
 def status(output):
+    """Verify playback evidence and report automatic checks separately."""
     output = output.resolve()
     manifest = read_json(output / "bundle.json")
     if manifest["schema"] != "ego_sim.demo_bundle.v1":
@@ -225,6 +229,7 @@ def status(output):
 
 
 def export_asset_index(scene):
+    """Write an index of the assets used by each episode."""
     scene = Path(scene)
     params = read_json(scene / "parameters.json")
     assets = {}

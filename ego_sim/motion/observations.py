@@ -32,6 +32,7 @@ SEED_SETTINGS = [
 
 
 def candidate_views(masks, ids, prompts, target_label, proximity_fraction=0.03):
+    """Select image views eligible for mask estimation."""
     labels = {item["id"]: item["label"] for view in prompts["views"] for item in view["instances"]}
     humans = [j for j, name in enumerate(ids) if labels[name] in HUMAN]
     targets = [j for j, name in enumerate(ids) if labels[name] == target_label]
@@ -63,6 +64,7 @@ def candidate_views(masks, ids, prompts, target_label, proximity_fraction=0.03):
 
 
 def hand_supported_candidates(instances, prompts, target_label):
+    """Find candidate observations supported by the hand track."""
     rows, _ = candidate_views(instances["masks"], instances["ids"].tolist(), prompts, target_label)
     for row in rows:
         y, x = np.nonzero(instances["masks"][row["sample_index"], row["mask_index"]])
@@ -76,6 +78,7 @@ def hand_supported_candidates(instances, prompts, target_label):
 
 
 def source_files(cfg):
+    """Enumerate motion observation inputs."""
     settings = cfg["rigid_motion"]
     if frozen_sources.enabled(cfg):
         paths = [Path(settings_for(cfg)["checkpoint"])]
@@ -154,6 +157,7 @@ def verify_image_observation_reuse(cfg, original, report):
 
 
 def verify_segmentation_settings(cfg, original):
+    """Check segmentation inputs against the requested backend."""
     new, old = settings_for(cfg), settings_for(original)
     if {k: v for k, v in new.items() if k != "checkpoint"} != {k: v for k, v in old.items() if k != "checkpoint"}:
         raise ValueError("Segmentation backend or settings differ")
@@ -162,6 +166,7 @@ def verify_segmentation_settings(cfg, original):
 
 
 def observe(request, output):
+    """Produce image observations for rigid motion fitting."""
     import torch
 
     from ego_sim.perception.segmentation import detect, segment

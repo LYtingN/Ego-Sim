@@ -8,11 +8,13 @@ from scipy.spatial.transform import Rotation, Slerp
 
 
 def smooth_step(value):
+    """Evaluate a clamped smooth transition."""
     x = np.clip(value, 0.0, 1.0)
     return np.clip(x**3 * (10.0 - 15.0 * x + 6.0 * x * x), 0.0, 1.0)
 
 
 def ramp(times, interval):
+    """Evaluate a transition over a time interval."""
     lo, hi = interval
     if hi < lo:
         raise ValueError("Ordered event brackets required")
@@ -20,6 +22,7 @@ def ramp(times, interval):
 
 
 def align_up(quaternion, axis, up):
+    """Align the specified local axis with world up."""
     rotation = Rotation.from_quat(quaternion, scalar_first=True)
     direction = rotation.apply(axis)
     cross = np.cross(direction, up)
@@ -99,6 +102,7 @@ def separated_on_axes(a, b, axes):
 
 
 def geom_penetration(model, data, a, b):
+    """Measure penetration between native geoms."""
     import mujoco
 
     depth = max(0.0, -float(mujoco.mj_geomDistance(model, data, a, b, 0.05, None)))
@@ -113,6 +117,8 @@ def geom_penetration(model, data, a, b):
 
 
 class SupportPatch:
+    """Represent the horizontal extent of a supporting surface."""
+
     def __init__(self, vertices, up=None, horizontal=None):
         up = np.array([0.0, 0.0, 1.0]) if up is None else np.asarray(up, float)
         horizontal = np.eye(3)[:, :2] if horizontal is None else horizontal
@@ -148,6 +154,8 @@ class SupportPatch:
 
 
 class NativeClearance:
+    """Query scene clearance using the native collision model."""
+
     def __init__(self, model, data, side, settings):
         import mujoco
 
@@ -479,6 +487,7 @@ def ray_chord_grasp(curve, reference, settings, geometry):
 
 
 def plan(curve, times, reference, event, settings, geometry, evidence=None):
+    """Plan a task trajectory subject to support, contact and clearance constraints."""
     from ego_sim.motion.task import PoseCurve
 
     cfg = settings["planning"]

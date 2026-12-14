@@ -20,6 +20,7 @@ COMMANDS = {
 
 
 def main():
+    """Dispatch the selected CLI command without importing unrelated optional runtimes."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=COMMANDS)
     parser.add_argument("arguments", nargs=argparse.REMAINDER)

@@ -17,6 +17,7 @@ from ego_sim.geometry.assets import MATERIALS, pack_asset
 
 
 def material(part, reference=None):
+    """Create the configured Blender material."""
     name = part.get("material", "white")
     color = part.get("color", MATERIALS[name])
     mat = bpy.data.materials.new(part["name"])
@@ -39,6 +40,7 @@ def material(part, reference=None):
 
 
 def create_part(part, root):
+    """Build one procedural part under the asset root."""
     size = part["size"]
     reference = part.get("texture_source")
     tex = None
@@ -89,6 +91,7 @@ def create_part(part, root):
 
 
 def evaluated_mesh(obj, part):
+    """Extract evaluated mesh geometry and texture coordinates."""
     deps = bpy.context.evaluated_depsgraph_get()
     evaluated = obj.evaluated_get(deps)
     mesh = evaluated.to_mesh()
@@ -115,6 +118,7 @@ def evaluated_mesh(obj, part):
 
 
 def main(blueprint, output):
+    """Build all assets in the supplied Blender blueprint."""
     data = json.loads(Path(blueprint).read_text())
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)

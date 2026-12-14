@@ -32,6 +32,8 @@ BONES = np.array([(0 if j % 4 == 1 else j - 1, j) for j in range(1, 21)])
 
 
 class ReplayViewer:
+    """Play the selected reference in the native viewer."""
+
     def __init__(self, run, port=8765, episode_factory=RigidEpisode):
         self.run = run.resolve()
         self.demo = episode_factory(self.run, device="cpu")
@@ -660,6 +662,7 @@ class ReplayViewer:
 
 
 def main():
+    """Parse the replay options and start the viewer."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("--port", type=int, default=8765)

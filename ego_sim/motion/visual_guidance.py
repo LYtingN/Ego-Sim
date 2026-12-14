@@ -43,6 +43,7 @@ def evidence_files(cfg, settings):
 
 
 def training_indices(settings, identity, hand, frames, times):
+    """Exclude immutable holdouts before selecting training observations."""
     source = hand["source_frame"]
     if (
         frames.ndim != 1
@@ -124,6 +125,7 @@ def pixel_counts(view, points):
 
 
 def visible_iou(view, points):
+    """Measure projected overlap outside the occlusion mask."""
     intersection, union = pixel_counts(view, points)
     return intersection / max(1, union)
 
@@ -214,6 +216,7 @@ def refine_translation(views, vertices, position, basis, minimum):
 
 
 def support_prior(evidence, span, centre, quat, geometry):
+    """Estimate a support position using the untouched interval."""
     views = [v for v in evidence["views"] if span[0] <= v["time"] <= span[1]]
     if len(views) < 2:
         return centre, dict(supported=False, reason="insufficient_untouched_views")

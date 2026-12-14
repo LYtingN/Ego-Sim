@@ -32,6 +32,7 @@ def pixel_transform(width, height, turns, target_width, target_height):
 
 
 def sample(path, output, count=12, max_size=768):
+    """Sample frames for source inspection."""
     digest = sha256(path)
     output.mkdir(parents=True, exist_ok=False)
     (output / "images").mkdir()
@@ -136,6 +137,7 @@ def sample(path, output, count=12, max_size=768):
 
 
 def inventory(folder, output, known_manifest=None, count=12, max_size=768):
+    """Record video metadata and sampled evidence."""
     if count < 2 or max_size < 64:
         raise ValueError("At least two samples and image size >= 64 are required")
     folder, output = folder.resolve(), output.resolve()
@@ -194,6 +196,7 @@ def inventory(folder, output, known_manifest=None, count=12, max_size=768):
 
 
 def render_index(output):
+    """Build a local review page for the inventory."""
     state = read_json(output / "inventory.json")
     review_path = output / "evidence-review.json"
     review = read_json(review_path) if review_path.exists() else {}
@@ -265,6 +268,7 @@ FOCAL_SPEC = "https://developer.apple.com/documentation/avfoundation/avmetadatai
 
 
 def atoms(stream, start, end):
+    """Iterate over the supported media container atoms."""
     pos = start
     while pos < end:
         if end - pos < 8:
@@ -286,6 +290,7 @@ def atoms(stream, start, end):
 
 
 def metadata_box(stream, start, end, path):
+    """Read the requested metadata box."""
     stream.seek(start)
     first = stream.read(4)
     # ISO meta is a FullBox; legacy QuickTime meta starts directly with hdlr.
@@ -338,6 +343,7 @@ def metadata_box(stream, start, end, path):
 
 
 def read_camera_metadata(path):
+    """Extract allowlisted static camera metadata."""
     rows = []
     with Path(path).open("rb") as stream:
 
@@ -375,6 +381,7 @@ def declared_device_check(metadata, declaration):
 
 
 def audit(request, output):
+    """Compare video camera metadata with the capture declaration."""
     cfg = read_json(request)
     output.mkdir(parents=True, exist_ok=False)
     rows = []

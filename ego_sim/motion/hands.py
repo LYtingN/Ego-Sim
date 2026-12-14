@@ -52,6 +52,7 @@ MANO_NAMES = [
 
 
 def source_files(cfg):
+    """Collect inputs needed for hand reconstruction."""
     paths = {Path(cfg["hand_motion"]["mano"])}
     for video in cfg["videos"]:
         geo, decoded = Path(video["hand_geometry"]), Path(video["hand_decoded"])
@@ -85,6 +86,7 @@ def source_files(cfg):
 
 
 def rotation_valid(rotations):
+    """Check that the rotation matrices are usable."""
     r = np.asarray(rotations)
     finite = np.isfinite(r).all((-1, -2))
     safe = np.where(finite[..., None, None], r, np.eye(3))
@@ -216,6 +218,7 @@ def inherited_scale(episode, hand):
 
 
 def reconstruct(request, output):
+    """Reconstruct hand joint and orientation tracks."""
     import smplx
     import torch
 
@@ -421,6 +424,7 @@ def reconstruct(request, output):
 
 
 def export(request, reconstructed, output):
+    """Write reconstructed hands into a new scene."""
     from ego_sim.io import clone_episode, replace_episode
 
     cfg = read_json(request)
@@ -513,11 +517,13 @@ def export(request, reconstructed, output):
 
 
 def project(points, camera, intrinsics):
+    """Project tracked hand points into the camera."""
     p = (points - camera[:3, 3]) @ camera[:3, :3] @ intrinsics.T
     return p[:, :2] / np.maximum(p[:, 2:], 1e-9)
 
 
 def draw_skeleton(rgb, uv, color):
+    """Draw joint connections for visual review."""
     if not np.isfinite(uv).all():
         return
     uv = np.rint(np.clip(uv, -10000, 10000)).astype(int)
@@ -529,6 +535,7 @@ def draw_skeleton(rgb, uv, color):
 
 
 def review(request, reconstructed, scene, output):
+    """Compare hand tracks with the source predictions."""
     import mujoco
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
 

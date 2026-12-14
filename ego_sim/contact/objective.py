@@ -143,6 +143,7 @@ def opposed_anchors(surface, joints, rotation, axis=None):
 
 
 def project(points, camera, intrinsics):
+    """Project geometry for the image alignment term."""
     cam = (points - camera[:, None, :3, 3]) @ camera[:, :3, :3]
     pixel = cam @ intrinsics.transpose(-1, -2)
     return pixel[..., :2] / pixel[..., 2:].clamp_min(0.02)

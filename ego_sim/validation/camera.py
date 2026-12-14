@@ -15,6 +15,7 @@ from ego_sim.perception.texture import padded_transform, resize_transform
 
 
 def reprojection(points, pixels, camera, K, limit):
+    """Measure image reprojection errors."""
     if not np.isfinite(camera).all():
         return dict(available=False, matches=len(points)), np.full_like(pixels, np.nan)
     local = (points - camera[:3, 3]) @ camera[:3, :3]
@@ -36,6 +37,7 @@ def reprojection(points, pixels, camera, K, limit):
 
 
 def consistent(report, settings):
+    """Check agreement between camera observations."""
     return bool(
         report.get("available")
         and report["matches"] >= settings.min_matches
@@ -45,6 +47,7 @@ def consistent(report, settings):
 
 
 def sample_indices(video, raw, settings):
+    """Select source observations for the camera audit."""
     ids = video.get("camera_samples")
     if ids is None:
         # Uniform sampling also includes both clip endpoints. Requests may name
@@ -58,6 +61,7 @@ def sample_indices(video, raw, settings):
 
 
 def source_files(cfg):
+    """Collect source evidence for camera validation."""
     if cfg["camera_audit"].get("metadata_only"):
         return set()
     s = cfg["camera_audit"]
@@ -78,6 +82,7 @@ def source_files(cfg):
 
 
 def audit(request, output):
+    """Audit the reconstructed camera sequence."""
     cfg = read_json(request)
     s = cfg["camera_audit"]
     reg = RegistrationConfig(**cfg.get("registration", {}))
@@ -264,6 +269,7 @@ def audit(request, output):
 
 
 def fundamental(camera_a, camera_b, K_a, K_b):
+    """Compute the fundamental matrix for a view pair."""
     relative = np.linalg.inv(camera_b) @ camera_a
     x, y, z = relative[:3, 3]
     skew = np.array([[0.0, -z, y], [z, 0.0, -x], [-y, x, 0.0]])
@@ -273,6 +279,7 @@ def fundamental(camera_a, camera_b, K_a, K_b):
 
 
 def epipolar_errors(points_a, points_b, F):
+    """Measure image correspondence errors against epipolar lines."""
     if F is None:
         return np.full(len(points_a), np.nan)
     a = np.c_[points_a, np.ones(len(points_a))]
@@ -374,6 +381,7 @@ def source_video_tracks(images, exclude_a, exclude_b, settings):
 
 
 def pairs_for(video, ids):
+    """Select frame pairs for temporal checks."""
     pairs = video["camera_pairs"]
     if not pairs or len({tuple(p) for p in pairs}) != len(pairs):
         raise ValueError("Unique nonempty temporal pairs required")
@@ -383,6 +391,7 @@ def pairs_for(video, ids):
 
 
 def audit_temporal(request, output):
+    """Evaluate temporal camera consistency."""
     cfg = read_json(request)
     s = cfg["camera_audit"]
     settings = s["temporal"]

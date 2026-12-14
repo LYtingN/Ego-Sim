@@ -14,6 +14,7 @@ from ego_sim.perception.texture import resize_transform
 
 
 def fuse(request, views, depth, masks, registration, output):
+    """Fuse registered observations into a scene representation."""
     cfg = read_json(request)
     summary = read_json(registration / "registration.json")
     for path, digest in summary["input_sha256"].items():
@@ -95,6 +96,7 @@ def fuse(request, views, depth, masks, registration, output):
 
 
 def raycast_scene(baseline):
+    """Construct the raycasting scene for visibility tests."""
     import open3d as o3d
 
     params = read_json(baseline / "parameters.json")
@@ -141,6 +143,7 @@ def merge_surfaces(old, new, faces):
 
 
 def compose(request, fusion, output):
+    """Combine observed surfaces with the requested baseline."""
     import open3d as o3d
 
     cfg = read_json(request)

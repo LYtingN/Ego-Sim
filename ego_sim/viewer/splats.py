@@ -8,6 +8,7 @@ from ego_sim.io import read_npz
 
 
 def camera_parameters(camera, width, height):
+    """Derive Gaussian camera parameters for a native view."""
     if camera.orthographic:
         raise ValueError("Gaussian appearance requires a perspective camera")
     forward = np.asarray(camera.forward)
@@ -34,6 +35,7 @@ def camera_parameters(camera, width, height):
 
 
 def validate_asset(data):
+    """Check the stored Gaussian asset arrays."""
     n = len(data["means"])
     for key, shape in {"means": (n, 3), "quats": (n, 4), "scales": (n, 3), "opacities": (n,), "colors": (n, 3)}.items():
         if data[key].shape != shape or not np.isfinite(data[key]).all():
@@ -49,6 +51,8 @@ def validate_asset(data):
 
 
 class GaussianAppearance:
+    """Render the registered Gaussian background."""
+
     def __init__(self, data):
         import torch
 
@@ -76,6 +80,8 @@ class GaussianAppearance:
 
 
 class SceneAppearance:
+    """Select the configured appearance renderer."""
+
     def __init__(self, cfg, folder):
         path = cfg.get("gaussian_asset_npz")
         self.gaussians = GaussianAppearance(read_npz(Path(folder) / path)) if path else None

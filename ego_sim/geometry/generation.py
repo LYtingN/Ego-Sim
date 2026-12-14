@@ -15,6 +15,7 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def geometry_digest(vertices, faces):
+    """Hash the geometry used by the generation receipt."""
     import hashlib
 
     digest = hashlib.sha256()
@@ -26,6 +27,7 @@ def geometry_digest(vertices, faces):
 
 
 def bound_file(value, base):
+    """Resolve one generated asset dependency and verify its hash."""
     path = (base / value["path"]).resolve()
     if sha256(path) != value["sha256"]:
         raise ValueError("Generation evidence changed: " + str(path))
@@ -33,6 +35,7 @@ def bound_file(value, base):
 
 
 def model_binding(model, base):
+    """Bind the model configuration to its checkpoint files."""
     repo = (base / model["repo"]).resolve()
     revision = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     if not re.fullmatch("[0-9a-f]{40}", model["revision"]) or revision != model["revision"]:
@@ -66,6 +69,7 @@ def model_binding(model, base):
 
 
 def load_model(binding):
+    """Load the optional mesh generator."""
     if not os.environ.get("CONDA_PREFIX"):
         raise RuntimeError(
             "SAM 3D notebook requires CONDA_PREFIX; launch with scripts/run_sam3d.sh PYTHON CUDA_TOOLKIT_PREFIX ..."
@@ -137,6 +141,7 @@ def scale_binding(settings, cfg, base):
 
 
 def generate(request, output):
+    """Generate a local object mesh and record its provenance."""
     request, output = Path(request).resolve(), Path(output).resolve()
     cfg = read_json(request)
     base = request.parent

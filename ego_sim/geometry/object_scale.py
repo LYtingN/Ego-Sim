@@ -32,6 +32,7 @@ def support_pose(vertices, scale, upright, plane, xy, yaw):
 
 
 def centroid_start(row, plane, height):
+    """Estimate an initial position from image centroids."""
     origin, axes = basis(plane)
     y, x = np.nonzero(row["mask"] & ~row["human"])
     ray = row["camera"][:3, :3] @ np.linalg.solve(row["K"], [x.mean(), y.mean(), 1.0])
@@ -190,6 +191,7 @@ def fit_uniform_scale(mesh, rows, plane, initial_size, upright, options=None):
 
 
 def prepare_rows(cfg, base):
+    """Prepare eligible image observations for metric fitting."""
     baseline = (base / cfg["baseline_scene"]).resolve()
     settings = cfg["scale_fit"]
     videos = {v["id"]: v for v in cfg["videos"]}
@@ -311,6 +313,7 @@ def canonical_asset_frame(vertices, report):
 
 
 def scale_mesh(request, output):
+    """Transform the generated mesh using a verified scale receipt."""
     import trimesh
 
     request = Path(request).resolve()

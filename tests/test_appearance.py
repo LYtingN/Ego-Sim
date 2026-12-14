@@ -160,7 +160,7 @@ class AppearanceTests(unittest.TestCase):
                 dict(decision="accept_background_appearance", reviewer="test", observations=["test"]),
             )
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.reviews.inspect",
                 return_value=dict(steps=[dict(operation="appearance.review", status="complete")]),
             ):
                 with self.assertRaisesRegex(ValueError, "Independent validation"):

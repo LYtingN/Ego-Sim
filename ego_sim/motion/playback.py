@@ -31,6 +31,7 @@ def linear_at(t, values, query):
 
 
 def hand_surface(episode, side):
+    """Select the hand surface for one side."""
     name = ("left", "right")[side]
     key = f"visual_{name}_vertices"
     if key in episode:
@@ -43,6 +44,7 @@ def hand_surface(episode, side):
 
 
 def moving_poses(episode, key):
+    """Load the transforms for a moving scene instance."""
     if not isinstance(key, str) or not key.startswith("object_pose_") or key not in episode:
         raise ValueError("Moving assets require an object_pose_* trajectory in the episode")
     poses = np.asarray(episode[key])
@@ -59,6 +61,7 @@ def moving_poses(episode, key):
 
 
 def poses_at(t, poses, query):
+    """Sample rigid transforms at playback times."""
     query = np.atleast_1d(query)
     if np.any(query < t[0] - 1e-6) or np.any(query > t[-1] + 1e-6):
         raise ValueError("Object motion must cover the query times")
@@ -69,6 +72,7 @@ def poses_at(t, poses, query):
 
 
 def hinge_poses(hinge, angles):
+    """Build transforms for an articulated hinge."""
     angles = np.atleast_1d(angles)
     pivot = np.asarray(hinge["pivot"])
     axis = np.asarray(hinge["axis"])
@@ -79,6 +83,7 @@ def hinge_poses(hinge, angles):
 
 
 def actor_poses(episode, actor, query):
+    """Evaluate a moving actor on a common timeline."""
     if "hinge" not in actor:
         return poses_at(episode["t"], moving_poses(episode, actor["trajectory"]), query)
     query = np.atleast_1d(query)
@@ -97,6 +102,7 @@ def actor_poses(episode, actor, query):
 
 
 def target_actor(model, name):
+    """Resolve the named target instance."""
     if name == "object":
         return model.get("object", {"shape": "none"})
     actors = [a for a in model.get("physical_scene", {}).get("moving_objects", []) if a["name"] == name]
@@ -106,6 +112,7 @@ def target_actor(model, name):
 
 
 def fixed_target(episode, actor):
+    """Determine whether the target remains fixed."""
     descriptor = {k: actor[k] for k in ["name", "trajectory", "hinge"] if k in actor}
     result = dict(
         target_instance=np.array(actor["name"]),
@@ -119,6 +126,7 @@ def fixed_target(episode, actor):
 
 
 def fixed_target_poses(bundle, query):
+    """Sample the fixed reference poses."""
     if str(bundle.get("target_instance", "object")) == "object":
         return None
     actor = json.loads(str(bundle["target_actor"]))
@@ -131,6 +139,7 @@ def fixed_target_poses(bundle, query):
 
 
 def reference_paths(episode, cfg):
+    """Collect the files needed to replay a reference."""
     paths = {"head": episode["head"][:, :3, 3], "left": episode["hands"][:, 0, 0], "right": episode["hands"][:, 1, 0]}
     if cfg.get("object", {}).get("shape", "none") != "none" and cfg.get("object_motion") != "scene_initialization":
         points = episode["object"][:, :3, 3]
@@ -140,6 +149,7 @@ def reference_paths(episode, cfg):
 
 
 def camera_at_times(times, cameras, query):
+    """Sample calibrated camera poses at capture times."""
     if np.any(np.diff(times) <= 0) or query[0] < times[0] - 1e-6 or query[-1] > times[-1] + 1e-6:
         raise ValueError("Camera keyframes must cover the requested replay")
     query = np.clip(query, times[0], times[-1])
@@ -181,6 +191,7 @@ def extend_tracks(episode, hand, geometry, hand_scale=1.0):
 
 
 def load_tracks(run, episode):
+    """Load the available reference motion tracks."""
     keys = ("t", "camera", "head", "hands", "hand_vertices", "hand_valid", "hand_faces", "object")
     tracks = {key: episode[key] for key in keys if key in episode}
     hand_path, geometry_path = run.parent / "vidihand/hands.npz", run / "gaussian-input.npz"
@@ -218,6 +229,8 @@ def load_tracks(run, episode):
 
 
 class TaskPlayback:
+    """Sample planned task and object poses."""
+
     def __init__(self, bundle):
         self.bundle = bundle
         self.times = np.asarray(bundle["source_time_s"], float)
@@ -313,6 +326,8 @@ def collision_samples(vertices, object_position, object_rotation):
 
 
 class SurfaceContactPlayback:
+    """Sample a fitted surface contact reference."""
+
     def __init__(self, bundle):
         self.bundle = bundle
         self.times = np.asarray(bundle["t"])

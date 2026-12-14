@@ -427,7 +427,7 @@ class CandidateWorkflowTests(unittest.TestCase):
                 self.assertEqual((issue["available"], issue["required"]), (count, 2))
                 self.assertEqual(issue["evidence_sha256"], sha256(run / "camera.register/registration.json"))
                 self.assertEqual(handle(dict(action="diagnose", run=str(run)))["issues"][0], issue)
-                with patch("ego_sim.scene_workflow.subprocess.Popen") as worker:
+                with patch("ego_sim.workflow.execution.subprocess.Popen") as worker:
                     self.assertEqual(
                         handle(dict(action="step", run=str(run), operation="surface.fuse"))["status"], "blocked"
                     )
@@ -523,7 +523,7 @@ class CandidateWorkflowTests(unittest.TestCase):
                 self.assertEqual(issue["evidence_sha256"], sha256(run / "motion.register/registration.json"))
                 self.assertEqual(handle(dict(action="diagnose", run=str(run)))["issues"][0], issue)
                 before = sha256(run / "workflow.json")
-                with patch("ego_sim.scene_workflow.subprocess.Popen") as worker:
+                with patch("ego_sim.workflow.execution.subprocess.Popen") as worker:
                     self.assertEqual(
                         handle(dict(action="step", run=str(run), operation="motion.export"))["status"], "blocked"
                     )
@@ -577,7 +577,7 @@ class CandidateWorkflowTests(unittest.TestCase):
             )
             write_json(root / "request.json", {})
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.diagnostics.inspect",
                 return_value=dict(steps=[dict(operation="scene.assemble", status="complete")]),
             ):
                 report = diagnose(root)
@@ -586,7 +586,7 @@ class CandidateWorkflowTests(unittest.TestCase):
             self.assertEqual((issue["code"], issue["frame"], issue["rms_px"]), ("hinge_angle_at_limit", 12, 59.0))
             self.assertEqual(issue["evidence_sha256"], sha256(scene))
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.diagnostics.inspect",
                 return_value=dict(steps=[dict(operation="scene.assemble", status="stale_outputs")]),
             ):
                 report = diagnose(root)
@@ -618,7 +618,7 @@ class CandidateWorkflowTests(unittest.TestCase):
             )
             write_json(root / "request.json", {})
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.diagnostics.inspect",
                 return_value=dict(steps=[dict(operation="surface_contact.prepare", status="failed")]),
             ):
                 report = diagnose(root)
@@ -669,7 +669,7 @@ class CandidateWorkflowTests(unittest.TestCase):
             write_json(review / "review.json", dict(automatic_gates_passed=True))
             write_json(root / "feedback.json", dict(decision="accept_background_patch"))
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.reviews.inspect",
                 return_value=dict(steps=[dict(operation="scene.review", status="complete")]),
             ):
                 with self.assertRaisesRegex(ValueError, "two fitting sequences"):
@@ -783,7 +783,7 @@ class CandidateWorkflowTests(unittest.TestCase):
                 ),
             )
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.reviews.inspect",
                 return_value=dict(steps=[dict(operation="surface_contact.review", status="complete")]),
             ):
                 with self.assertRaisesRegex(ValueError, "Independent validation"):
@@ -1242,7 +1242,7 @@ class CandidateWorkflowTests(unittest.TestCase):
                 ),
             )
             with patch(
-                "ego_sim.scene_workflow.inspect",
+                "ego_sim.workflow.reviews.inspect",
                 return_value={"steps": [dict(operation="assembly.review", status="complete")]},
             ):
                 submit_component_review(root, feedback)

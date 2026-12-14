@@ -12,6 +12,7 @@ from ego_sim.validation.assembly import ignore_masks, mask_paths, source_image
 
 
 def resolve_inputs(asset, resolve):
+    """Resolve asset observations relative to the scene request."""
     settings = asset.get("reconstruction", {})
     if settings.get("evidence"):
         settings["evidence"] = resolve(settings["evidence"])
@@ -22,6 +23,7 @@ def resolve_inputs(asset, resolve):
 
 
 def source_files(cfg, asset):
+    """Collect the images and measurement inputs for reconstruction."""
     from ego_sim.motion.reference import ReferenceState
 
     paths = set()
@@ -37,6 +39,7 @@ def source_files(cfg, asset):
 
 
 def load_views(cfg, asset):
+    """Load masked camera views for visual hull reconstruction."""
     from ego_sim.motion.playback import actor_poses
     from ego_sim.motion.reference import ReferenceState
     from ego_sim.perception.texture import source_camera_transform
@@ -118,6 +121,7 @@ def load_views(cfg, asset):
 
 
 def project(points, view):
+    """Project sample points into a calibrated view."""
     camera = (points - view["C"][:3, 3]) @ view["C"][:3, :3]
     q = camera @ view["K"].T
     uv = q[:, :2] / np.maximum(q[:, 2:], 1e-8)
@@ -125,6 +129,7 @@ def project(points, view):
 
 
 def carve(bounds, views, resolution=48):
+    """Remove voxels inconsistent with observed silhouettes."""
     bounds = np.asarray(bounds, float)
     if (
         bounds.shape != (2, 3)
@@ -160,6 +165,7 @@ def carve(bounds, views, resolution=48):
 
 
 def hull_mesh(occupied, origin, pitch):
+    """Extract the surface of the retained volume."""
     import open3d as o3d
 
     corners = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]])
@@ -189,6 +195,7 @@ def hull_mesh(occupied, origin, pitch):
 
 
 def texture_mesh(vertices, faces, views, pitch):
+    """Sample texture colors from eligible views."""
     import open3d as o3d
 
     scene = o3d.t.geometry.RaycastingScene()
@@ -275,6 +282,7 @@ def texture_mesh(vertices, faces, views, pitch):
 
 
 def reconstruct(cfg, asset, target):
+    """Reconstruct an object from the declared calibrated masks."""
     settings = asset["reconstruction"]
     prior = read_npz(asset["source"])
     views = load_views(cfg, asset)

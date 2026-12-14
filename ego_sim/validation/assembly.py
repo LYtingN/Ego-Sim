@@ -10,10 +10,12 @@ from ego_sim.io import read_json, sha256
 
 
 def mask_paths(value):
+    """Normalize one or more mask paths."""
     return [Path(p) for p in (value if isinstance(value, list) else [value] if value else [])]
 
 
 def ignore_masks(paths, shape):
+    """Combine exclusion masks at the observed resolution."""
     result = np.zeros(shape, bool)
     for path in paths:
         mask = np.asarray(Image.open(path).convert("L")) > 0
@@ -24,6 +26,7 @@ def ignore_masks(paths, shape):
 
 
 def mask_metrics(predicted, observed, ignore=None):
+    """Measure silhouette IoU on visible pixels."""
     predicted, observed = np.asarray(predicted, bool), np.asarray(observed, bool)
     valid = np.ones(observed.shape, bool) if ignore is None else ~np.asarray(ignore, bool)
     if predicted.shape != observed.shape or valid.shape != observed.shape:
@@ -40,6 +43,7 @@ def mask_metrics(predicted, observed, ignore=None):
 
 
 def source_image(folder, frame):
+    """Resolve a captured frame without nearest-time substitution."""
     from ego_sim.io import read_npz
 
     data = read_npz(folder / "episode.npz")
@@ -52,6 +56,7 @@ def source_image(folder, frame):
 
 
 def observation_coverage(cfg, comparisons):
+    """Check that every declared scene instance has an observation."""
     expected = set()
     for video in cfg["videos"]:
         identity = video["id"]
@@ -70,6 +75,7 @@ def observation_coverage(cfg, comparisons):
 
 
 def compare_instances(cfg, preview, output):
+    """Compare native instance segmentation with source masks."""
     observations = cfg["assembly"].get("observations", [])
     if not observations:
         return []
@@ -215,6 +221,7 @@ def compare_instances(cfg, preview, output):
 
 
 def validate_observations(obs):
+    """Check calibrated mask observations for shape and rigid transforms."""
     masks, valid = obs["masks"], obs["valid"]
     if masks.ndim != 3 or masks.shape != valid.shape or len(masks) < 1:
         raise ValueError("Expected observed masks and visibility of shape [N,H,W]")
@@ -240,6 +247,7 @@ def validate_observations(obs):
 
 
 def render_silhouette(vertices, faces, K, camera_to_world, object_to_world, size):
+    """Rasterize a mesh at a supplied camera and object pose."""
     import cv2
 
     transform = np.linalg.inv(camera_to_world) @ object_to_world

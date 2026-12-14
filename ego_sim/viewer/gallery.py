@@ -16,6 +16,7 @@ from ego_sim.motion.reference import ReferenceState
 
 
 def resolve_source(request, cfg=None):
+    """Resolve a gallery source and verify its upstream evidence."""
     cfg = read_json(request) if cfg is None else cfg
     if cfg.get("workflow_run"):
         from ego_sim.scene_workflow import current_step, inspect
@@ -37,6 +38,7 @@ def resolve_source(request, cfg=None):
 
 
 def prepare(request, output):
+    """Prepare isolated playback folders for selected episodes."""
     from ego_sim.io import clone_episode
 
     cfg = read_json(request)
@@ -214,12 +216,14 @@ def prepare(request, output):
 
 
 def verify(row, base=None):
+    """Check that the gallery matches its source scene."""
     for name, digest in row["sources_sha256"].items():
         if sha256((base or Path.cwd()) / name) != digest:
             raise ValueError("Reference source changed: " + name)
 
 
 def render_episode(row, settings, output):
+    """Render source, ego and orbit views for one episode."""
     import imageio_ffmpeg
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
     from PIL import Image, ImageDraw
@@ -420,6 +424,7 @@ def render_episode(row, settings, output):
 
 
 def write_page(output):
+    """Write the local HTML gallery."""
     cfg = read_json(output / "gallery.json")
     rows = []
     for row in cfg["episodes"]:
@@ -533,6 +538,7 @@ def status(output):
 
 
 def add_navigation(viewer, rows, index):
+    """Attach navigation controls to the viewer."""
     options = tuple(r["id"] + " · " + r["label"] for r in rows)
     selected = viewer.server.gui.add_dropdown("视频片段", options=options, initial_value=options[index])
     buttons = viewer.server.gui.add_button_group("逐段查看", options=("上一段", "下一段"))
@@ -556,6 +562,7 @@ def add_navigation(viewer, rows, index):
 
 
 def serve(output, episode=None, port=8788):
+    """Serve the local gallery for interactive inspection."""
     from ego_sim.viewer.replay import ReplayViewer
 
     cfg = read_json(output / "gallery.json")
@@ -585,6 +592,7 @@ def serve(output, episode=None, port=8788):
 
 
 def main():
+    """Dispatch gallery preparation, rendering or inspection."""
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="action", required=True)
     q = sub.add_parser("prepare")

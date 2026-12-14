@@ -59,6 +59,7 @@ def object_track(rows, times, radius, height, max_gap):
 
 
 def filter_positions(times, positions, query, max_gap=0.65, sigma=0.1, max_speed=6.0):
+    """Filter unsupported motion and interpolate onto the requested timeline."""
     times, raw, query = np.asarray(times), np.asarray(positions, float), np.asarray(query)
     if times.ndim != 1 or query.ndim != 1 or raw.shape != (len(times), 3) or not len(times) or not len(query):
         raise ValueError("Expected nonempty times, query times and N x 3 positions")
@@ -118,6 +119,7 @@ def filter_positions(times, positions, query, max_gap=0.65, sigma=0.1, max_speed
 
 
 def pose_interpolation(times, poses, query):
+    """Interpolate rigid transforms between source timestamps."""
     times, poses, query = np.asarray(times), np.asarray(poses), np.asarray(query)
     if len(times) < 2 or poses.shape != (len(times), 4, 4) or not len(query):
         raise ValueError("At least two poses and one query are required")

@@ -4,6 +4,7 @@ import numpy as np
 
 
 def add_colliders(spec, body, name, asset):
+    """Add collision proxies to the diagnostic scene."""
     import mujoco
 
     keys = sorted(k for k in asset if k.startswith("collision_vertices_"))
@@ -16,6 +17,7 @@ def add_colliders(spec, body, name, asset):
 
 
 def closest_pair(model, data, first, second):
+    """Find the nearest pair of collision proxies."""
     import mujoco
 
     best = None
@@ -35,6 +37,8 @@ def closest_pair(model, data, first, second):
 
 
 class ReferenceGeometry:
+    """Represent the reference geometry for a robot feasibility check."""
+
     def __init__(self, model, side, missing_assets=(), target_prefix="object"):
         import mujoco
 

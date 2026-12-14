@@ -14,6 +14,7 @@ from ego_sim.motion.playback import SurfaceContactPlayback
 
 
 def convex_penetration(points, planes, bounds=None):
+    """Measure penetration of convex collision parts."""
     selected = (
         np.ones(points.shape[:-1], bool)
         if bounds is None
@@ -30,6 +31,7 @@ def convex_penetration(points, planes, bounds=None):
 
 
 def evaluate(bundle, inp, geometry, gates):
+    """Evaluate the fitted hand and object sequence."""
     from ego_sim.motion.playback import linear_at, rotations_at
 
     t = bundle["t"]
@@ -183,6 +185,7 @@ def evaluate(bundle, inp, geometry, gates):
 
 
 def source_rgb(folder, video, inp, obs, index, settings):
+    """Read the original color observation."""
     stamp = obs["t"][index]
     matching = np.flatnonzero(np.isclose(inp["obs_t"], stamp, atol=1e-8, rtol=0.0))
     if len(matching) and settings.get("hand_evidence") != "cached_full_hand":
@@ -210,6 +213,7 @@ def source_rgb(folder, video, inp, obs, index, settings):
 
 
 def render(folder, video, bundle, inp, output, settings):
+    """Render native contact evidence."""
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
 
     from ego_sim.motion.playback import comparison_states, linear_at
@@ -295,6 +299,7 @@ def render(folder, video, bundle, inp, output, settings):
 
 
 def review(request, prepared, fitted, output):
+    """Compare fitted contact geometry and source observations."""
     cfg = read_json(request)
     s = cfg["surface_contact"]
     fit = read_json(fitted / "fit.json")
@@ -378,6 +383,7 @@ def review(request, prepared, fitted, output):
 
 
 def compare_distances(times, local, surface, resolution):
+    """Compare distance measurements between contact implementations."""
     import torch
 
     exact = surface.distance(local)
@@ -422,6 +428,7 @@ def compare_distances(times, local, surface, resolution):
 
 
 def audit(bundle, inp, geometry, settings):
+    """Audit contact measurements without adjusting trajectories."""
     from ego_sim.contact.objective import mask_iou, object_image_observations
 
     t = bundle["t"]

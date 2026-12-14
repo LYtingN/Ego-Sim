@@ -18,6 +18,7 @@ from ego_sim.scene_workflow import (
 
 
 def bindings_for(stage, request=None):
+    """Expand upstream artifact bindings for the selected episodes."""
     if stage.get("input_bindings"):
         result = []
         for binding in stage["input_bindings"]:
@@ -56,6 +57,7 @@ def bindings_for(stage, request=None):
 
 
 def binding_target(binding, source):
+    """Resolve the upstream path for one declared binding."""
     kind = binding.get("kind", "scene")
     if kind == "operation":
         folder = source.get("operations", {}).get(binding["operation"])
@@ -91,6 +93,7 @@ def bound_request(stage, request, upstream, mode=None):
 
 
 def episode_coverage(required, proof):
+    """Check coverage of the required episode IDs."""
     actual = [r["id"] for r in proof.get("episodes", []) if "id" in r]
     return dict(
         required=list(required),
@@ -102,6 +105,7 @@ def episode_coverage(required, proof):
 
 
 def delivery_stage(cfg):
+    """Identify the stage that supplies the playback scene."""
     explicit = cfg["delivery"].get("stage")
     if explicit:
         return explicit
@@ -112,6 +116,7 @@ def delivery_stage(cfg):
 
 
 def delivery_request(plan, cfg, source, materialize=False):
+    """Construct a gallery request bound to the selected plan stage."""
     delivery = cfg["delivery"]
     base = plan.resolve().parent
     if delivery.get("request"):
@@ -138,6 +143,7 @@ def delivery_request(plan, cfg, source, materialize=False):
 
 
 def g1_delivery(plan, cfg, delivered, build=False):
+    """Verify or build G1 references for the delivered episodes."""
     settings = cfg["delivery"].get("g1")
     if settings is None:
         return delivered
@@ -363,6 +369,7 @@ def input_lineage(stage, request, request_base, upstream, require_acceptance=Tru
 
 
 def status(plan):
+    """Compute stage execution, scoped acceptance and delivery status."""
     cfg = read_json(plan)
     if cfg["schema"] != "ego_sim.end_to_end.v1":
         raise ValueError("Expected ego_sim.end_to_end.v1")
@@ -643,6 +650,7 @@ def status(plan):
 
 
 def verify_delivery_request(request, scene, bundle=None):
+    """Check the playback source against the requested stage."""
     from ego_sim.viewer.gallery import resolve_source
 
     proposed, _ = resolve_source(request)
@@ -653,6 +661,7 @@ def verify_delivery_request(request, scene, bundle=None):
 
 
 def render_runtime(runtimes, scene, episodes):
+    """Choose the simulation runtime for delivery."""
     gaussian = any(
         read_json(Path(scene) / identity / "mjlab/scene.json").get("gaussian_asset_npz") for identity in episodes
     )
@@ -723,6 +732,7 @@ def deliver(plan, cfg, report):
 
 
 def advance(plan, max_steps=100, until=None):
+    """Advance eligible stages until a review, failure or step limit intervenes."""
     cfg = read_json(plan)
     executed = []
     if until is not None and until not in {s["id"] for s in cfg["stages"]}:

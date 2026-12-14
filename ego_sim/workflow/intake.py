@@ -6,14 +6,17 @@ from ego_sim.io import sha256, validate_video_splits
 
 
 def positive(value):
+    """Check for a finite positive measurement."""
     return type(value) in (int, float) and math.isfinite(value) and value > 0
 
 
 def declaration(cfg):
+    """Read the capture declaration from the camera audit request."""
     return cfg.get("camera_audit", {}).get("capture_declaration") or {}
 
 
 def evidence(record, base, sources):
+    """Verify a nonempty source file against its declared digest."""
     if not isinstance(record, dict) or not isinstance(record.get("source"), str):
         return None
     try:
@@ -29,6 +32,7 @@ def evidence(record, base, sources):
 
 
 def dimensions(decl, base, sources):
+    """Check measurement evidence and determine eligibility for a metric claim."""
     checks = {}
     tags, sizes = [], []
     tables = decl.get("supports", [])
@@ -77,6 +81,7 @@ def bind_scale(cfg, base):
 
 
 def check(cfg, base):
+    """Report missing capture declarations and files without decoding media."""
     decl = declaration(cfg)
     sources = {}
     checks, eligible = dimensions(decl, base, sources)

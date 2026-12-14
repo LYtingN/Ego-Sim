@@ -21,6 +21,7 @@ SOURCE_COLOR = (1.0, 0.65, 0.27, 1.0)
 
 
 def hand_spec(path, side):
+    """Construct the hand geometry for a reference preview."""
     import mujoco
 
     tree = ET.parse(path).getroot()
@@ -55,6 +56,7 @@ def hand_spec(path, side):
 
 
 def add_asset(spec, body, name, asset, visible=True):
+    """Attach an asset to the reference scene."""
     import mujoco
 
     a = read_npz(asset)
@@ -119,6 +121,7 @@ def add_background(spec, path):
 
 
 def marker(scene, point, radius, color):
+    """Add a marker to the visualization."""
     import mujoco
 
     geom = scene.geoms[scene.ngeom]
@@ -127,6 +130,7 @@ def marker(scene, point, radius, color):
 
 
 def line(scene, a, b, radius, color):
+    """Draw a line between visualization landmarks."""
     import mujoco
 
     if not np.isfinite([a, b]).all() or np.linalg.norm(np.asarray(a) - b) < 1e-8:
@@ -138,6 +142,7 @@ def line(scene, a, b, radius, color):
 
 
 def render(request, output, preview=False):
+    """Render the retargeted reference video."""
     import imageio_ffmpeg
     import mujoco
 

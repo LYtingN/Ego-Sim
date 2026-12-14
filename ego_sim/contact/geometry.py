@@ -8,6 +8,8 @@ from ego_sim.perception.hand_decoder import OPENPOSE, TIPS
 
 
 class TriangleSurface:
+    """Represent a triangular surface for distance queries."""
+
     def __init__(self, triangles, require_closed=True, *, faces=None):
         import open3d as o3d
         import trimesh
@@ -180,6 +182,7 @@ def mesh_sdf(points, surface, grid, low, high):
 
 
 def scene_motion_at(geometry, times):
+    """Sample scene motion at requested times."""
     from ego_sim.motion.playback import actor_poses, poses_at
 
     poses = geometry.get("scene_motion_poses")
@@ -232,6 +235,7 @@ def scene_penetration(points, planes, bounds=None, motion=None, motion_index=Non
 
 
 def rotation_matrix(vector):
+    """Convert rotation parameters into matrices."""
     import torch
 
     x, y, z = vector.unbind(-1)
@@ -243,6 +247,7 @@ def rotation_matrix(vector):
 
 
 def mano_world(layer, rotations, betas, wrists, scale, side):
+    """Transform posed MANO vertices into world coordinates."""
     import torch
 
     mirror = torch.diag(torch.tensor([-1.0, 1.0, 1.0], dtype=rotations.dtype, device=rotations.device))
@@ -258,6 +263,7 @@ def mano_world(layer, rotations, betas, wrists, scale, side):
 
 
 def anchor_grasp(joints, vertices, wrists, reference, indices):
+    """Compute the grasp anchor in the object frame."""
     shift = reference - joints[:, indices].mean(1)
     return joints + shift[:, None], vertices + shift[:, None], wrists + shift
 

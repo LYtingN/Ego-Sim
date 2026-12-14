@@ -25,6 +25,7 @@ def padded_transform(source_size, model_size):
 
 
 def source_camera_transform(source_size, camera_size, mode=None):
+    """Map source pixels to the calibrated rendering frame."""
     if mode == "resize_pad":
         return padded_transform(source_size, camera_size)
     if mode not in {None, "resize"}:
@@ -35,6 +36,7 @@ def source_camera_transform(source_size, camera_size, mode=None):
 
 
 def preprocessing_transform(source_size, target_size, backend):
+    """Compute the transform for image preprocessing."""
     if backend == "Pi4":
         return resize_transform(source_size, target_size)
     if backend == "MapAnything":
@@ -51,6 +53,7 @@ def preprocessing_transform(source_size, target_size, backend):
 
 
 def input_transforms(run, predictions):
+    """Recover the transforms of the input views."""
     rows = json.loads((run / "inputs.json").read_text())
     n, h, w = predictions["img_no_norm"].shape[:3]
     if len(rows) != n:
@@ -170,6 +173,7 @@ def retexture(run, predictions, surface, max_image_size=2048, max_atlas_size=819
 
 
 def prediction_masks(prediction, instance_masks, pixel_space="source"):
+    """Collect masks in the prediction coordinate system."""
     import cv2
 
     masks = np.asarray(instance_masks, bool)

@@ -27,6 +27,7 @@ IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
 
 
 def input_manifest(source):
+    """Build a manifest of source photographs."""
     source = Path(source)
     selected = None
     if source.is_file():
@@ -54,6 +55,7 @@ def input_manifest(source):
 
 
 def reuse_inference(source, target, inputs, backend, profile):
+    """Verify the provenance of reusable photo predictions."""
     info = json.loads((source / "inference.json").read_text())
     old_inputs = json.loads((source / "inputs.json").read_text())
     if info.get("status") != "complete" or info.get("backend") != BACKENDS[backend][0]:
@@ -93,6 +95,7 @@ def reuse_inference(source, target, inputs, backend, profile):
 
 
 def run(args):
+    """Execute the requested photo workflow."""
     images, output = args.images.resolve(), args.output.resolve()
     profile = (args.profile or ROOT / BACKENDS[args.backend][2]).resolve()
     inputs = input_manifest(images)
@@ -292,6 +295,7 @@ def run(args):
 
 
 def main():
+    """Parse the photo reconstruction command."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("images", type=Path, help="Image directory or ego_sim.photo_inputs.v1 JSON selection")
     parser.add_argument("output", type=Path, help="New directory; previous results are never overwritten")
@@ -318,6 +322,7 @@ def main():
 
 
 def prepare(source, output, profile=None):
+    """Prepare photographs for inference."""
     inputs = input_manifest(source)
     output.mkdir(parents=True, exist_ok=False)
     (output / "images").mkdir()
@@ -343,6 +348,7 @@ def prepare(source, output, profile=None):
 
 
 def segment_photos(run, request):
+    """Generate semantic masks for the photos."""
     from ego_sim.io import read_json
     from ego_sim.perception.fusion_views import segment_views
 
@@ -355,6 +361,7 @@ def segment_photos(run, request):
 
 
 def photo_exclusions(run, predictions, kind="fusion"):
+    """Determine which pixels to exclude from photo reconstruction."""
     import cv2
 
     from ego_sim.io import read_json, read_npz
@@ -403,6 +410,7 @@ def photo_exclusions(run, predictions, kind="fusion"):
 
 
 def mesh(run, texture_max_size=0, atlas_max_size=8192, completion_profile=None):
+    """Construct the scene mesh from predictions."""
     import trimesh
 
     from ego_sim.geometry.mesh import make_dense_mesh
@@ -459,6 +467,7 @@ def mesh(run, texture_max_size=0, atlas_max_size=8192, completion_profile=None):
 
 
 def validate_predictions(pred, expected_views=None):
+    """Check that predictions match the input manifest."""
     required = ("pts3d", "depth_z", "intrinsics", "camera_poses", "mask", "img_no_norm")
     missing = [name for name in required if name not in pred]
     if missing:
@@ -560,6 +569,7 @@ def _main_mask():
 
 
 def export(reference, output):
+    """Export the reconstructed photo scene."""
     from ego_sim.io import read_json
     from ego_sim.workflow.bootstrap import export_photo_baseline
 

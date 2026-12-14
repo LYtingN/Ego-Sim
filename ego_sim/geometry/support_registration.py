@@ -8,6 +8,7 @@ from scipy.spatial.transform import Rotation, Slerp
 
 
 def rectangle_corners(p):
+    """Compute the corners of a rectangular support."""
     x, y, length, depth, angle = p
     c, s = np.cos(angle), np.sin(angle)
     R = np.array([[c, -s], [s, c]])
@@ -15,6 +16,7 @@ def rectangle_corners(p):
 
 
 def support_outline(assets, grid=0.002, bridge=0.018):
+    """Extract a support boundary from its geometry."""
     rectangles = []
     for a in assets:
         if a["kind"] != "training_table":
@@ -40,6 +42,7 @@ def support_outline(assets, grid=0.002, bridge=0.018):
 
 
 def clip_near(poly, near=0.02):
+    """Clip geometry at the camera near plane."""
     result = []
     for a, b in zip(poly, np.roll(poly, -1, axis=0), strict=False):
         if a[2] >= near:
@@ -50,6 +53,7 @@ def clip_near(poly, near=0.02):
 
 
 def projected(polygons, camera, K):
+    """Project support points into the image."""
     result = []
     for p in polygons:
         q = clip_near((p - camera[:3, 3]) @ camera[:3, :3])
@@ -61,6 +65,7 @@ def projected(polygons, camera, K):
 
 
 def raster(polygons, camera, K, shape):
+    """Rasterize the projected support."""
     mask = np.zeros(shape, np.uint8)
     for uv in projected(polygons, camera, K):
         cv2.fillPoly(mask, [np.rint(np.clip(uv, -10000, 10000)).astype("int32")], 1)
@@ -80,6 +85,7 @@ def _component(mask):
 
 
 def table_evidence(rgb, pointmap=None, profile=None):
+    """Read the observations of the support surface."""
     profile = profile or {}
     h, w = rgb.shape[:2]
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
@@ -141,6 +147,7 @@ def table_evidence(rgb, pointmap=None, profile=None):
 
 
 def outline_samples(polygons, n=250):
+    """Sample points along the projected boundary."""
     output = []
     for p in polygons:
         edge = np.roll(p, -1, axis=0) - p
@@ -153,6 +160,7 @@ def outline_samples(polygons, n=250):
 
 
 def overlap(polygons, C, K, evidence):
+    """Compute visible support overlap."""
     target = evidence["mask"]
     mask = raster(polygons, C, K, target.shape)
     valid = ~evidence["occlusion"]
@@ -160,6 +168,7 @@ def overlap(polygons, C, K, evidence):
 
 
 def static_residual(polygons, C, K, evidence, dense=None, fixed_visibility=None):
+    """Evaluate static support reprojection residuals."""
     h, w = evidence["mask"].shape
     points = evidence["points"]
     if dense is None:
@@ -196,6 +205,7 @@ def static_residual(polygons, C, K, evidence, dense=None, fixed_visibility=None)
 
 
 def fit_camera(polygons, seed, K, evidence, rotation_prior=0.08, translation_prior=0.18):
+    """Fit one camera to the support observations."""
     dense = outline_samples(polygons)
 
     def camera(x):
@@ -222,6 +232,7 @@ def fit_camera(polygons, seed, K, evidence, rotation_prior=0.08, translation_pri
 
 
 def register_sequence(cameras, frames, times, assets, profile=None, protected=None):
+    """Register a camera sequence using the static surfaces."""
     profile = profile or {}
     polygons = support_outline(assets)
     result = cameras.copy()

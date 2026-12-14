@@ -12,10 +12,12 @@ from ego_sim.perception.texture import padded_transform
 
 
 def hand_path(cfg, video):
+    """Resolve the evidence for the hand trajectory."""
     return Path(video.get("hand_decoded", Path(cfg["rigid_motion"]["inference"]) / video["id"] / "hands")) / "hands.npz"
 
 
 def source_files(cfg):
+    """Collect source evidence for occlusion refinement."""
     options = cfg["rigid_motion"].get("occlusion_refinement", {})
     paths = {hand_path(cfg, v) for v in cfg["videos"] if v["id"] in options.get("episodes", [])}
     if options.get("prompts"):
@@ -24,6 +26,7 @@ def source_files(cfg):
 
 
 def reviewed_prompts(cfg):
+    """Read manually reviewed segmentation prompts."""
     settings = cfg["rigid_motion"]
     options = settings["occlusion_refinement"]
     result = {}
@@ -144,6 +147,7 @@ def choose_mask(masks, scores, points, labels, box, target):
 
 
 def refine(request, source, output):
+    """Refine masks near occluding hands while preserving raw observations."""
     import torch
 
     from ego_sim.perception.segmentation import image_predictor, settings_for

@@ -15,6 +15,7 @@ from ego_sim.io import read_json, sha256, write_json
 
 
 def matched_indices(source, query, tolerance_ns=10000):
+    """Match observation indices across input streams."""
     source = np.asarray(source, np.int64)
     query = np.asarray(query, np.int64)
     if source.ndim != 1 or query.ndim != 1 or not len(source) or np.any(np.diff(source) <= 0):
@@ -29,6 +30,7 @@ def matched_indices(source, query, tolerance_ns=10000):
 
 
 def pose_rows(path):
+    """Read the available pose samples."""
     rows = [line.split() for line in Path(path).read_text().splitlines() if line and not line.startswith("#")]
     stamps = np.asarray([int(Path(r[0]).stem) for r in rows], np.int64)
     values = np.asarray([r[1:] for r in rows], float)
@@ -45,6 +47,7 @@ def pose_rows(path):
 
 
 def sensor_from_body(calibration, camera):
+    """Resolve the sensor transform in body coordinates."""
     if camera not in ["cam0", "cam1", "cam2", "cam3"]:
         raise ValueError("Unknown physical camera")
     pose = np.asarray(calibration["cam0"]["T_c_b"], float)
@@ -62,6 +65,7 @@ def sensor_from_body(calibration, camera):
 
 
 def register_hand(joints, vertices, rotation, camera, sensor_from_virtual):
+    """Register hand observations in the capture frame."""
     local = joints @ sensor_from_virtual[:3, :3].T + sensor_from_virtual[:3, 3]
     transform = camera @ sensor_from_virtual
     return (
@@ -73,6 +77,7 @@ def register_hand(joints, vertices, rotation, camera, sensor_from_virtual):
 
 
 def colored_surface(path):
+    """Build a colored surface from calibrated measurements."""
     from plyfile import PlyData
 
     mesh = PlyData.read(str(path))
@@ -100,6 +105,7 @@ def colored_surface(path):
 
 
 def import_capture(request, output):
+    """Import the synchronized public capture."""
     import av
     import h5py
 

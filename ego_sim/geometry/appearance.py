@@ -11,12 +11,14 @@ from ego_sim.io import clone_episode, read_json, read_npz, sha256, validate_vide
 
 
 def background_inputs(cfg):
+    """Verify input evidence for the upstream background."""
     from ego_sim.geometry.fusion_registration import registered_inputs
 
     return registered_inputs(cfg, cfg["appearance"]["background_run"], require_depth=reconstructs(cfg["appearance"]))
 
 
 def reconstructs(settings):
+    """Identify requests that reconstruct Gaussian geometry."""
     mode = settings.get("mode", "surface")
     if mode not in {"surface", "reconstruction"}:
         raise ValueError("Appearance mode must be surface or reconstruction")
@@ -24,12 +26,14 @@ def reconstructs(settings):
 
 
 def source_files(cfg):
+    """Collect appearance inputs and model dependencies."""
     from ego_sim.scene_workflow import file_hashes
 
     return {folder / name for folder in background_inputs(cfg).values() for name in file_hashes(folder)}
 
 
 def observations(cfg):
+    """Load image observations for appearance fitting."""
     import cv2
 
     from ego_sim.perception.texture import resize_transform
@@ -115,6 +119,7 @@ def observations(cfg):
 
 
 def surface_gaussians(mesh):
+    """Initialize Gaussian primitives from a surface."""
     triangles = mesh["bg_xyz"][mesh["bg_tri"]]
     means = triangles.mean(1)
     delta = triangles - means[:, None]
@@ -141,6 +146,7 @@ def surface_gaussians(mesh):
 
 
 def supported_gaussians(data, views, *, depth_consistency=False):
+    """Select Gaussians supported by observations."""
     support = np.zeros(len(data["means"]), int)
     for v in views:
         if v["split"] != "fit":
@@ -166,6 +172,7 @@ def supported_gaussians(data, views, *, depth_consistency=False):
 
 
 def depth_gaussians(views):
+    """Construct Gaussian seeds from depth observations."""
     batches = []
     for v in views:
         if v["split"] != "fit":
@@ -192,6 +199,7 @@ def depth_gaussians(views):
 
 
 def fit_reconstruction(initial, views, steps):
+    """Optimize Gaussian geometry from input views."""
     import torch
     from gsplat import rasterization
     from gsplat.strategy import DefaultStrategy
@@ -270,6 +278,7 @@ def fit_reconstruction(initial, views, steps):
 
 
 def fit(request, output):
+    """Fit the requested appearance representation."""
     import gsplat
     import torch
     from gsplat import rasterization
@@ -398,6 +407,7 @@ def fit(request, output):
 
 
 def native_background(cfg, views):
+    """Load the native scene background."""
     from dataclasses import replace
 
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
@@ -436,6 +446,7 @@ def native_background(cfg, views):
 
 
 def review(request, fitted, output):
+    """Compare native and fitted appearance against the target views."""
     from ego_sim.viewer.splats import GaussianAppearance
 
     cfg = read_json(request)

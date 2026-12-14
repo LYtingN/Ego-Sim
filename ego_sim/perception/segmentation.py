@@ -27,6 +27,7 @@ def settings_for(cfg):
 
 
 def image_predictor(checkpoint, device, backend="grounded_sam2"):
+    """Construct the configured image segmentation predictor."""
     if backend == "sam3":
         from ego_sim.perception.sam3 import ImagePredictor
 
@@ -62,6 +63,7 @@ def detect(
     checkpoint=None,
     device=None,
 ):
+    """Find candidate boxes for the requested labels."""
     if backend == "sam3":
         from ego_sim.perception.sam3 import detect as detect_sam3
 
@@ -211,6 +213,7 @@ def detect(
 
 
 def segment(folder, prompts, checkpoint, threads=8, *, backend="grounded_sam2", device=None):
+    """Produce masks from the supplied detection evidence."""
     from ego_sim.io import sha256
 
     paths = sorted((folder / "images").glob("*.png"))

@@ -13,18 +13,21 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def pixel_intrinsics(normalized, size):
+    """Express camera intrinsics in pixel units."""
     w, h = size
     # MoGe's normalized UV coordinates locate pixel centers at (x+.5)/w.
     return np.array([[w, 0, -0.5], [0, h, -0.5], [0, 0, 1.0]]) @ normalized
 
 
 def camera_points(depth, K):
+    """Back-project a depth map to camera coordinates."""
     y, x = np.indices(depth.shape)
     rays = np.stack([x, y, np.ones_like(x)], -1) @ np.linalg.inv(K).T
     return rays * depth[..., None]
 
 
 def infer(folder, output, checkpoint, device="cpu", resolution_level=0, refine_steps=0, threads=4):
+    """Predict depth for the requested source views."""
     import torch
     from moge.model.v3 import MoGeModel
 

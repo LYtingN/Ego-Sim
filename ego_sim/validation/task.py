@@ -11,6 +11,7 @@ from ego_sim.io import read_json, read_npz, sha256, validate_video_splits, write
 
 
 def checks(metrics, gates):
+    """Evaluate coverage, contact, collision and timing gates."""
     result = dict(
         source_preserved=metrics["source_preserved"],
         task_coverage=metrics["task_coverage"] >= gates["coverage"],
@@ -70,6 +71,7 @@ def phase_metrics(bundle, event, object_vertices, support_height, up=None):
 
 
 def review(request, fitted, output):
+    """Inspect native planned motion at samples and intermediate times."""
     import mujoco
 
     from ego_sim.motion.planning import geom_penetration

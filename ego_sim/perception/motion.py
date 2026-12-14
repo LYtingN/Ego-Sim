@@ -15,6 +15,7 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def infer(request, output):
+    """Run motion inference for the configured videos."""
     output.mkdir(parents=True, exist_ok=True)
     with (output / "inference.lock").open("a") as lock:
         try:

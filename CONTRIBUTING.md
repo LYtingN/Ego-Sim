@@ -58,3 +58,5 @@ For a reconstruction change, attach the scoped request, numeric checks and nativ
 before/after comparisons only when you have permission to share their contents.
 An automatic pass and a visual acceptance are separate results. Keep failed
 checks visible and describe which claims remain unverified.
+
+See [adding an operation or an asset](docs/extending.md) for implementation and review steps.

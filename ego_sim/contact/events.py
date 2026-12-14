@@ -12,6 +12,7 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def source_evidence(path, videos):
+    """Verify the original video and image hashes for event annotations."""
     path = Path(path)
     known = {v["id"]: v for v in videos}
     paths = {path}
@@ -35,6 +36,7 @@ def source_evidence(path, videos):
 
 
 def source_files(cfg):
+    """Collect the source geometry used to display event boundaries."""
     paths = set()
     for video in cfg["videos"]:
         paths.update((Path(video["hand_geometry"]) / "frames").glob("*.npz"))
@@ -43,6 +45,7 @@ def source_files(cfg):
 
 
 def prepare(request, output):
+    """Prepare timestamped frames for human contact annotation."""
     cfg = read_json(request)
     output.mkdir(parents=True, exist_ok=False)
     stride = int(cfg.get("events", {}).get("sheet_stride", 2))

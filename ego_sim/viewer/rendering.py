@@ -15,6 +15,7 @@ from scipy.spatial.transform import Rotation
 
 
 def update_camera(renderer, episode, frame, name="head/ego"):
+    """Update the native camera from the calibrated frame."""
     if "intrinsics_per_frame" not in episode:
         return
     from ego_sim.geometry.camera_model import native_intrinsics
@@ -46,6 +47,7 @@ def add_trail(scene, points, color):
 
 
 def update_hand_meshes(renderer, episode, frame):
+    """Update the displayed hand surfaces for the current frame."""
     from ego_sim.motion.playback import hand_surface
 
     model = renderer._model
@@ -142,6 +144,8 @@ PAGE = (
 
 
 class ComparisonView:
+    """Display synchronized source imagery and rendered motion."""
+
     def __init__(self, demo, run, viewer_port):
         self.demo, self.run = demo, run
         from ego_sim.viewer.splats import SceneAppearance

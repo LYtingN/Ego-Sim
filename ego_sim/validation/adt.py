@@ -13,6 +13,7 @@ from ego_sim.io import read_json, read_npz, sha256, write_json
 
 
 def object_tracks(frames, objects, world, times):
+    """Load annotated object motion for the capture."""
     from ego_sim.motion.filtering import pose_interpolation
 
     source_t = np.asarray([float(f["t"]) for f in frames])
@@ -38,6 +39,7 @@ def object_tracks(frames, objects, world, times):
 
 
 def object_scene(request, output):
+    """Construct the scene with the supplied object meshes."""
     import trimesh
 
     from ego_sim import io
@@ -209,6 +211,7 @@ def object_scene(request, output):
 
 
 def photo_selection(request, output):
+    """Select calibrated images for reconstruction."""
     cfg = read_json(request)
     capture = (request.resolve().parent / cfg["capture"]).resolve()
     report = read_json(capture / "capture.json")
@@ -265,6 +268,7 @@ def photo_selection(request, output):
 
 
 def decode(request, output):
+    """Decode the requested ADT observations."""
     import av
     from projectaria_tools.core import calibration
     from projectaria_tools.core.stream_id import StreamId

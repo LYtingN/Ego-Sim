@@ -17,10 +17,12 @@ MIRROR = np.diag([-1.0, 1.0, 1.0])
 
 
 def conjugate_left(rotations):
+    """Mirror a right-hand rotation for the left side."""
     return MIRROR @ np.asarray(rotations) @ MIRROR
 
 
 def decode(source, output, mano_path):
+    """Decode hand rotations and shape into joints and surfaces."""
     import smplx
     import torch
 

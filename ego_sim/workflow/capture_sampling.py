@@ -111,6 +111,7 @@ def validate(folder, specification, base):
 
 
 def apply(source, destination, specification, base):
+    """Sample a frozen reference at declared capture times."""
     indices, query, frames, overrides = validate(source, specification, base)
     original = read_npz(source / "episode.npz")
     sampled = sample_arrays(original, query)

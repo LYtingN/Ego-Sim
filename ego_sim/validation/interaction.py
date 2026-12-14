@@ -16,6 +16,7 @@ TIPS = [4, 8, 12, 16, 20]
 
 
 def sample_index(times, query, tolerance):
+    """Find the observation associated with a sample."""
     times = np.asarray(times)
     if not len(times) or not np.isfinite(times).all() or (np.diff(times) <= 0).any():
         raise ValueError("Expected finite, strictly increasing timestamps")
@@ -44,6 +45,7 @@ def metrics(joints, object_pose, signed_distances, surface_points, tolerance):
 
 
 def finding_codes(row, tolerance, depth_tolerance):
+    """Summarize distinct findings in the interaction report."""
     result = []
     if row.get("upstream_inferred_hand") not in (None, row["acting_hand"]):
         result.append("acting_hand_disagrees_with_source_review")
@@ -59,6 +61,7 @@ def finding_codes(row, tolerance, depth_tolerance):
 
 
 def source_files(cfg):
+    """Collect source files used by the interaction audit."""
     paths = {ROOT / "third_party.lock.json"}
     paths.update((Path(cfg["contact_audit"]["dexagent_root"]) / "tool_library/common").glob("*.py"))
     for video in cfg["videos"]:
@@ -68,6 +71,7 @@ def source_files(cfg):
 
 
 def audit(request, output):
+    """Audit interactions without modifying the scene."""
     import mujoco
 
     from ego_sim.viewer.scene import pose_vector

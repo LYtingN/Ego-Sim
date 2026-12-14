@@ -13,6 +13,7 @@ from ego_sim.io import read_json, read_npz, sha256
 
 
 def photo_sources(settings):
+    """Resolve source photographs for calibration."""
     root = Path(settings["photo_evidence"])
     report = read_json(root / "review.json")
     paths = {root / "review.json", Path(report["scene"]) / "parameters.json"}
@@ -27,6 +28,7 @@ def photo_sources(settings):
 
 
 def load_photos(settings, identity, raw, world_from_photo):
+    """Read photographs and their camera priors."""
     root = Path(settings["photo_evidence"])
     report = read_json(root / "review.json")
     result = []
@@ -82,6 +84,7 @@ def separate_modalities(pairs, photos, link_px):
 
 
 def projection_residual(C, points, pixels, K):
+    """Evaluate projected landmark residuals."""
     local = (points - C[:3, 3]) @ C[:3, :3]
     q = local @ K.T
     # Positive depth is separately checked in independent validation.
@@ -89,6 +92,7 @@ def projection_residual(C, points, pixels, K):
 
 
 def poses(seed, free, x):
+    """Convert camera parameters to pose matrices."""
     delta = x.reshape(-1, 6)
     result = seed.copy()
     result[free, :3, :3] = Rotation.from_rotvec(delta[:, :3]).as_matrix() @ seed[free, :3, :3]
@@ -97,6 +101,7 @@ def poses(seed, free, x):
 
 
 def fit(seed, anchor_valid, pairs, photos, settings, table_terms, intrinsics=None):
+    """Estimate camera poses from declared observations."""
     from ego_sim.geometry.camera_consistency import signed_errors, support_visibility
     from ego_sim.geometry.camera_model import feasible_pose_scale, observation_intrinsics, shared_intrinsics
     from ego_sim.geometry.support_registration import static_residual
@@ -283,6 +288,7 @@ def fit(seed, anchor_valid, pairs, photos, settings, table_terms, intrinsics=Non
 
 
 def validate(before, after, protected, pairs, photos, anchor_valid, s):
+    """Measure alignment on the validation observations."""
     rows = []
     for p in photos:
         row = dict(index=p["index"], held_count=int(p["held"].sum()))

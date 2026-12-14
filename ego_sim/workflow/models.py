@@ -8,6 +8,7 @@ from ego_sim import ROOT
 
 
 def status(config):
+    """Report model file availability without loading checkpoints."""
     cfg = json.loads(config.read_text())
     if cfg["schema"] != "ego_sim.model_stack.v1":
         raise ValueError("Invalid model stack")

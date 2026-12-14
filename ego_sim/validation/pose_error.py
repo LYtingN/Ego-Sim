@@ -20,6 +20,8 @@ FIELDS = {"frame_index", "camera", "intrinsics", "amodal_masks"}
 
 
 def translation_errors(estimate, truth, camera, local):
+    """Resolve translation error parallel and perpendicular to the viewing ray."""
+
     def world(pose):
         return pose[:, :3, :3] @ local + pose[:, :3, 3]
 
@@ -36,12 +38,14 @@ def translation_errors(estimate, truth, camera, local):
 
 def split(source, output):
     # np.load is lazy. Never request pose, hands or derived geometry arrays.
+    """Write only frame IDs, cameras, intrinsics and masks to the fitting archive."""
     with np.load(source, allow_pickle=False) as data:
         np.savez_compressed(output / "inputs.npz", **{key: data[key] for key in FIELDS})
     write_json(output / "source.json", dict(source_sha256=sha256(source), inputs_sha256=sha256(output / "inputs.npz")))
 
 
 def rows(inputs):
+    """Construct contour observations from allowlisted measurements."""
     if set(inputs) != FIELDS:
         raise ValueError("Only camera, intrinsics, masks and frame IDs may enter fitting")
     for i, mask in enumerate(inputs["amodal_masks"]):
@@ -51,6 +55,7 @@ def rows(inputs):
 
 
 def fit(inputs, mesh, output):
+    """Estimate mesh transforms using image evidence only."""
     data = read_npz(inputs)
     previous = None
     poses = []
@@ -72,6 +77,7 @@ def fit(inputs, mesh, output):
 
 
 def score(inputs, mesh, output, prediction, reference):
+    """Compare frozen predictions with calibrated truth."""
     data, pred = read_npz(inputs), read_npz(prediction)
     if pred["inputs_sha256"] != sha256(inputs) or pred["mesh_sha256"] != mesh["sha256"]:
         raise ValueError("Input hashes differ")

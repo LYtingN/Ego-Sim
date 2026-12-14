@@ -27,6 +27,8 @@ from ego_sim.workflow.bootstrap import inspection_view
 
 
 class PhotoScene:
+    """Load a reconstructed photo scene into the viewer."""
+
     def __init__(self, run, evidence=False):
         self.run = run
         metadata_path = run / "preview-inputs.json"
@@ -138,6 +140,7 @@ class PhotoScene:
 
 
 def render(demo, orbit=True):
+    """Render the requested photo scene inspection views."""
     width, height = map(int, demo.episode["image_size"])
     renderer = OffscreenRenderer(demo.sim.mj_model, demo.env.cfg.viewer, demo.scene)
     renderer._model.vis.quality.offsamples = 0
@@ -205,6 +208,7 @@ def render(demo, orbit=True):
 
 
 def serve(demo, port):
+    """Start an interactive photo scene viewer."""
     import viser
     from mjlab.viewer.viser.scene import MjlabViserScene
     from scipy.spatial.transform import Rotation

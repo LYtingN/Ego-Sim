@@ -4,6 +4,7 @@ import numpy as np
 
 
 def native_intrinsics(camera, image_size):
+    """Resolve intrinsics at native image resolution."""
     K = np.asarray(camera, float)
     width, height = image_size
     if (
@@ -17,6 +18,7 @@ def native_intrinsics(camera, image_size):
 
 
 def calibrate(points, valid, original, robust_iterations=5, huber_pixels=3.0, minimum_points=100):
+    """Fit the camera projection model."""
     height, width = points.shape[:2]
     y, x = np.indices((height, width))
     good = valid & np.isfinite(points).all(-1) & (points[..., 2] > 0.05)
@@ -64,6 +66,7 @@ def calibrate(points, valid, original, robust_iterations=5, huber_pixels=3.0, mi
 
 
 def shared_intrinsics(original, focal):
+    """Recover intrinsics common to the selected views."""
     K = np.asarray(original, float).copy()
     if not np.isfinite(K).all() or np.any(K[:, 0, 0] <= 0) or np.any(K[:, 1, 1] <= 0):
         raise ValueError("Invalid source intrinsics")

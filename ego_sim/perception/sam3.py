@@ -11,6 +11,7 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def numpy(value):
+    """Detach model output and convert it to a NumPy array."""
     if hasattr(value, "detach"):
         value = value.detach().cpu()
         # NumPy has no native bfloat16 dtype; preserve other tensor dtypes.
@@ -157,6 +158,7 @@ def detection_masks(folder, prompts, checkpoint, hashes):
 
 
 def video_predictor(checkpoint, device):
+    """Create the configured SAM 3 video predictor."""
     if device != "cuda":
         raise ValueError("SAM 3 video inference requires device=cuda")
     if not Path(checkpoint).is_file():

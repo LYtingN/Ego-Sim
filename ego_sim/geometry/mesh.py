@@ -159,6 +159,7 @@ def make_dense_mesh(
 
 
 def boundary_loops(faces):
+    """Trace connected loops of open mesh edges."""
     directed = np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])
     owners = np.tile(np.arange(len(faces)), 3)
     _, first, counts = np.unique(np.sort(directed, axis=1), axis=0, return_index=True, return_counts=True)
@@ -183,6 +184,7 @@ def boundary_loops(faces):
 
 
 def cross2(a, b):
+    """Compute the signed cross product of two planar vectors."""
     return a[..., 0] * b[..., 1] - a[..., 1] * b[..., 0]
 
 

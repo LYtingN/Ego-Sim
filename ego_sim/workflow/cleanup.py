@@ -12,6 +12,7 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def strings(value):
+    """Yield path candidates from nested records."""
     if isinstance(value, str):
         yield value
     elif isinstance(value, list):
@@ -24,6 +25,7 @@ def strings(value):
 
 
 def run_name(path, runs):
+    """Identify a generated run from a filesystem path."""
     try:
         relative = Path(path).resolve().relative_to(runs.resolve())
         return relative.parts[0] if relative.parts else None
@@ -32,6 +34,7 @@ def run_name(path, runs):
 
 
 def tree_inventory(folder):
+    """Inventory files and symbolic links without deleting them."""
     if folder.is_file():
         stat = folder.stat()
         return {".": {"sha256": sha256(folder), "bytes": stat.st_size}}, stat.st_blocks * 512
@@ -53,6 +56,7 @@ def tree_inventory(folder):
 
 
 def dependencies(root, include_npz=()):
+    """Trace references to other generated runs."""
     runs = root / "runs"
     if runs.is_symlink():
         raise ValueError("Refusing cleanup through a symlinked runs directory")
@@ -109,6 +113,7 @@ def dependencies(root, include_npz=()):
 
 
 def reachable(edges, keep):
+    """Compute the dependency closure of protected runs."""
     todo, kept = deque(keep), set()
     while todo:
         node = todo.popleft()
@@ -148,6 +153,7 @@ ACCEPTED_REASON = "accepted revision or selected rollback baseline"
 
 
 def effective_protection(nodes, retirement):
+    """Combine explicit protection with required dependencies."""
     protected = protected_runs(nodes)
     for name in retirement.get("accepted_runs", []):
         if name in protected:
@@ -158,6 +164,7 @@ def effective_protection(nodes, retirement):
 
 
 def verify_replacement(root, retirement):
+    """Verify the declared replacement before retirement."""
     if not retirement:
         return
     from ego_sim.viewer.bundle import status
@@ -172,6 +179,7 @@ def verify_replacement(root, retirement):
 def plan(
     root, keep_paths, output, retire_accepted=None, retirement_reason=None, replacement_bundle=None, include_npz=()
 ):
+    """Build a reviewable cleanup plan."""
     root = root.resolve()
     nodes, edges = dependencies(root, include_npz)
     keep = {run_name(p if p.is_absolute() else root / p, root / "runs") for p in keep_paths}
@@ -228,6 +236,7 @@ def plan(
 
 
 def apply(plan_path):
+    """Apply a reviewed cleanup plan after rechecking its inputs."""
     report = read_json(plan_path)
     if report["applied"]:
         return dict(deleted=report["deleted"], allocated_bytes=report["allocated_bytes"], already_applied=True)

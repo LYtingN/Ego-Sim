@@ -8,6 +8,7 @@ from ego_sim.scene_workflow import catalog_for, current_step, inspect, locked
 
 
 def load_review(run):
+    """Load a verified review for comparison."""
     run = Path(run).resolve()
     with locked(run):
         status = inspect(run, owns_lock=True)
@@ -40,10 +41,12 @@ def load_review(run):
 
 def scientific_request(request):
     # Gates, sampling and splits remain part of the comparison contract.
+    """Extract the experiment settings independent of runtime paths."""
     return {k: v for k, v in request.items() if k not in {"runtimes", "investigation"}}
 
 
 def episode_index(review):
+    """Index review metrics by episode."""
     rows = review.get("episodes", [])
     ids = [r["id"] for r in rows]
     if not ids or len(ids) != len(set(ids)):
@@ -52,6 +55,8 @@ def episode_index(review):
 
 
 def metric_change(before, after, direction):
+    """Compute the change in a recorded metric."""
+
     def finite(v):
         return type(v) in (int, float) and math.isfinite(v)
 
@@ -77,6 +82,7 @@ def metric_change(before, after, direction):
 
 
 def compare_reviews(baseline, candidate, directions):
+    """Compare review evidence across two runs."""
     if not directions or any(d not in {"min", "max", "equal", "observe"} for d in directions.values()):
         raise ValueError("Declare metric directions: min, max, equal or observe")
     a = episode_index(baseline)
@@ -152,6 +158,7 @@ def compare_reviews(baseline, candidate, directions):
 
 
 def compare(request):
+    """Write the requested comparison report."""
     request = Path(request).resolve()
     cfg = read_json(request)
     if cfg.get("schema") != "ego_sim.comparison.v1":

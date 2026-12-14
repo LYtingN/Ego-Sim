@@ -13,6 +13,7 @@ from ego_sim.io import write_json_atomic as write_json
 
 
 def select_rows(rows, intervals, maximum):
+    """Select fitting and validation views from the inventory."""
     if maximum < 1:
         raise ValueError("max_views_per_video must be positive")
     if any(len(x) != 2 or not np.isfinite(x).all() or x[0] < 0 or x[1] <= x[0] for x in intervals):
@@ -25,6 +26,7 @@ def select_rows(rows, intervals, maximum):
 
 
 def prepare(request, output):
+    """Materialize the selected RGB observations."""
     cfg = read_json(request)
     inventory = Path(cfg["inventory"])
     listing = read_json(inventory / "inventory.json")
@@ -96,6 +98,7 @@ def prepare(request, output):
 
 
 def exclusions(masks, ids, prompts, labels, dilation):
+    """Determine which masks exclude pixels from fusion."""
     identity_labels = {o["id"]: o["label"] for view in prompts["views"] for o in view["instances"]}
     indices = [i for i, identity in enumerate(ids) if identity_labels[str(identity)] in labels]
     selected = masks[:, indices].any(1) if indices else np.zeros((len(masks), *masks.shape[-2:]), bool)
@@ -110,6 +113,7 @@ def exclusions(masks, ids, prompts, labels, dilation):
 
 
 def segment_views(request, folder):
+    """Segment the prepared views."""
     from ego_sim.perception.segmentation import detect, segment, settings_for
 
     cfg = read_json(request)

@@ -24,6 +24,7 @@ from ego_sim.perception.texture import resize_transform
 
 
 def export_candidate(request, candidate, output):
+    """Export a candidate scene for native rendering."""
     cfg = read_json(request)
     baseline = Path(cfg["baseline_scene"])
     params = read_json(baseline / "parameters.json")
@@ -58,6 +59,7 @@ def export_candidate(request, candidate, output):
 
 
 def make_evaluation(request, views, masks, registration, candidate, output, variant):
+    """Build the validation observations for a fused scene."""
     cfg = read_json(request)
     baseline = Path(cfg["baseline_scene"])
     params = read_json(baseline / "parameters.json")
@@ -102,6 +104,7 @@ def make_evaluation(request, views, masks, registration, candidate, output, vari
 
 
 def render(folder):
+    """Render the validation views."""
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
 
     from ego_sim.viewer.rendering import update_camera
@@ -136,6 +139,7 @@ def render(folder):
 
 
 def validation_checks(records, samples, gates):
+    """Evaluate the declared fusion gates."""
     held = [r for r in records if r["split"] == "validation"]
     expected = {i for i, r in enumerate(samples) if r["split"] == "validation"}
     missing = sorted(expected - {r["sample"] for r in held})
@@ -161,6 +165,7 @@ def validation_checks(records, samples, gates):
 
 
 def review(request, views, masks, registration, candidate, output):
+    """Collect numerical and native visual evidence for the fusion candidate."""
     cfg = read_json(request)
     episodes = export_candidate(request, candidate, output / "scene")
     ids = make_evaluation(request, views, masks, registration, candidate, output / "baseline", "baseline")

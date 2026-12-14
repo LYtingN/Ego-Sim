@@ -13,6 +13,7 @@ from ego_sim.io import read_json, read_npz, sha256, write_json
 
 
 def validate_asset(asset):
+    """Validate the geometry, evidence and material declarations."""
     identity = asset["id"]
     if not isinstance(identity, str) or not identity or Path(identity).name != identity or identity in {".", ".."}:
         raise ValueError("Invalid asset ID")
@@ -60,6 +61,7 @@ def validate_asset(asset):
 
 
 def mesh_summary(path):
+    """Check visual and collision arrays and summarize their bounds."""
     data = read_npz(path)
     colliders = sorted(k.removeprefix("collision_vertices_") for k in data if k.startswith("collision_vertices_"))
     if not colliders or set(colliders) != {str(i) for i in range(len(colliders))}:
@@ -115,6 +117,7 @@ def mesh_summary(path):
 
 
 def build(parameters, output, backend=None, blender=None):
+    """Build the requested assets and write their evidence receipts."""
     settings = parameters.get("assembly", parameters)
     assets = settings["assets"]
     backend = backend or settings.get("backend", "preview")
@@ -202,6 +205,7 @@ def build(parameters, output, backend=None, blender=None):
 
 
 def main():
+    """Dispatch the asset preparation command."""
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     p = sub.add_parser("build")

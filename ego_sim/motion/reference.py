@@ -14,6 +14,7 @@ CONVENTION = dict(schema="ego_sim.reference.v1", coordinate_frame="scene_world",
 
 
 def motion_digest(data):
+    """Hash the motion fields that define the source reference."""
     digest = hashlib.sha256()
     for key in sorted(set(data) - {"top_rgb", "static_box_textures"}):
         value = np.ascontiguousarray(data[key])
@@ -23,6 +24,7 @@ def motion_digest(data):
 
 
 def bind_reference(folder, role, identity, side, joints):
+    """Bind the derived trajectory to its source episode and acting hand."""
     dependencies = ["source-reference.npz"]
     if role == "surface_contact":
         dependencies += ["full-hand.npz", "task-trajectory.npz"]
@@ -43,6 +45,7 @@ def bind_reference(folder, role, identity, side, joints):
 
 
 def inherit_extended_motion(source, target, model, identity):
+    """Preserve derived references while extending background motion."""
     before = read_npz(source / "episode.npz")
     after = read_npz(target / "episode.npz")
     added = set(after) - set(before) - {"top_rgb", "static_box_textures"}
@@ -71,6 +74,7 @@ def inherit_extended_motion(source, target, model, identity):
 
 
 def checked_times(values, name):
+    """Validate the source timeline."""
     t = np.asarray(values, float)
     if t.ndim != 1 or not len(t) or not np.isfinite(t).all() or np.any(np.diff(t) <= 0):
         raise ValueError(f"{name}: finite increasing source timestamps required")
@@ -78,6 +82,7 @@ def checked_times(values, name):
 
 
 def palm_frames(joints):
+    """Derive palm orientations from joint positions."""
     j = np.asarray(joints)
     x = j[..., 5, :] - j[..., 17, :]
     y = j[..., 9, :] - j[..., 0, :]
@@ -96,6 +101,8 @@ def palm_frames(joints):
 
 
 class ReferenceState:
+    """Select and sample the most specific available episode reference."""
+
     def __init__(self, folder, episode=None):
         self.folder = Path(folder)
         self.episode = read_npz(self.folder / "episode.npz") if episode is None else episode

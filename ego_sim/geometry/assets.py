@@ -19,6 +19,7 @@ MATERIALS = {
 
 
 def export_glb(mesh, path):
+    """Export the textured asset as a binary glTF file."""
     import trimesh
     from PIL import Image
 
@@ -216,6 +217,7 @@ def pack_asset(parts, meshes):
 
 
 def export_preview(asset, folder):
+    """Pack procedural parts and independent collision meshes for CPU preview."""
     parts = parts_for(asset)
     meshes = [part_mesh(p) for p in parts]
     data = pack_asset(parts, meshes)

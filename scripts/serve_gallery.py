@@ -8,6 +8,8 @@ from pathlib import Path
 
 
 class VideoHandler(SimpleHTTPRequestHandler):
+    """Serve local gallery assets and byte ranges for video playback."""
+
     def send_head(self):
         self.range_remaining = None
         path = Path(self.translate_path(self.path))

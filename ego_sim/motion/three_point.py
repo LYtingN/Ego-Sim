@@ -22,6 +22,7 @@ from ego_sim.perception.texture import padded_transform, resize_transform
 
 
 def video_frames(path, selected, maximum=768):
+    """Read the selected source video frames."""
     wanted = set(map(int, selected))
     with av.open(str(path)) as reader:
         for i, frame in enumerate(reader.decode(video=0)):
@@ -34,6 +35,7 @@ def video_frames(path, selected, maximum=768):
 
 
 def register(request, inference, output):
+    """Register head and hand observations in scene coordinates."""
     cfg = read_json(request)
     settings = cfg["motion"]
     summary = read_json(inference / "inference.json")
@@ -350,6 +352,7 @@ def registered_videos(cfg, registration):
 
 
 def smooth(request, registration, output):
+    """Smooth supported three-point trajectories."""
     cfg = read_json(request)
     settings = cfg["motion"]
     output.mkdir(parents=True, exist_ok=False)
@@ -502,6 +505,7 @@ def initial_object_asset(baseline, episodes, settings):
 
 
 def export(request, registration, filtered, output):
+    """Write head and wrist motion to a new scene."""
     cfg = read_json(request)
     base = Path(cfg["baseline_scene"])
     params = read_json(base / "parameters.json")
@@ -667,6 +671,7 @@ COLORS = [(110, 235, 145), (65, 160, 255), (255, 166, 65)]
 
 
 def review(request, registration, filtered, scene, output):
+    """Compare native playback with the source tracking observations."""
     import matplotlib
 
     matplotlib.use("Agg")

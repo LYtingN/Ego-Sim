@@ -22,6 +22,7 @@ from ego_sim.perception.texture import padded_transform
 
 
 def cached_observations(request, output):
+    """Reuse a verified observation cache."""
     from ego_sim.motion.observations import (
         SEED_SETTINGS,
         observe,
@@ -90,6 +91,7 @@ def cached_observations(request, output):
 
 
 def silhouette_row(mask, human, C, K):
+    """Build contour and visibility features from one mask."""
     y, x = np.nonzero(mask)
     extent = max(np.ptp(x), np.ptp(y))
     dist = cv2.distanceTransform((~human).astype("uint8"), cv2.DIST_L2, 5)
@@ -118,6 +120,7 @@ def silhouette_row(mask, human, C, K):
 
 
 def observation_rows(cfg, identity, observations):
+    """Associate silhouettes with their calibrated cameras."""
     from ego_sim.motion import frozen_sources
 
     settings = cfg["rigid_motion"]
@@ -160,6 +163,7 @@ def observation_rows(cfg, identity, observations):
 
 
 def minimum_silhouette_iou(settings):
+    """Validate the configured silhouette threshold."""
     value = float(settings.get("min_silhouette_iou", 0.72))
     if not np.isfinite(value) or not 0 < value <= 1:
         raise ValueError("Invalid min_silhouette_iou")
@@ -167,6 +171,7 @@ def minimum_silhouette_iou(settings):
 
 
 def fit_cylinder(row, radius, height, previous=None):
+    """Fit an upright cylinder to a visible contour."""
     base = cylinder(radius, height)
     C, K = row["camera"], row["K"]
     y, x = np.nonzero(row["mask"])
@@ -381,6 +386,7 @@ def fit_stationary_groups(rows, radius, height, assets, minimum_iou):
 
 
 def interpolate_objects(times, poses, query, max_gap=0.65, sigma=0.06):
+    """Resample supported object estimates and mark missing intervals."""
     valid = np.isfinite(poses).all((1, 2))
     ids = np.flatnonzero(valid)
     result = np.full((len(query), 4, 4), np.nan)
@@ -451,6 +457,7 @@ def persist_stationary_out_of_view(track, states, episode, stationary, rows, rad
 
 
 def fit(request, observations, output, initializations=None):
+    """Fit rigid poses from the available silhouettes."""
     cfg = read_json(request)
     settings = cfg["rigid_motion"]
     base = Path(cfg["baseline_scene"])
@@ -654,6 +661,7 @@ def fit(request, observations, output, initializations=None):
 
 
 def export(request, fitted, output):
+    """Write estimated object motion into a new scene."""
     import shutil
 
     from ego_sim.io import clone_episode, replace_episode
@@ -718,12 +726,14 @@ def export(request, fitted, output):
 
 
 def cylinder(radius, height):
+    """Sample points on a cylindrical surface."""
     a = np.arange(64) * 2 * np.pi / 64
     ring = np.column_stack([radius * np.cos(a), radius * np.sin(a)])
     return np.concatenate([np.column_stack([ring, np.full(64, z)]) for z in [-height / 2, height / 2]])
 
 
 def silhouette(vertices, camera, K, samples=80):
+    """Project a convex silhouette into image coordinates."""
     local = (vertices - camera[:3, 3]) @ camera[:3, :3]
     uvz = local @ K.T
     uv = (uvz[:, :2] / np.maximum(uvz[:, 2:3], 0.01)).astype("float32")
@@ -737,6 +747,7 @@ def silhouette(vertices, camera, K, samples=80):
 
 
 def mask_contour(mask):
+    """Extract the mask boundary."""
     contours, _ = cv2.findContours(mask.astype("uint8"), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     if not contours:
         return None
@@ -745,6 +756,7 @@ def mask_contour(mask):
 
 
 def residual_shape(row, vertices):
+    """Evaluate shape residuals outside occlusions."""
     contour = silhouette(vertices, row["camera"], row["K"], 96)
     outside = map_coordinates(
         row["distance"],
@@ -759,6 +771,7 @@ def residual_shape(row, vertices):
 
 
 def mask_iou(row, pose, radius, height):
+    """Score cylinder mask overlap."""
     points = cylinder(radius, height) @ pose[:3, :3].T + pose[:3, 3]
     poly = silhouette(points, row["camera"], row["K"], 96)
     mask = np.zeros_like(row["mask"], np.uint8)
@@ -800,6 +813,7 @@ def mesh_mask(row, pose, mesh):
 
 
 def mesh_iou(row, pose, mesh):
+    """Score the visible projected triangle mask."""
     predicted = mesh_mask(row, pose, mesh)
     visible = ~row["human"]
     target = row["mask"]
@@ -910,6 +924,7 @@ def fit_mesh(row, mesh, seed, previous=None, settings=None, extra_seeds=()):
 
 
 def containing_table(position, radius, assets):
+    """Find the support containing a candidate object center."""
     for a in assets:
         if a["kind"] != "training_table":
             continue
@@ -922,6 +937,7 @@ def containing_table(position, radius, assets):
 
 
 def unchanged_arrays(before, after, excluding=()):
+    """Check preservation of all non-excluded observation arrays."""
     result = {}
     for key, value in before.items():
         if key in excluding:
@@ -931,6 +947,7 @@ def unchanged_arrays(before, after, excluding=()):
 
 
 def review(request, observations, fitted, scene, output):
+    """Compare estimated object motion against native rendering and held masks."""
     import matplotlib
 
     matplotlib.use("Agg")

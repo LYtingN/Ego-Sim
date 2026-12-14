@@ -17,6 +17,7 @@ from ego_sim.perception.texture import source_camera_transform
 
 
 def rigid_matrix(value):
+    """Validate a rigid pose matrix."""
     value = np.asarray(value, float)
     if (
         value.shape != (4, 4)
@@ -30,6 +31,7 @@ def rigid_matrix(value):
 
 
 def world_pose(camera_to_world, object_to_camera):
+    """Transform the camera estimate into world coordinates."""
     return rigid_matrix(camera_to_world) @ rigid_matrix(object_to_camera)
 
 
@@ -59,6 +61,7 @@ def plane_depth(shape, intrinsics, camera, plane):
 
 
 def align_depth(depth, valid, K, camera, plane, support_mask, excluded, min_pixels):
+    """Align monocular depth using support observations."""
     depth = np.asarray(depth, float)
     valid = np.asarray(valid, bool)
     support_mask = np.asarray(support_mask, bool)
@@ -89,6 +92,7 @@ def align_depth(depth, valid, K, camera, plane, support_mask, excluded, min_pixe
 
 
 def load_initializations(folder, request, observations, identity, raw, episode, mesh_path):
+    """Verify and load the pose initialization results."""
     report = read_json(folder / "poses.json")
     if (
         report.get("status") != "complete"
@@ -124,6 +128,7 @@ def load_initializations(folder, request, observations, identity, raw, episode, 
 
 
 def support_files(cfg):
+    """Collect support evidence for depth alignment."""
     return [
         Path(row["mask"])
         for rows in cfg["rigid_motion"].get("depth", {}).get("support_masks", {}).values()
@@ -132,6 +137,7 @@ def support_files(cfg):
 
 
 def source_frames(path, indices):
+    """Locate observations by original frame identifier."""
     import av
 
     wanted = set(map(int, indices))
@@ -331,6 +337,7 @@ def depth(request, observations, output):
 
 
 def foundationpose_binding(options):
+    """Bind the pose estimator to its model files."""
     repo = Path(options["repo"])
     revision = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     if options["revision"] != revision:
@@ -358,6 +365,7 @@ def foundationpose_binding(options):
 
 
 def make_estimator(options, mesh, output):
+    """Construct the optional FoundationPose estimator."""
     if options.get("noncommercial_research_confirmed") is not True:
         raise ValueError("Confirm FoundationPose non-commercial research use before model execution")
     from ego_sim.geometry.collision import visual_mesh
@@ -381,6 +389,7 @@ def make_estimator(options, mesh, output):
 
 
 def track(request, depths, output):
+    """Estimate initial poses using the aligned depth sequence."""
     from ego_sim.motion import frozen_sources
 
     cfg = read_json(request)

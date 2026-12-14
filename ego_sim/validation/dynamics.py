@@ -13,6 +13,7 @@ LIMITS = dict(rest_m=0.005, rest_deg=5.0, height_shortfall_m=0.05, end_deg=10.0,
 
 
 def score(actual, reference, tilt, rest, carry, on_target):
+    """Apply the fixed rest, lift and placement criteria."""
     if not rest.any() or not carry.any():
         raise ValueError("Rest and carry intervals must have samples")
     motion = np.linalg.norm(actual[rest] - actual[0], axis=1).max()
@@ -33,6 +34,7 @@ def score(actual, reference, tilt, rest, carry, on_target):
 
 
 def variant(src, dst, control=False):
+    """Build a separate scene with active fingertip proxies."""
     cfg = clone_episode(src, dst, references=(), capture=False)
     cfg.update(hand_tracking=True, three_point_tracking=False)
     if control:
@@ -44,6 +46,7 @@ def variant(src, dst, control=False):
 
 
 def grid(end, dt):
+    """Sample the physics timeline at a fixed step."""
     return np.arange(round(end / dt) + 1) * dt
 
 
@@ -62,6 +65,7 @@ def pinch(t, size):
 
 
 def rollout(env, pads, position, quat, target=None):
+    """Prescribe fingertip motion while leaving the object free."""
     import mujoco
 
     from ego_sim.viewer.environment import TIP_NAMES
@@ -133,6 +137,7 @@ def rollout(env, pads, position, quat, target=None):
 
 
 def evaluate(src, output, settings, events=None):
+    """Run one control or recorded trajectory and measure free motion."""
     from ego_sim.viewer.scene import FINGERTIPS, PARK
     from ego_sim.viewer.simulation import RigidEpisode
 
@@ -215,6 +220,7 @@ def evaluate(src, output, settings, events=None):
 
 
 def audit(request, output, controls=None):
+    """Require the control experiment before evaluating recorded episodes."""
     cfg = read_json(request)
     base, output = isolated_output(cfg["baseline_scene"], output)
     settings = cfg["dynamics_audit"]

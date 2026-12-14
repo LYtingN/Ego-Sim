@@ -13,6 +13,7 @@ from ego_sim.perception.texture import input_transforms, prediction_masks
 
 
 def registered_inputs(cfg, root, *, require_depth=False):
+    """Check registered view inputs against the upstream run."""
     from ego_sim.scene_workflow import current_step, inspect
 
     root = Path(root)
@@ -38,6 +39,7 @@ def registered_inputs(cfg, root, *, require_depth=False):
 
 
 def reference_map(cfg, settings):
+    """Load the localization map for the reference scene."""
     from ego_sim.perception.photos import photo_exclusions
 
     root = Path(cfg["photo_reference"])
@@ -71,6 +73,7 @@ def reference_map(cfg, settings):
 
 
 def register(request, views, depth_folder, output, mask_folder=None):
+    """Register camera views against the reference map."""
     cfg = read_json(request)
     settings = RegistrationConfig(**cfg.get("registration", {}))
     samples = read_json(views / "sampling.json")

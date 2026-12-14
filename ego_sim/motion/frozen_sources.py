@@ -12,10 +12,12 @@ from ego_sim.perception.texture import source_camera_transform
 
 
 def enabled(cfg):
+    """Detect whether this request reuses frozen observations."""
     return cfg["rigid_motion"].get("source_mode", "registration") == "frozen_baseline"
 
 
 def source_paths(cfg, identity):
+    """Resolve source files for frozen observations."""
     folder = Path(cfg["baseline_scene"]) / identity / "mjlab"
     return [folder / "episode.npz", folder / "full-hand.npz", folder / "scene.json"]
 
@@ -120,6 +122,7 @@ def selected_hand_samples(settings, identity, hand):
 
 
 def samples(cfg, identity):
+    """Load the requested subset of source samples."""
     if not enabled(cfg):
         raw = read_npz(Path(cfg["rigid_motion"]["registration"]) / identity / "registered.npz")
         held = held_out_frames(cfg["rigid_motion"], identity, raw["source_frame"])
@@ -162,6 +165,7 @@ def samples(cfg, identity):
 
 
 def image_folder(cfg, identity, observations):
+    """Find the RGB folder associated with an episode."""
     if enabled(cfg):
         return Path(observations) / identity / "images"
     return Path(cfg["rigid_motion"]["registration"]) / identity / "capture/images"

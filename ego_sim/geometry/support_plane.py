@@ -10,6 +10,7 @@ from ego_sim.io import read_npz, sha256
 
 
 def basis(plane):
+    """Build an orthogonal basis for a support plane."""
     n = np.asarray(plane["normal_world"], float)
     offset = float(plane["offset_m"])
     if n.shape != (3,) or not np.isfinite(n).all() or not np.isclose(np.linalg.norm(n), 1) or not np.isfinite(offset):

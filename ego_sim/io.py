@@ -22,19 +22,23 @@ EPISODE_REFERENCES = (
 
 
 def read_npz(path):
+    """Load an array archive without unpickling objects."""
     with np.load(path, allow_pickle=False) as data:
         return dict(data)
 
 
 def read_json(path):
+    """Read a JSON document from disk."""
     return json.loads(Path(path).read_text())
 
 
 def write_json(path, data):
+    """Serialize a JSON document to disk."""
     Path(path).write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
 
 
 def sha256(path):
+    """Compute a file digest without loading the whole file."""
     h = hashlib.sha256()
     with Path(path).open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -43,6 +47,7 @@ def sha256(path):
 
 
 def validate_video_splits(videos):
+    """Check the fit and validation split by original sequence."""
     groups = {}
     for video in videos:
         split = video["split"]
@@ -60,6 +65,7 @@ def validate_video_splits(videos):
 
 
 def isolated_output(baseline, output):
+    """Reject output directories that overlap the baseline tree."""
     baseline, output = Path(baseline).resolve(), Path(output).resolve()
     if output == baseline or baseline in output.parents or output in baseline.parents:
         raise ValueError("Diagnostic output must be separate from the baseline tree")
@@ -67,17 +73,20 @@ def isolated_output(baseline, output):
 
 
 def write_json_atomic(path, value):
+    """Replace a JSON document using a sibling temporary file."""
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
     temporary.replace(path)
 
 
 def scene_assets(cfg):
+    """Enumerate task and scene assets."""
     physical = cfg.get("physical_scene", {})
     return [cfg["object"], *physical.get("static_objects", []), *physical.get("moving_objects", [])]
 
 
 def clone_config(folder, output, reveal):
+    """Copy scene configuration and rebase its dependencies."""
     cfg = read_json(folder / "scene.json")
     for obj in scene_assets(cfg):
         if "asset_npz" in obj:

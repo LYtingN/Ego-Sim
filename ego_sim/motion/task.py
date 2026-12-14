@@ -72,6 +72,8 @@ class PoseCurve:
 
 
 class TaskCurve:
+    """Interpolate the hand and object curves across contact phases."""
+
     def __init__(self, reference, event, settings):
         self.ref = reference
         self.event = event
@@ -195,6 +197,7 @@ def retime(bundle, settings):
 
 
 def source_files(cfg):
+    """Collect event and optional visual evidence for planning."""
     from ego_sim.contact.events import source_evidence
 
     settings = cfg["task_trajectory"]
@@ -209,6 +212,7 @@ def source_files(cfg):
 
 
 def fit(request, output):
+    """Construct and export task trajectories for all requested episodes."""
     from ego_sim.io import clone_episode
 
     cfg = read_json(request)
@@ -369,6 +373,7 @@ def resample_supported(times, values, valid, grid, max_gap_s, quaternion=False):
 
 
 def event_schedule(event, grid):
+    """Convert event brackets to contact weights and phase flags."""
     grid = np.asarray(grid, float)
     if grid.ndim != 1 or not len(grid) or not np.isfinite(grid).all():
         raise ValueError("Finite event query times required")
@@ -419,6 +424,7 @@ def event_schedule(event, grid):
 
 
 def build_reference(data, event, settings):
+    """Resample source observations while preserving gaps and provenance."""
     times = np.asarray(data["t"], float)
     rate = float(settings["rate_hz"])
     if rate <= 0:

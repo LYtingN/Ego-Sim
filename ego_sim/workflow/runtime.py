@@ -31,6 +31,7 @@ MODULES = {
 
 
 def resolve_runtimes(cfg, base):
+    """Resolve executable paths from a profile or inline mapping."""
     values = cfg["runtimes"]
     if isinstance(values, str):
         profile = (base / values).resolve()
@@ -43,6 +44,7 @@ def resolve_runtimes(cfg, base):
 
 
 def probe(runtimes, require_photo_cuda=True, segmentation_backend="grounded_sam2"):
+    """Probe runtime modules without loading inference models."""
     if segmentation_backend not in {"grounded_sam2", "sam3"}:
         raise ValueError("Unknown segmentation backend")
     groups = {}

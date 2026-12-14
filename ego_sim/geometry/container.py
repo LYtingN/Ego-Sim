@@ -21,6 +21,7 @@ from ego_sim.validation.fusion import make_evaluation
 
 
 def corners(parameters, floor):
+    """Construct container corners from geometric parameters."""
     x, y, yaw, w, d, h, taper = parameters
     base = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]], float)
     v = np.vstack([np.c_[base * [w, d] * taper / 2, np.zeros(4)], np.c_[base * [w, d] / 2, np.full(4, h)]])
@@ -28,6 +29,7 @@ def corners(parameters, floor):
 
 
 def projected_hull(vertices, camera, K):
+    """Project the visible convex outline."""
     p = (vertices - camera[:3, 3]) @ camera[:3, :3]
     q = p @ K.T
     if np.any(p[:, 2] <= 0.01):
@@ -36,6 +38,7 @@ def projected_hull(vertices, camera, K):
 
 
 def boundary_distance(points, hull):
+    """Measure image boundary discrepancies."""
     a = hull
     b = np.roll(hull, -1, axis=0)
     edge = b - a
@@ -45,6 +48,7 @@ def boundary_distance(points, hull):
 
 
 def container_mesh(p, floor, thickness=0.006, lid_degrees=18):
+    """Build the container surface from fitted dimensions."""
     x, y, yaw, w, d, h, taper = p
     ring = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]], float)
     bottom = ring * np.array([w, d]) * taper / 2
@@ -86,6 +90,7 @@ def container_mesh(p, floor, thickness=0.006, lid_degrees=18):
 
 
 def fit(request, output):
+    """Fit container geometry to the supplied views."""
     cfg = read_json(request)
     ref = cfg["object_refinement"]
     flow = Path(ref["evidence_run"])
@@ -320,6 +325,7 @@ def fit(request, output):
 
 
 def render(folder, object_name):
+    """Render the fitted shape for inspection."""
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
 
     from ego_sim.viewer.rendering import update_camera
@@ -362,6 +368,7 @@ def render(folder, object_name):
 
 
 def review(request, candidate, output):
+    """Evaluate the fitted container against source evidence."""
     cfg = read_json(request)
     ref = cfg["object_refinement"]
     flow = Path(ref["evidence_run"])

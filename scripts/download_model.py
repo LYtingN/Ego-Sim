@@ -9,6 +9,7 @@ from pathlib import Path
 
 
 def download(url, target, size, sha256, workers=4, timeout=120):
+    """Download an artifact and verify the expected length and digest."""
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
         with target.open("rb") as handle:

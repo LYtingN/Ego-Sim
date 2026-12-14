@@ -197,6 +197,7 @@ def audit(data):
 
 
 def export(request, output):
+    """Export a checked task reference for G1."""
     if Path(output).is_symlink():
         raise ValueError("Use a fresh output directory, not a symlink")
     request, output = Path(request).resolve(), Path(output).resolve()
@@ -263,6 +264,7 @@ def export(request, output):
 
 
 def status(output):
+    """Verify the exported G1 files and their bindings."""
     output = Path(output)
     manifest = read_json(output / "manifest.json")
     if manifest["schema"] != SCHEMA:
@@ -277,6 +279,7 @@ def status(output):
 
 
 def main():
+    """Dispatch the G1 task reference command."""
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     build = actions.add_parser("export", help="Export to a fresh directory from a JSON request")

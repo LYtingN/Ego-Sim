@@ -27,6 +27,7 @@ from ego_sim.workflow.runtime import probe, resolve_runtimes
 
 
 def inspection_view(points, camera):
+    """Choose a camera for inspecting the initial scene."""
     center = np.median(points, axis=0)
     offset = camera[:3, 3] - center
     distance = float(np.linalg.norm(offset))
@@ -129,6 +130,7 @@ def export_photo_baseline(reference, output):
 
 
 def import_bundle(request, output):
+    """Create a baseline from a verified playback bundle."""
     from ego_sim.viewer.bundle import local, status
 
     cfg = read_json(request)
@@ -204,6 +206,7 @@ def import_bundle(request, output):
 
 
 def checked_config(request):
+    """Read a bootstrap configuration and enforce capture evidence requirements."""
     cfg = read_json(request)
     from ego_sim.workflow.intake import bind_scale
 
@@ -216,6 +219,7 @@ def checked_config(request):
 
 
 def check(request):
+    """Check prerequisites before creating a scene."""
     cfg = checked_config(request)
     if cfg.get("bundle"):
         from ego_sim.viewer.bundle import local, status
@@ -319,6 +323,7 @@ def check(request):
 
 
 def bootstrap(request, output):
+    """Build the initial scene and downstream workflow request."""
     cfg = checked_config(request)
     if cfg.get("bundle"):
         return import_bundle(request, output)

@@ -17,6 +17,8 @@ TIP_NAMES = tuple(f"{side}_{j}" for side in ("left", "right") for j in FINGERTIP
 
 
 class FingertipTargets(ActionTerm):
+    """Drive fingertip joint targets while parking missing observations."""
+
     def __init__(self, cfg, env):
         super().__init__(cfg, env)
         self.targets = torch.tensor(PARK, device=env.device).repeat(env.num_envs, len(TIP_NAMES))
@@ -50,16 +52,20 @@ class FingertipTargets(ActionTerm):
 
 @dataclass(kw_only=True)
 class FingertipTargetsCfg(ActionTermCfg):
+    """Configure the fingertip target action."""
+
     def build(self, env):
         return FingertipTargets(self, env)
 
 
 def prop_pose(env):
+    """Read the free object position and quaternion."""
     data = env.scene["object"].data
     return torch.cat([data.root_link_pos_w, data.root_link_quat_w], dim=1)
 
 
 def environment_cfg(cfg, episode):
+    """Configure a native simulation environment for the scene."""
     parts = 10 if cfg.get("hand_tracking", True) else 0
     for asset in scene_assets(cfg):
         if asset.get("asset_npz"):

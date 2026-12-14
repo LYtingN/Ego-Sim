@@ -12,6 +12,7 @@ from ego_sim.io import clone_episode, read_json, read_npz, sha256, validate_vide
 
 
 def rigid(pose):
+    """Check a rigid coordinate transform."""
     pose = np.asarray(pose, float)
     if (
         pose.shape != (4, 4)
@@ -25,6 +26,7 @@ def rigid(pose):
 
 
 def alignment_metrics(points, target, transform, maximum):
+    """Measure geometric alignment of the registered scan."""
     transform = rigid(transform)
     distances = cKDTree(target).query(points @ transform[:3, :3].T + transform[:3, 3])[0]
     good = distances <= maximum
@@ -38,6 +40,7 @@ def alignment_metrics(points, target, transform, maximum):
 
 
 def colored_surface(vertices, faces, colors):
+    """Extract a colored surface from scan evidence."""
     if (
         vertices.ndim != 2
         or vertices.shape[1] != 3
@@ -70,6 +73,7 @@ def colored_surface(vertices, faces, colors):
 
 
 def gaussian_asset(path, transform):
+    """Prepare the Gaussian appearance asset."""
     from plyfile import PlyData
     from scipy.special import expit
 
@@ -100,6 +104,7 @@ def gaussian_asset(path, transform):
 
 
 def register(request, output):
+    """Transform a scan into the requested world frame."""
     import open3d as o3d
 
     cfg = read_json(request)
@@ -255,6 +260,7 @@ def register(request, output):
 
 
 def review(request, registered, output):
+    """Render and check the registered scene."""
     from ego_sim.viewer import gallery
 
     cfg = read_json(request)

@@ -15,6 +15,7 @@ import numpy as np
 
 
 def write_report(path, report):
+    """Write an inference report for the selected frames."""
     path.write_text(json.dumps(report, indent=2) + "\n")
 
 
@@ -68,6 +69,7 @@ def load_model(upstream, checkpoint_path, device, offload_hand_blocks):
 
 
 def export_frames(outputs, output_dir, source_fps, source_timestamps=None):
+    """Export per-frame geometry from the inference results."""
     import torch
     from dust3r.post_process import estimate_focal_knowing_depth
     from dust3r.utils.camera import pose_encoding_to_camera
@@ -172,6 +174,7 @@ def timestamped_frames(video, temporary, subsample, maximum=0, interval=None):
 
 
 def run(args):
+    """Run the configured EgoHSI3R adapter."""
     import torch
 
     for path in (

@@ -14,6 +14,7 @@ from ego_sim.motion.filtering import pose_interpolation
 
 
 def registered_landmarks(cfg):
+    """Load the registered views needed for static landmarks."""
     from ego_sim.geometry.fusion_registration import registered_inputs
 
     run = cfg["assembly"].get("camera_run")
@@ -44,6 +45,7 @@ def registered_landmarks(cfg):
 
 
 def landmark_views(landmarks, folder, episode, model, registered=None):
+    """Bind image landmarks to their projection cameras."""
     from ego_sim.geometry.registration import camera_matrix
     from ego_sim.perception.texture import source_camera_transform
     from ego_sim.validation.assembly import source_image
@@ -111,6 +113,7 @@ def landmark_views(landmarks, folder, episode, model, registered=None):
 
 
 def fit_pose(landmarks, folder, episode, model, registered=None):
+    """Estimate a rigid asset transform from multi-view landmarks."""
     import cv2
     from scipy.optimize import least_squares
 
@@ -173,6 +176,7 @@ def fit_pose(landmarks, folder, episode, model, registered=None):
 
 
 def fit_hinge(landmarks, hinge, folder, episode, model):
+    """Estimate hinge angles from visible landmarks."""
     from scipy.optimize import least_squares
 
     from ego_sim.motion.playback import hinge_poses
@@ -258,6 +262,7 @@ def resolve_pose(item, episode):
 
 
 def hinge_motion(item, static, episode, folder=None, model=None):
+    """Resolve the requested hinge motion on the episode timeline."""
     from ego_sim.motion.playback import hinge_poses
 
     h = item["hinge"]
@@ -320,6 +325,7 @@ def hinge_motion(item, static, episode, folder=None, model=None):
 
 
 def assemble(request, output, asset_build=None):
+    """Place built assets in a new scene while preserving source captures."""
     cfg = read_json(request)
     settings = cfg["assembly"]
     base = Path(cfg["baseline_scene"])
@@ -511,6 +517,7 @@ def assemble(request, output, asset_build=None):
 
 
 def review(request, assembled, output):
+    """Render native scene comparisons and score each declared instance."""
     from ego_sim.viewer import gallery
 
     cfg = read_json(request)

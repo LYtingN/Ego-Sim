@@ -14,6 +14,7 @@ from ego_sim.validation.camera import epipolar_errors, fundamental
 
 
 def source_files(cfg):
+    """Collect the calibrated image pairs and support observations."""
     s = cfg["motion"]["temporal_camera_refinement"]
     source = Path(s["registration"])
     audit = Path(s["evidence"])
@@ -69,12 +70,14 @@ def track_partition(pairs, every=5, link_px=2.0, seed=61):
 
 
 def corrected_cameras(seed, free, x):
+    """Apply the estimated camera corrections."""
     result = seed.copy()
     result[free, :3, :3] = Rotation.from_rotvec(x.reshape(-1, 3)).as_matrix() @ seed[free, :3, :3]
     return result
 
 
 def signed_errors(a, b, F):
+    """Compute signed projection discrepancies."""
     ah = np.c_[a, np.ones(len(a))]
     bh = np.c_[b, np.ones(len(b))]
     lb = ah @ F.T
@@ -83,6 +86,7 @@ def signed_errors(a, b, F):
 
 
 def support_visibility(C, K, evidence, dense):
+    """Determine where the support is visible."""
     h, w = evidence["mask"].shape
     xyz = (dense - C[:3, 3]) @ C[:3, :3]
     uvz = xyz @ K.T
@@ -213,6 +217,7 @@ def fit_orientations(seed, protected, pairs, settings, table_terms=()):
 
 
 def pair_metrics(pairs, before, after, settings):
+    """Summarize errors for one matched pair."""
     rows = []
     for p in pairs:
         row = dict(indices=[p["ia"], p["ib"]], held_count=int(p["held"].sum()), fit_count=int((~p["held"]).sum()))
@@ -244,6 +249,7 @@ def pair_metrics(pairs, before, after, settings):
 
 
 def load_pairs(report, identity):
+    """Read the requested pairs of observations."""
     pairs = []
     for row in report["rows"]:
         if row["episode"] != identity:
@@ -260,6 +266,7 @@ def load_pairs(report, identity):
 
 
 def register(cfg, inference, output):
+    """Estimate camera corrections from paired evidence."""
     from ego_sim.geometry.support_registration import outline_samples, overlap, support_outline, table_evidence
 
     s = cfg["motion"]["temporal_camera_refinement"]

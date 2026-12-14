@@ -43,6 +43,7 @@ def visual_mesh(arrays):
 
 
 def prepare(source, output, scale=1.0, threshold=0.03):
+    """Prepare convex collision geometry separately from the visual mesh."""
     import coacd
     import trimesh
 

@@ -10,6 +10,7 @@ from ego_sim.io import read_json, read_npz, sha256, write_json
 
 
 def initial_sample(episode, event):
+    """Select the initial reference sample."""
     t = episode["t"]
     if not len(t) or not np.isfinite(t).all() or (np.diff(t) <= 0).any():
         raise ValueError("Expected finite increasing episode times")
@@ -34,6 +35,7 @@ def initial_sample(episode, event):
 
 
 def source_frame(video, query, tolerance):
+    """Resolve the source frame for a support check."""
     frames = sorted((Path(video["hand_geometry"]) / "frames").glob("*.npz"))
     times = []
     for path in frames:
@@ -48,6 +50,7 @@ def source_frame(video, query, tolerance):
 
 
 def source_files(cfg):
+    """Enumerate the inputs required for support validation."""
     path = Path(cfg["support_audit"]["events"])
     events = {r["id"]: r for r in read_json(path)["episodes"]}
     paths = {path}
@@ -69,6 +72,7 @@ def source_files(cfg):
 
 
 def render_options():
+    """Configure the native support render."""
     import mujoco
 
     options = mujoco.MjvOption()
@@ -78,6 +82,7 @@ def render_options():
 
 
 def contact_summary(model, data, object_geoms, expected_geoms, up):
+    """Summarize object contacts with declared supports."""
     import mujoco
 
     force = np.zeros(6)
@@ -214,6 +219,7 @@ def rest_rollout(model, data, body_name, support_names, settings, static_body_pr
 
 
 def audit(request, output):
+    """Evaluate the initial pose under gravity."""
     import mujoco
 
     from ego_sim.viewer.scene import pose_vector

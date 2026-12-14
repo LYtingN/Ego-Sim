@@ -14,6 +14,7 @@ from ego_sim.io import read_json, read_npz, sha256, write_json
 
 
 def snapshot_code(paths, output):
+    """Copy and hash the implementation files used by the audit."""
     import shutil
 
     output.mkdir(parents=True, exist_ok=False)
@@ -26,6 +27,7 @@ def snapshot_code(paths, output):
 
 
 def decode_mask(row):
+    """Decode a published segmentation mask."""
     runs = np.asarray(row["rle"], dtype=np.int64)
     size = int(row["height"]) * int(row["width"])
     if runs.ndim != 1 or len(runs) % 2:
@@ -41,6 +43,7 @@ def decode_mask(row):
 
 
 def annotation_masks(objects, hands, stream, mapping):
+    """Separate visible annotations from amodal silhouettes."""
     masks = {}
     foreground = np.zeros(mapping.shape[:2], bool)
 
@@ -67,6 +70,7 @@ def annotation_masks(objects, hands, stream, mapping):
 
 
 def rectification(camera, size):
+    """Build a camera remapping for rectified views."""
     scale = size / camera.width
     width, height = size, round(camera.height * scale)
     focal = np.asarray(camera.f) * scale
@@ -79,6 +83,7 @@ def rectification(camera, size):
 
 
 def mano_roundtrip(model_path, betas, poses):
+    """Check the round trip through the supplied MANO model."""
     import smplx
     import torch
 
@@ -111,6 +116,7 @@ def mano_roundtrip(model_path, betas, poses):
 
 
 def umetrack_surface(model, pose):
+    """Reconstruct a surface from the UmeTrack annotation."""
     import torch
     from hand_tracking_toolkit.hand_models.umetrack_hand_model import UmeTrackHandPose, forward_kinematics
 
@@ -127,6 +133,7 @@ def umetrack_surface(model, pose):
 
 
 def audit(request, output):
+    """Check calibrated HOT3D observations and export their evidence."""
     import torch
     import trimesh
     from hand_tracking_toolkit.camera import from_json
