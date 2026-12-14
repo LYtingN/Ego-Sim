@@ -8,6 +8,7 @@ from ego_sim.io import (
     validate_video_splits,
 )
 from ego_sim.workflow.catalog import DIAGNOSTIC_PIPELINES, PIPELINES
+from ego_sim.workflow.support import validate_object_support
 
 
 def scene_photo_reference(baseline, reference=None):
@@ -58,6 +59,7 @@ def normalize_request(path, cfg=None):
     for key in ["inventory", "photo_reference", "baseline_scene", "reference_masks", "runtime_profile"]:
         if cfg.get(key):
             cfg[key] = resolve(cfg[key])
+    validate_object_support(cfg)
     photo_required = cfg.get("pipeline", "background") in {"background", "three_point", "camera_audit"}
     reference = scene_photo_reference(cfg.get("baseline_scene"), cfg.get("photo_reference"))
     if reference and (photo_required or cfg.get("photo_reference")):
@@ -187,8 +189,6 @@ def normalize_request(path, cfg=None):
         raise ValueError("Cached-inference occlusion refinement requires registration source_mode")
     if cfg.get("rigid_motion", {}).get("pose_fitter") == "foundationpose":
         settings = cfg["rigid_motion"]
-        if settings.get("shape_backend") != "mesh":
-            raise ValueError("FoundationPose requires shape_backend=mesh")
         if not {"depth_python", "pose_python"} <= set(cfg["runtimes"]):
             raise ValueError("FoundationPose needs depth_python and pose_python runtimes")
         settings["depth"]["checkpoint"] = resolve(settings["depth"]["checkpoint"])
