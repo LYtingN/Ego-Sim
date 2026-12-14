@@ -350,7 +350,14 @@ def plan(curve,times,reference,event,settings,geometry,evidence=None):
             from ego_sim.motion.visual_guidance import support_prior
             if mode!='untouched' or fallback:
                 raise ValueError('Visual support planning requires an untouched interval')
-            refined,visual=support_prior(evidence,span,xyz,quat,geometry)
+            if cfg['visual_guidance'].get('support_fit') == 'static_interval':
+                from ego_sim.motion.visual_guidance import static_interval_fit
+                static_span = ([t[0], intervals['lift_off'][0]] if key == 'pick'
+                               else [intervals['set_down'][1], t[-1]])
+                refined,quat,visual=static_interval_fit(evidence,static_span,xyz,quat,geometry,
+                    support,cfg['rest_object_axis'],cfg['clearance_m'])
+            else:
+                refined,visual=support_prior(evidence,span,xyz,quat,geometry)
             xyz,quat=geometry.rest(refined,quat,support,cfg['rest_object_axis'],cfg['clearance_m'])
             visual['support_edge_adjustment_m']=float(np.linalg.norm(xyz-refined))
         anchors.append(dict(phase=key,source_position=p.tolist(),source_quaternion=q.tolist(),position=xyz.tolist(),quaternion=quat.tolist(),support_geom=support,

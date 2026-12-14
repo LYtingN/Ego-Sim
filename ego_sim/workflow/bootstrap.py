@@ -134,10 +134,19 @@ def import_bundle(request, output):
     return dict(scene=str(output),episodes=ids,reference=mode,verified_source_files=len(hashes))
 
 
-def check(request):
+def checked_config(request):
     cfg = read_json(request)
+    from ego_sim.workflow.intake import bind_scale
+    bind_scale(cfg, request.resolve().parent)
+    if cfg.get('fusion'):
+        bind_scale(dict(cfg['fusion'], videos=cfg.get('videos', [])), request.resolve().parent)
     if cfg.get('schema') != 'ego_sim.scene_bootstrap.v1':
         raise ValueError('Expected ego_sim.scene_bootstrap.v1')
+    return cfg
+
+
+def check(request):
+    cfg = checked_config(request)
     if cfg.get('bundle'):
         from ego_sim.viewer.bundle import status, local
         base=request.resolve().parent;source=base/cfg['bundle']
@@ -209,9 +218,7 @@ def check(request):
 
 
 def bootstrap(request, output):
-    cfg = read_json(request)
-    if cfg.get('schema') != 'ego_sim.scene_bootstrap.v1':
-        raise ValueError('Expected ego_sim.scene_bootstrap.v1')
+    cfg = checked_config(request)
     if cfg.get('bundle'):return import_bundle(request,output)
     preflight = check(request)
     if not preflight['ready']:

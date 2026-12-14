@@ -58,6 +58,19 @@ def cached_observations(request, output):
         image_input_contract_sha256=sha256(output/'image-input-reuse.json') if reuse_contract else None))
 
 
+def silhouette_row(mask, human, C, K):
+    y,x=np.nonzero(mask);extent=max(np.ptp(x),np.ptp(y))
+    dist=cv2.distanceTransform((~human).astype('uint8'),cv2.DIST_L2,5)
+    contour=mask_contour(mask);allow=cv2.dilate((mask|human).astype('uint8'),np.ones((3,3),np.uint8))
+    cropped=bool(mask[0].any() or mask[-1].any() or mask[:,0].any() or mask[:,-1].any())
+    interior=(contour[:,0]>2)&(contour[:,0]<mask.shape[1]-3)&(contour[:,1]>2)&(contour[:,1]<mask.shape[0]-3)
+    return dict(camera=C,K=K,mask=mask,human=human,
+        distance=cv2.distanceTransform(1-allow,cv2.DIST_L2,5),contour=contour.astype(float),
+        contour_unoccluded=(dist[contour[:,1],contour[:,0]]>3)&interior,extent=float(extent),
+        outside_image_penalty=0 if cropped else 60,cropped=cropped,
+        gap=float(np.quantile(dist[mask],.1))/max(extent,1))
+
+
 def observation_rows(cfg, identity, observations):
     from ego_sim.motion import frozen_sources
     settings=cfg['rigid_motion'];folder=frozen_sources.image_folder(cfg,identity,observations)
@@ -67,7 +80,6 @@ def observation_rows(cfg, identity, observations):
     rows=[]
     for i,(mask,human,C) in enumerate(zip(masks['masks'],masks['human'],cameras)):
         if mask.sum()<20:continue
-        y,x=np.nonzero(mask);extent=max(np.ptp(x),np.ptp(y))
         A=padded_transform(mask.shape[::-1],raw['image_size']);K=np.linalg.inv(A)@raw['intrinsics'][i]
         if settings.get('pose_fitter')=='foundationpose' or frozen_sources.enabled(cfg):
             from ego_sim.perception.texture import source_camera_transform
@@ -75,15 +87,7 @@ def observation_rows(cfg, identity, observations):
             A=source_camera_transform(mask.shape[::-1],tuple(episode['image_size']),scene.get('replay',{}).get('source_preprocessing'))
             Ks=episode.get('intrinsics_per_frame',np.broadcast_to(episode['intrinsics'],(len(episode['t']),3,3)))
             K=np.linalg.solve(A,np.array([np.interp(raw['t'][i],episode['t'],Ks[:,r,c]) for r in range(3) for c in range(3)]).reshape(3,3))
-        dist=cv2.distanceTransform((~human).astype('uint8'),cv2.DIST_L2,5)
-        contour=mask_contour(mask);allow=cv2.dilate((mask|human).astype('uint8'),np.ones((3,3),np.uint8))
-        cropped=bool(mask[0].any() or mask[-1].any() or mask[:,0].any() or mask[:,-1].any())
-        interior=(contour[:,0]>2)&(contour[:,0]<mask.shape[1]-3)&(contour[:,1]>2)&(contour[:,1]<mask.shape[0]-3)
-        rows.append(dict(index=i,time=float(raw['t'][i]),camera=C,K=K,mask=mask,human=human,
-            distance=cv2.distanceTransform(1-allow,cv2.DIST_L2,5),contour=contour.astype(float),
-            contour_unoccluded=(dist[contour[:,1],contour[:,0]]>3)&interior,extent=float(extent),
-            outside_image_penalty=0 if cropped else 60,cropped=cropped,
-            gap=float(np.quantile(dist[mask],.1))/max(extent,1),
+        rows.append(dict(silhouette_row(mask,human,C,K),index=i,time=float(raw['t'][i]),
             image=str(folder/f'{i:06d}.jpg'),camera_status=str(raw['camera_status'][i]),
             held_out=bool(raw['held_out'][i])))
     return rows,raw,episode

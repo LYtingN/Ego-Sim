@@ -267,12 +267,23 @@ def audit(request,output):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('videos', type=Path)
-    p.add_argument('output', type=Path)
+    p.add_argument('output', type=Path, nargs='?')
+    p.add_argument('--check-capture', action='store_true', help='Check request hashes and declarations without decoding media')
     p.add_argument('--known-manifest', type=Path)
     p.add_argument('--samples', type=int, default=12)
     p.add_argument('--max-size', type=int, default=768)
     p.add_argument('--refresh-page', action='store_true', help='Render existing inventory and optional evidence-review.json without resampling')
     a = p.parse_args()
+    if a.check_capture:
+        import json
+        from ego_sim.workflow.intake import check
+        if a.output or a.refresh_page or a.known_manifest:
+            p.error('Use --check-capture with a single request path')
+        result = check(read_json(a.videos), a.videos.resolve().parent)
+        print(json.dumps(result, indent=2))
+        raise SystemExit(0 if result['complete'] else 1)
+    if not a.output:
+        p.error('Provide the inventory output directory')
     if a.refresh_page:
         if Path(read_json(a.output / 'inventory.json')['source']).resolve() != a.videos.resolve():
             raise ValueError('Input folder does not match existing inventory')

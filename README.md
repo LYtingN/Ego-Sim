@@ -160,6 +160,8 @@ python -m compileall -q ego_sim scripts
 
 ### 1. 准备素材与划分
 
+需要实测尺度和独立验证集时，先看[采集与入库规范](docs/capture_protocol.md)和[一页拍摄清单](docs/capture_checklist.html)。封存的验证视频只核对文件哈希，不能交给下方的抽帧命令。
+
 ```text
 data/my-room/
 ├── photos/                  # 至少两张有重叠的静态场景照片

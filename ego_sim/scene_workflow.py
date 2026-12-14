@@ -104,7 +104,7 @@ SUPPORT_AUDIT_CATALOG = {
     'support.audit': {'depends': [], 'runtime': 'sim_python', 'settings': ['baseline_scene','videos','support_audit'],
                       'purpose': 'Audit exact initial reference poses under free gravity and declared static supports; no pose edits.'},
 }
-DIAGNOSTIC_PIPELINES = {'interaction_audit', 'event_observations', 'camera_audit', 'support_audit', 'trajectory_audit'}
+DIAGNOSTIC_PIPELINES = {'dynamics_audit', 'interaction_audit', 'event_observations', 'camera_audit', 'support_audit', 'trajectory_audit'}
 TRAJECTORY_CATALOG = {
     'trajectory.fit': {'depends': [], 'runtime': 'vision_python', 'settings': ['task_trajectory','baseline_scene'],
                        'purpose': 'Build smooth task-space grasp trajectories, preserving source hands/can and missing support; no robot.'},
@@ -136,6 +136,11 @@ SCAN_CATALOG = {
                    'purpose': 'Inspect registered scan appearance in native source cameras and report spatial holdout checks.'},
 }
 PIPELINES = {
+    'dynamics_audit': {
+        'dynamics.controls': dict(depends=[], runtime='sim_python', settings=['baseline_scene','dynamics_audit'],
+            purpose='Verify drop, push and symmetric two-pad lift before interpreting free motion.'),
+        'dynamics.audit': dict(depends=['dynamics.controls'], runtime='sim_python', settings=['baseline_scene','dynamics_audit'],
+            purpose='Prescribe fingertip motion and step the free object from its initial pose only.')},
     'scan_registration': SCAN_CATALOG,
     'appearance': APPEARANCE_CATALOG,
     'assembly': ASSEMBLY_CATALOG,
@@ -240,6 +245,8 @@ def normalize_request(path, cfg=None):
     if cfg.get('schema') != 'ego_sim.scene_workflow.v1':
         raise ValueError('Expected ego_sim.scene_workflow.v1')
     base = path.resolve().parent
+    from ego_sim.workflow.intake import bind_scale
+    bind_scale(cfg, base)
     if cfg.get('pipeline','background') not in PIPELINES:
         raise ValueError('Unknown workflow pipeline')
     if not isinstance(cfg.get('scene_id'), str) or not cfg['scene_id'].strip():
@@ -371,11 +378,15 @@ def normalize_request(path, cfg=None):
                     or not 0<guidance.get('min_silhouette_iou',0)<=1
                     or set(guidance.get('evaluation_source_frames',{}))!=set(names)):
                 raise ValueError('Visual guidance requires untouched anchors, preprocessing, silhouette gate and evaluation frame IDs')
+            if guidance.get('support_fit','untouched') not in ('untouched','static_interval'):
+                raise ValueError('Unknown support fitting interval')
             guidance['observations']=resolve(guidance['observations'])
         selected=settings['episodes']
         if len(selected)!=len(set(selected)) or set(selected)!=set(names):raise ValueError('Task trajectories require every video exactly once')
         if any(key in settings for key in ['humanoid_root','calibration_run','whole_body_ik','controller']):
             raise ValueError('Task-space trajectories cannot load robot embodiment or controllers')
+    if pipeline=='dynamics_audit':
+        cfg['dynamics_audit']['events']=resolve(cfg['dynamics_audit']['events'])
     if pipeline=='trajectory_audit':
         settings=cfg['trajectory_audit'];settings['events']=resolve(settings['events'])
         selected=settings['episodes']
@@ -432,7 +443,8 @@ def source_inputs(cfg):
     video_hashes = [sha256(v['path']) for v in cfg['videos']]
     if len(video_hashes) != len(set(video_hashes)):
         raise ValueError('Duplicate video content cannot enter separate fitting or validation episodes')
-    paths = {Path(v['path']) for v in cfg['videos']}
+    from ego_sim.workflow.intake import bind_scale
+    paths = {Path(v['path']) for v in cfg['videos']} | bind_scale(cfg, Path.cwd())
     paths.update(Path(cfg['scan_registration'][key]) for key in ['mesh','point_cloud','gaussians'] if cfg.get('scan_registration',{}).get(key))
     if cfg.get('runtime_profile'):
         paths.add(Path(cfg['runtime_profile']))
@@ -578,6 +590,10 @@ def source_inputs(cfg):
     if cfg.get('pipeline')=='task_trajectory':
         from ego_sim.motion.task import source_files
         paths.update(source_files(cfg))
+    if cfg.get('pipeline')=='dynamics_audit':
+        paths.add(Path(cfg['dynamics_audit']['events']))
+        if set(v['id'] for v in cfg['videos']) != {r['id'] for r in params['episodes']}:
+            raise ValueError('Free dynamics audit requires the complete episode set')
     if cfg.get('pipeline')=='trajectory_audit':
         from ego_sim.validation.trajectory import source_files
         paths.update(source_files(cfg))
@@ -619,10 +635,18 @@ def initialize(request, run):
     return dict(run=str(run.resolve()), scene_id=cfg['scene_id'], operations=list(catalog_for(state)), source_files=len(inputs))
 
 
-def verify_sources(run, state):
+def verify_sources(run, state, relocated_runs=None):
     if sha256(run / 'request.json') != state['request_sha256']:
         raise ValueError('Request changed; start a new revision instead of editing an active run')
-    changed = [p for p, expected in state['source_sha256'].items() if not Path(p).is_file() or sha256(p) != expected]
+    def source_matches(path, expected):
+        source = Path(path)
+        if relocated_runs and not source.exists() and source.is_relative_to(ROOT/'runs'):
+            relative = source.relative_to(ROOT/'runs')
+            if '..' in relative.parts:
+                return False
+            source = Path(relocated_runs) / relative
+        return source.is_file() and sha256(source) == expected
+    changed = [p for p, expected in state['source_sha256'].items() if not source_matches(p, expected)]
     if changed:
         raise ValueError(f'Workflow inputs changed: {changed}')
     if file_hashes(run / 'source-snapshot') != state['code_sha256']:
@@ -752,6 +776,10 @@ def command(run, state, operation):
         args+=['ego_sim.motion.task','fit',request,str(out)]
     elif operation=='trajectory.review':
         args+=['ego_sim.validation.task',request,dep('trajectory.fit'),str(out)]
+    elif operation in ('dynamics.controls','dynamics.audit'):
+        args+=['ego_sim.validation.dynamics',request,str(out)]
+        if operation=='dynamics.audit':
+            args+=['--controls',dep('dynamics.controls')]
     elif operation=='trajectory.audit':
         args+=['ego_sim.validation.trajectory',request,str(out)]
     else:
@@ -1177,10 +1205,15 @@ def handle(request):
         return initialize(Path(request['request']).resolve(), run)
     if action == 'fork':
         parent = Path(request['from_run']).resolve()
-        verify_sources(parent, read_json(parent / 'workflow.json'))
+        relocated = request.get('relocated_runs')
+        if relocated and not request.get('request'):
+            raise ValueError('Forking a relocated archive requires a new request with live paths')
+        verify_sources(parent, read_json(parent / 'workflow.json'), relocated)
         result = initialize(Path(request.get('request') or parent / 'request.json').resolve(), run)
         state = read_json(run / 'workflow.json')
         state['parent_run'] = str(parent)
+        if relocated:
+            state['parent_relocated_runs'] = str(Path(relocated).resolve())
         state['parent_state_sha256'] = sha256(parent / 'workflow.json')
         write_json(run / 'workflow.json', state)
         return result
@@ -1222,6 +1255,7 @@ if __name__ == '__main__':
     parser.add_argument('--pipeline',choices=list(PIPELINES),default='background')
     parser.add_argument('--feedback', type=Path)
     parser.add_argument('--from-run', type=Path)
+    parser.add_argument('--relocated-runs', type=Path, help='Fork only: find missing parent runs/ inputs here with original hashes')
     parser.add_argument('--revision', default='baseline')
     parser.add_argument('--episode')
     parser.add_argument('--max-steps', type=int, default=len(CATALOG))

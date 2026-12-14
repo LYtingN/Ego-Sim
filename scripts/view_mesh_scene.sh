@@ -17,9 +17,6 @@ scene_python="${MJLAB_PYTHON:-}"
 if [[ -z "$scene_python" ]]; then
   if [[ -x "$scene_repo_root/.venv-sim/bin/python" ]]; then
     scene_python="$scene_repo_root/.venv-sim/bin/python"
-  elif [[ -x "$scene_repo_root/../Ego-Joint-QGF/.venv/bin/python" ]]; then
-    # Compatibility for existing local installations; never required in a clone.
-    scene_python="$scene_repo_root/../Ego-Joint-QGF/.venv/bin/python"
   else
     scene_python=python3
   fi

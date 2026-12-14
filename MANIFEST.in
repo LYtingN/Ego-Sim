@@ -3,7 +3,7 @@ include pyproject.toml third_party.lock.json requirements-*.txt
 recursive-include ego_sim *.py
 recursive-include configs *.example.json
 include configs/model-stack.json configs/photo-pi4.json configs/photo-calibrated.json configs/surface-completion.json
-recursive-include docs *.md
+recursive-include docs *.md *.html
 recursive-include licenses *
 recursive-include patches *.patch
 recursive-include scripts *.py *.sh

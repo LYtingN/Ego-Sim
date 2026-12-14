@@ -84,19 +84,67 @@ def load_views(settings, identity, folder, data, scene):
                 eligible=len(ids), excluded=len(times)-len(ids), minimum=settings['min_silhouette_iou'])
 
 
-def visible_iou(view, points):
+def pixel_counts(view, points):
     """Convex visual envelope approximation for planning only. Native scoring is independent."""
     import cv2
     cam = view['camera']
     xyz = (points-cam[:3,3]) @ cam[:3,:3]
     if np.any(xyz[:,2] <= 0):
-        return 0.
+        return 0, np.count_nonzero(view['target'])
     pixels = xyz @ view['K'].T
     hull = cv2.convexHull(np.rint(pixels[:,:2]/pixels[:,2:]).clip(-1e6,1e6).astype(np.int32))
     mask = np.zeros(view['valid'].shape, np.uint8)
     cv2.fillConvexPoly(mask, hull, 1)
     predicted = mask.astype(bool) & view['valid']
-    return np.count_nonzero(predicted & view['target']) / max(1, np.count_nonzero(predicted | view['target']))
+    return np.count_nonzero(predicted & view['target']), np.count_nonzero(predicted | view['target'])
+
+
+def visible_iou(view, points):
+    intersection, union = pixel_counts(view, points)
+    return intersection / max(1, union)
+
+
+def static_interval_fit(evidence, span, centre, quat, geometry, support, axis, clearance):
+    """Fit a single supported pose to the union of training pixels over the full interval."""
+    views = [v for v in evidence['views'] if span[0] <= v['time'] <= span[1]]
+    report = dict(interval_s=list(map(float,span)), frames=[v['frame'] for v in views],
+                  objective='sum_intersection_over_sum_union', supported=False)
+    if len(views) < 2:
+        return centre, quat, dict(report, reason='insufficient_static_views')
+    base = Rotation.from_quat(quat, scalar_first=True)
+    vertices = evidence['vertices']
+
+    def trial(offset):
+        pos = centre + geometry.horizontal @ offset[:2]
+        rot = Rotation.from_rotvec(geometry.up * offset[2]) * base
+        pos, q = geometry.rest(pos,rot.as_quat(scalar_first=True),support,axis,clearance)
+        points = Rotation.from_quat(q,scalar_first=True).apply(vertices) + pos
+        counts = np.asarray([pixel_counts(v, points) for v in views])
+        inter, union = counts.sum(axis=0)
+        return inter/max(union,1), counts[:,0]/np.maximum(counts[:,1],1), pos, q
+
+    best = np.zeros(3)
+    value, scores, xyz, rotation = trial(best)
+    report.update(before=scores.tolist(), initial_iou=float(value))
+    radius = float(np.ptp(vertices,axis=0).max())
+    for scale in (1., .25, .0625):
+        # Alternate yaw and planar translation, preserving the original on ties.
+        for yaw in (False,True):
+            origin = best.copy()
+            grid = np.linspace(-radius*scale, radius*scale, 9)
+            steps = ((0,0,z) for z in np.linspace(-np.pi*scale,np.pi*scale,17)) if yaw else (
+                (x,y,0) for x in grid for y in grid)
+            for delta in steps:
+                candidate = origin + delta
+                score, values, pos, q = trial(candidate)
+                if score > value:
+                    best, value, scores, xyz, rotation = candidate, score, values, pos, q
+    supported = bool(np.median(scores) >= evidence['minimum'])
+    report.update(proposed=scores.tolist(), proposed_iou=float(value), supported=supported,
+                  proposed_shift_m=(xyz-centre).tolist(), proposed_yaw_rad=float(best[2]))
+    if not supported:
+        return centre, quat, dict(report,reason='silhouette_gate')
+    return xyz, rotation, report
 
 
 def refine_translation(views, vertices, position, basis, minimum):
