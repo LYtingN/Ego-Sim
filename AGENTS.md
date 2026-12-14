@@ -22,7 +22,7 @@ script to adjust a pose or fill a visual hole.
 6. Keep observed surfaces separate from completion priors, visual meshes
    separate from collision geometry, and reference playback separate from free
    dynamics. Do not force reference poses during a grasp validation.
-7. Use `asset_maintenance plan/apply` for generated runs. Retain accepted runs,
+7. Use `python -m ego_sim cleanup plan/apply` for generated runs. Retain accepted runs,
    rollback baselines, source evidence and their dependency closure. Original
    photos/videos, checkpoints and environments are outside its deletion scope.
 

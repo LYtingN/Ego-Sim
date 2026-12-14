@@ -1,0 +1,7 @@
+{
+  "motion_python": "../../../.venv-interaction-cpu/bin/python",
+  "hand_python": "../../../.venv-interaction-cpu/bin/python",
+  "sim_python": "../../../.venv-interaction-cpu/bin/python",
+  "vision_python": "../../../.venv-map/bin/python",
+  "photo_python": "../../../.venv-moge/bin/python"
+}

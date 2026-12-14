@@ -1,0 +1,20 @@
+{
+  "schema": "ego_sim.comparison.v1",
+  "baseline_run": "../runs/your-baseline",
+  "candidate_run": "../runs/your-candidate",
+  "metrics": {
+    "contact_coverage": "max",
+    "contact_gap_p90_m": "min",
+    "max_skin_penetration_m": "min",
+    "max_scene_penetration_m": "min",
+    "max_object_scene_penetration_m": "min",
+    "max_visual_skin_penetration_m": "min",
+    "heldout_image_median_px": "min",
+    "heldout_images": "equal",
+    "heldout_object_iou_median": "max",
+    "heldout_object_images": "equal",
+    "contact_normal_opposition_p10": "max",
+    "contact_slip_p90_m_s": "min",
+    "max_skin_speed_m_s": "observe"
+  }
+}

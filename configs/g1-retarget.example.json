@@ -1,0 +1,11 @@
+{
+  "scene": "../runs/my-final-demo/episodes/task-01/mjlab",
+  "settings": {
+    "include_head": false,
+    "floor_height_m": 0.0,
+    "head_standing_height_m": 1.234,
+    "head_height_offset_m": 0.0,
+    "head_ease_s": 1.0,
+    "max_reference_gap_s": 0.5
+  }
+}

@@ -9,6 +9,8 @@ photos and egocentric videos, with versioned workflows and native mjlab checks.
 
 项目仓库：[LYtingN/Ego-Sim](https://github.com/LYtingN/Ego-Sim)。
 
+从自己的照片和视频运行到接触参考，使用 [完整请求集](examples/contact-pipeline/plan.json) 和 [运行步骤](docs/contact_workflow.md#从新素材运行完整主线)。计划自动绑定上游产物；回放与 G1 导出共用参考选择入口，优先读取已存在的表面接触修复，并保留原始观测。
+
 > 当前发布范围是重建工具、运动学参考、接触拟合与验收协议。完整 RL 训练任务、机器人全身 retarget、真实抓握动力学验证和无人值守 LLM 服务不在当前实现范围。公开源码不包含个人场景、视频、照片、模型权重或预生成 demo。
 
 ## 目录
@@ -22,7 +24,7 @@ photos and egocentric videos, with versioned workflows and native mjlab checks.
 - [mjlab 可视化与 demo](#mjlab-可视化与-demo)
 - [输出数据与训练接口](#输出数据与训练接口)
 - [代码结构与扩展](#代码结构与扩展)
-- [测试与当前验证范围](#测试与当前验证范围)
+- [检查与当前验证范围](#检查与当前验证范围)
 - [常见问题](#常见问题)
 - [许可证与致谢](#许可证与致谢)
 
@@ -32,9 +34,11 @@ photos and egocentric videos, with versioned workflows and native mjlab checks.
 |---|---|
 | 照片重建 | Pi4 推理、点图／相机检查、多视角观察表面 mesh、原图纹理 |
 | 视频背景融合 | 取帧、检测、分割、深度、相机注册、仅使用拟合视角融合；独立验证视角检查 |
-| 静态物体 | 参数化资产与独立碰撞几何；可配置家具和容器形状先验 |
+| 背景 3DGS | 可选 gsplat 外观训练；固定观测表面，原生物体遮挡，独立于碰撞和轨迹；需 CUDA |
+| 场景资产 | 参数化构建或导入拟合网格；独立凸碰撞部件、保留已有轨迹的组装、逐实例源视角检查 |
 | 三点轨迹 | 头部代理点与双腕；有界缺口插值、分段平滑、原始估计保留 |
 | 完整手 | MANO 手指、根部朝向、关节和表面 mesh；观测有效性单独保存 |
+| G1 任务参考 | 保持抓握中心 XYZ，用 Dex3 几何反算腕部；独立导出头／双腕参考，不求全身 IK |
 | 交互物体 | 单个选定刚体的观测、已知形状位姿拟合、轨迹导出与原生检查 |
 | 手物优化 | 完整手和物体联合拟合；接触、穿透、图像一致性与时间平滑约束 |
 | Agent 工具 | 固定操作目录、JSON CLI、JSONL stdin/stdout 接口、依赖检查、日志、快照、文件锁 |
@@ -71,8 +75,11 @@ flowchart TD
 - `step` 执行目录中已定义的操作，输出日志和可复核产物。
 - `fork` 从新请求建立新运行，保留历史证据；不是任意修改冻结结果。
 - `review` 绑定实际看过的对照图与指标文件哈希，提交限定范围的接受／拒绝结论。
+- `plan compare comparison.json` 比较两个冻结运行，逐片段报告改善、退化和不可比原因；模板见 [comparison.example.json](configs/comparison.example.json)，不会自动接受候选。
 
-单条 pipeline 由 [scene_workflow.py](ego_sim/scene_workflow.py) 管理。多阶段计划由 [end_to_end.py](ego_sim/end_to_end.py) 根据请求依赖推进，下游需要匹配的上游来源与验收状态；不会自动接受一个失败候选。
+单条 pipeline 由 [scene_workflow.py](ego_sim/scene_workflow.py) 管理。多阶段计划由 [workflow/plan.py](ego_sim/workflow/plan.py) 推进：`mode: "candidate"` 使用来源验证过的候选完成组装、渲染和独立包导出；`mode: "validated"` 要求上游验收。两者均检查来源绑定，不自动接受失败候选。单视频配准失败保留为诊断，不中断其他可用视频的导出。
+
+外层 agent 检查 `continuation.task_complete`，按 `pending_stages` 继续视觉验收和修复；`delivery.complete` 只代表包已生成。用户要求的操作轨迹、接触和验证片段必须列为计划中的必需阶段，不能在首个候选包生成后结束。
 
 给外层 agent 的任务可以这样写：
 
@@ -96,15 +103,15 @@ git clone https://github.com/LYtingN/Ego-Sim.git
 cd Ego-Sim
 python3.11 -m venv .venv-map
 source .venv-map/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -e .
 
 python -m ego_sim --help
 python -m ego_sim models
 python -m ego_sim workflow catalog
 python -m ego_sim workflow catalog --pipeline surface_contact
 
-# 无私有数据、无权重、无 GPU 的核心合约检查
-python -m pytest -q tests/test_repository_contract.py tests/test_end_to_end.py
+# 无私有数据、无权重、无 GPU 的语法检查
+python -m compileall -q ego_sim scripts
 ```
 
 安装后也可以使用 `ego-sim`，与 `python -m ego_sim` 是同一个入口。`models` 检查的是文件是否存在，不会加载模型；新 checkout 报告缺失权重是预期行为。
@@ -122,6 +129,7 @@ python -m pytest -q tests/test_repository_contract.py tests/test_end_to_end.py
 | `assets` | 参数化资产拟合／构建；Blender 与 preview 后端显式区分 |
 | `preview` | 逐段原生视频和交互回放 |
 | `demo` | 导出与检查独立 demo 包 |
+| `retarget` | 导出与检查保持任务轨迹的 G1/Dex3 三点参考 |
 | `cleanup` | 生成运行的依赖感知清理 |
 
 各子命令均支持 `--help`。环境完整安装与模型来源见 [docs/installation.md](docs/installation.md)。
@@ -137,6 +145,7 @@ python -m pytest -q tests/test_repository_contract.py tests/test_end_to_end.py
 | EgoHSI3R（含检测器） | 视频相机与手部估计 | `models/egohsi3r/` |
 | GroundingDINO | 文本条件检测 | `models/hf/` 中的固定 revision 缓存 |
 | SAM2 | 实例遮罩与跟踪 | `models/sam2/sam2.1_hiera_tiny.pt` |
+| SAM 3 / SAM 3D Objects / FoundationPose | 可选物体分割、补全网格与位姿初值；官方 GPU 冒烟、真实罐子全流程和共同评测完成；最终候选 28/50 帧通过，低于原基线 34/50，保持原默认后端 | [适配器与证据限制](docs/object_model_adapters.md) |
 | MANO 参数化资产 | 手部几何与关节 | `models/mano/MANO_RIGHT.pkl` |
 
 [configs/model-stack.json](configs/model-stack.json) 声明所需文件；[third_party.lock.json](third_party.lock.json) 记录上游 revision、已知 checkpoint 哈希及本地补丁。模型文件存在检查不等于权重内容验证或 CUDA 可运行性证明。
@@ -146,6 +155,8 @@ python -m pytest -q tests/test_repository_contract.py tests/test_end_to_end.py
 接触阶段使用 MANO 几何和数值优化，没有额外加载 ContactOpt／CPF／HOMan 接触预测网络。已导出的 demo 回放不需要推理权重，但仍需要 mjlab／MuJoCo 等运行库。
 
 ## 用自己的场景运行
+
+公开输入的选择和实际失败记录见 [loco-manipulation 资源对比](docs/public_loco_resources.md)。[EgoHumanoid RGB 主线](examples/public-loco/egohumanoid/README.md) 和 [HOT3D 标定接触主线](examples/public-loco/hot3d/README.md) 提供固定素材、相对路径请求及从原始数据到视频／G1 参考的运行步骤，不依赖维护者的旧结果。单条录制不能冒充独立的场景／接触验证集。
 
 ### 1. 准备素材与划分
 
@@ -204,7 +215,7 @@ views.prepare → masks.segment / depth.infer → camera.register
               → surface.fuse → background.compose → scene.review
 ```
 
-并列阶段表示依赖关系，不表示默认同时占用多个 GPU。`workflow run --max-steps N` 可以推进已准备好的步骤，但会停在失败或待审阅处。
+并列阶段表示依赖关系，不表示默认同时占用多个 GPU。`workflow run --max-steps N` 推进单条 pipeline；`plan run <plan.json>` 默认推进已声明的跨阶段依赖并执行 `delivery`。原生候选可先交付检查，验证不通过的结论继续保留；运行时失败须检查日志后显式重试。任务资产由 `assembly` 请求声明，观察网格、补全几何与碰撞部件分别保留。
 
 ### 3. 人体与物体轨迹
 
@@ -323,6 +334,8 @@ python -m ego_sim cleanup apply /tmp/ego-sim-cleanup.json
 
 默认保护已接受版本、依赖闭包和活动文件锁；原始照片、视频、模型和环境不属于运行清理范围。自包含播放包不包含重新拟合所需的所有缓存，删除上游后重建需要重新执行相应阶段。
 
+默认只检查运行子目录。若还需检查散落在 `runs/` 根目录的生成网格，可在 `cleanup plan` 中用 `--include-npz mesh-a.npz mesh-b.npz` 逐个指定文件名。清理前会复核内容哈希和依赖关系。新运行引用了待删项时，需重新生成清单。
+
 ## 输出数据与训练接口
 
 典型片段包含：
@@ -361,43 +374,63 @@ with np.load(path, allow_pickle=False) as data:
 
 这些结果可以作为状态／任务空间跟踪参考。它们没有直接给出目标机器人的控制动作，也不是可原样塞进任意 BC 或 mjlab 全身 tracking loader 的数据集。训练端仍需实现观察、动作、奖励、重置和终止条件，处理采样率、坐标与支持标记。
 
+G1/Dex3 可使用独立的任务参考导出，逻辑与 Ego-Joint 的 `task` 模式一致：保持抓握中心完整 XYZ 和物体轨迹，腕部按手部固定偏移换算，只有 head 高度适配。填好 [请求模板](configs/g1-retarget.example.json) 后运行：
+
+```bash
+python -m ego_sim retarget export configs/my-g1.local.json runs/my-g1-reference
+python -m ego_sim retarget status runs/my-g1-reference
+```
+
+新目录中的 `g1-reference.npz` 是已转换的机器人参考，不能再次作为人体轨迹 retarget。它不改写输入 demo，仍保留来源、缺失值和时间轴。字段、头部参数及与 Ego-Joint 的输入接口差异见 [G1 参考导出](docs/g1_retarget.md)。
+
 对状态训练，图像轮廓门槛失败不必一概阻塞试验，但要保留数据质量记录；对视觉策略，相机和外观误差更相关。动态抓取训练必须让物体由仿真接触运动，不能每帧强制参考物体位姿后报告抓取成功。当前仓库没有完整训练入口。
 
 ## 代码结构与扩展
 
 ```text
 ego_sim/
-  __main__.py               统一、延迟导入的 CLI
-  scene_workflow.py         操作目录、运行状态、快照与审阅
-  end_to_end.py             跨阶段计划与依赖约束
-  scene_bootstrap.py        照片基线和融合初始化
-  photo_*.py                照片几何与纹理
-  fusion_*.py / video_*.py  视频观察、注册、背景融合
-  motion_*.py / hand_*.py   三点与完整手
-  rigid_*.py                选定刚体的观测和运动
-  surface_contact*.py      完整手物接触拟合与独立验收
-  reference_gallery.py     逐段原生回放
-  demo_bundle.py            独立包导出与验证
-  asset_maintenance.py      运行清理与依赖保护
+  __main__.py                统一、延迟导入的 CLI
+  io.py                      公共读写、哈希与独立场景副本
+  scene_workflow.py          agent 操作目录、状态与验收协议
+  workflow/                  初始化、跨阶段计划、快照、模型清单和清理
+  perception/                照片/视频输入、模型推理与检测分割
+  geometry/                  相机、mesh、融合、参数化资产与容器
+  motion/                    三点、完整手、刚体、任务轨迹与采样
+  contact/                   手物联合拟合、接触目标与几何
+  validation/                相机、接触、支撑、轨迹和融合独立检查
+  viewer/                    mjlab 场景、渲染、回放与 demo 包
+  reference_gallery.py      旧 demo 启动脚本的兼容入口
 configs/                    通用请求与模型清单
 examples/                   回放请求和审阅反馈模板
-scripts/                    viewer、测试和环境辅助入口
-tests/                      合约、数值、几何与集成测试
+scripts/                    viewer、资产构建和环境辅助入口
 patches/ / licenses/         明确标注的上游补丁与声明
 docs/                       安装、架构及 agent 协议
 ```
 
+从 `scene_workflow.py` 看操作链，再进入相应目录。小型辅助函数和同一对象的拟合/审阅放在所属模块，例如 `motion/hands.py`、`motion/rigid.py` 和 `geometry/container.py`；拟合与验收仍是独立函数、操作和证据。
+
 添加新后端时保留共同的数据约定和来源记录；添加新 operation 时声明依赖、运行时、影响配置与验收证据。不要复制一整套场景专用脚本。请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 和 [架构说明](docs/codebase_architecture.md)。
 
-## 测试与当前验证范围
+## 检查与当前验证范围
 
-公开 CI 只执行轻量合约测试，不下载模型或素材，不代表完整推理、原生渲染或真实场景精度已通过。完整测试需要准备好的依赖环境：
+公开 CI 在 Python 3.11 中构建源码包，核对测试文件和固定样本，再从解包目录安装并运行全部 unittest。它不下载模型或录制数据。用干净环境从源码包复现的步骤见 [贡献指南](CONTRIBUTING.md#checks)。在已有开发环境里可直接运行以下检查。
 
 ```bash
-EGO_SIM_TEST_PYTHON=/path/to/prepared/bin/python bash scripts/test.sh
+python -m pip install -e '.[geometry,captures,robot]'
+python -m pip check
+python -m compileall -q ego_sim scripts
+python -m unittest discover -s tests -p 'test_*.py' -v
+ego-sim --help
+python -m ego_sim --help
+python -m ego_sim plan --help
+python -m ego_sim demo --help
+python -m ego_sim retarget --help
+python -m ego_sim workflow catalog
+python -m ego_sim workflow catalog --pipeline surface_contact
+python -m ego_sim workflow catalog --pipeline assembly
 ```
 
-本地已有的验证记录：281 项测试通过；一个未公开的 12 段场景在代码精简前后各抽取一个时刻做原生渲染，像素一致。该记录说明精简保留了回放行为，不是通用重建 benchmark，也不是新 checkout 全量模型推理的复现结果。
+测试覆盖接口、几何约定、工作流和旧运行的源码快照。请单独记录跳过项，在对应的 Torch、原生仿真或 CUDA 环境补测。真实数据的检查入口见 [公开样本说明](docs/public_loco_resources.md)。模型替身测试只覆盖接口。用 `python -m ego_sim demo status /path/to/demo` 核验回放包完整性。重建验收另需 workflow 数值报告、独立留出视频和原生对照图。
 
 同一私有案例中，11/12 通过采样几何检查，只有 2/12 通过全部自动检查；其余失败主要来自物体图像对齐，另有一个片段约 3.35 mm 物体／场景穿透。整体仍未接受。公开仓库没有附带这些私有测量证据，因此不将它们作为公开可复现性能声明。
 
@@ -405,9 +438,9 @@ EGO_SIM_TEST_PYTHON=/path/to/prepared/bin/python bash scripts/test.sh
 
 **是不是自动调用 Codex API 的 agent 框架？** 外层 agent 执行工具协议，代码本身没有 LLM 客户端。关闭外层会话不会留下自主重建服务。
 
-**是否做 3DGS 或每次都用 Blender？** 当前主线是 mesh。参数化资产可以明确选择 Blender；默认重建流程不等于 Blender 手工建模，也没有 3DGS 训练入口。
+**是否做 3DGS 或每次都用 Blender？** 场景与碰撞使用显式 mesh；可选 `appearance` 流程训练固定观测表面的 3DGS 外观，见 [公开示例](examples/public-loco/egohumanoid/README.md#gaussian-background-appearance)。参数化资产可明确选择 Blender，默认不需要它。
 
-**只有 CPU 能否运行？** 合约检查、已有 demo 回放和部分几何／接触阶段可以。当前 Pi4 推理必须用 CUDA；MoGe CPU 路径需要关闭 sparse refinement，且仍须安装其依赖。
+**只有 CPU 能否运行？** CLI 检查、已有 demo 回放和部分几何／接触阶段可以。当前 Pi4 推理必须用 CUDA；MoGe CPU 路径需要关闭 sparse refinement，且仍须安装其依赖。
 
 **为什么出现 `stale_outputs` 或 `stale_dependency`？** 产物或依赖与冻结哈希不一致。检查修改来源，使用新请求／新运行，不删除哈希来绕过检查。
 

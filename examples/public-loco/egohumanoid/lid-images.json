@@ -1,0 +1,37 @@
+{
+  "schema": "ego_sim.photo_inputs.v1",
+  "images": [
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000018.jpg",
+      "sha256": "6a9e755eb37a913fcb3f120ab827d3f63908de827e16dc6039fe6ee298bc5c51"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000024.jpg",
+      "sha256": "091f452af1a5417ff986fe42056c94586413349086b8d8777aff7ccd2c929422"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000027.jpg",
+      "sha256": "3852cd83251ed30ad009c43fe45433d3094047b61e4851774c8e579323f01ed5"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000029.jpg",
+      "sha256": "890bb6cd19d57ce49d8e2f5cd3c51604dd3ee519e3b9893a4aecb943e6a390a3"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000030.jpg",
+      "sha256": "a29fd40fb41ce824c127aa8c1d6fa1ac6db5db971465cb14383223c27f76ad6e"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000031.jpg",
+      "sha256": "3b1acdca5441d966548268e0a14b569a88556cda3e64b456ad63b0d10999a985"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000035.jpg",
+      "sha256": "f530a5ccbb9264a22139d58e4e657d4c7c457e090a4db1724539268ff92b9afb"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000039.jpg",
+      "sha256": "d7e08dd37a8d72cb027900fa281fba6ffce85f4cf4f9fc6f6a08a60d23bc96d1"
+    }
+  ]
+}

@@ -1,14 +1,15 @@
 include README.md LICENSE THIRD_PARTY_NOTICES.md CONTRIBUTING.md AGENTS.md
-include pyproject.toml pytest.ini third_party.lock.json requirements-*.txt
+include pyproject.toml third_party.lock.json requirements-*.txt
 recursive-include ego_sim *.py
-recursive-include tests *.py
 recursive-include configs *.example.json
-include configs/model-stack.json configs/photo-pi4.json configs/surface-completion.json
+include configs/model-stack.json configs/photo-pi4.json configs/photo-calibrated.json configs/surface-completion.json
 recursive-include docs *.md
 recursive-include licenses *
 recursive-include patches *.patch
 recursive-include scripts *.py *.sh
-recursive-include examples *.json
+recursive-include examples *.json *.md
+recursive-include tests test_*.py
+include tests/fixtures/planner-default.json tests/fixtures/planner-default.npz
 prune models
 prune third_party
 prune runs

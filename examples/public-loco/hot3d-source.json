@@ -1,0 +1,59 @@
+{
+  "dataset": "bop-benchmark/hot3d",
+  "revision": "30fe9674782f32e1e5edba98476b6ff4300132c5",
+  "destination": "data/public-loco/hot3d",
+  "license": "HOT3D dataset-specific terms",
+  "license_url": "https://www.projectaria.com/datasets/hot3d/license/",
+  "files": [
+    {
+      "path": "train_aria/clip-001900.tar",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/train_aria/clip-001900.tar",
+      "bytes": 105369600,
+      "sha256": "bf4dea7489b483852af7f2be027999717a7ccd380202403bae26814ca1db6167"
+    },
+    {
+      "path": "object_models_eval/obj_000008.glb",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/obj_000008.glb",
+      "bytes": 42432,
+      "sha256": "a2898a377d9ff83004adebe0d7d0d70ceee45b846bcbcaf3bddf4cdef5fdb33d"
+    },
+    {
+      "path": "object_models_eval/models_info.json",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/models_info.json",
+      "bytes": 29485,
+      "sha256": "351e1b25a250606fa4b7500f5aeb800b55050bf1c638d05ceb464f8ddfb32e2b"
+    },
+    {
+      "path": "object_models_eval/obj_000001.glb",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/obj_000001.glb",
+      "bytes": 120136,
+      "sha256": "7e20c2e028f82211843bc86f411078235f0fb16b3086be23597ad17c84f7fc71"
+    },
+    {
+      "path": "object_models_eval/obj_000016.glb",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/obj_000016.glb",
+      "bytes": 250648,
+      "sha256": "4c48c66f4ee495462c8d55f19f74d4e55a4758e9a2b1363fe87c96a4ae25c964"
+    },
+    {
+      "path": "object_models_eval/obj_000023.glb",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/obj_000023.glb",
+      "bytes": 114364,
+      "sha256": "e9dc62c1a4f6c0639c41d2af60e3e754a09e007515d3d6bbae1cc0c0c65ecd9d"
+    },
+    {
+      "path": "object_models_eval/obj_000028.glb",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/obj_000028.glb",
+      "bytes": 58136,
+      "sha256": "d6d3a1bd5e34ecf7a41300ea7cd6033e45ff3771da76293baac7e26e8e7b5f00"
+    },
+    {
+      "path": "object_models_eval/obj_000031.glb",
+      "url": "https://huggingface.co/datasets/bop-benchmark/hot3d/resolve/30fe9674782f32e1e5edba98476b6ff4300132c5/object_models_eval/obj_000031.glb",
+      "bytes": 21696,
+      "sha256": "8c48bfae965306c04edb2ef0f1fae116e9a511898d49ab1016c4507b09907f3b"
+    }
+  ],
+  "source_sequence": "P0001_9b6feab7",
+  "scope": "Calibrated interface audit, not independent RGB reconstruction or contact labels"
+}

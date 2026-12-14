@@ -1,0 +1,36 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "example-contact",
+  "baseline_scene": null,
+  "videos": [
+    {
+      "id": "pick-place-a",
+      "path": "../../data/example-contact/video/pick-place-a.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "pick-place-b",
+      "path": "../../data/example-contact/video/pick-place-b.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "pick-place-validation",
+      "path": "../../data/example-contact/video/pick-place-validation.mp4",
+      "split": "validation"
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "full_hand",
+  "hand_motion": {
+    "mano": "../../models/mano/MANO_RIGHT.pkl",
+    "max_gap_s": 0.65,
+    "rotation_smoothing_sigma_s": 0.06,
+    "min_projection_fraction": 0.65,
+    "threads": 4
+  }
+}

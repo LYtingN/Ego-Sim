@@ -1,17 +1,78 @@
 {
   "schema": "ego_sim.model_stack.v1",
   "components": [
-    {"name": "Pi4", "role": "photo geometry", "neural": true,
-     "required_files": ["models/pi4/model.safetensors"]},
-    {"name": "MoGe-3", "role": "video keyframe depth for background fusion", "neural": true,
-     "required_files": ["models/moge-3-vitl/model.pt"]},
-    {"name": "EgoHSI3R", "role": "video camera and hand estimation, including its bundled detector", "neural": true,
-     "required_files": ["models/egohsi3r/egohsi3r.pth", "models/egohsi3r/detector.pt", "models/egohsi3r/mano/mano_mean_params.npz"]},
-    {"name": "GroundingDINO", "role": "text-conditioned object detection", "neural": true,
-     "required_files": ["models/hf/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71/model.safetensors"]},
-    {"name": "SAM2", "role": "instance masks and temporal tracking", "neural": true,
-     "required_files": ["models/sam2/sam2.1_hiera_tiny.pt"]},
-    {"name": "MANO", "role": "licensed parametric hand geometry, not a separate prediction network", "neural": false,
-     "required_files": ["models/mano/MANO_RIGHT.pkl"]}
+    {
+      "name": "Pi4",
+      "role": "photo geometry",
+      "neural": true,
+      "required_files": [
+        "models/pi4/model.safetensors"
+      ]
+    },
+    {
+      "name": "MoGe-3",
+      "role": "camera depth for background fusion and optional rigid pose initialization",
+      "neural": true,
+      "required_files": [
+        "models/moge-3-vitl/model.pt"
+      ]
+    },
+    {
+      "name": "EgoHSI3R",
+      "role": "video camera and hand estimation, including its bundled detector",
+      "neural": true,
+      "required_files": [
+        "models/egohsi3r/egohsi3r.pth",
+        "models/egohsi3r/detector.pt",
+        "models/egohsi3r/mano/mano_mean_params.npz"
+      ]
+    },
+    {
+      "name": "GroundingDINO",
+      "role": "text-conditioned object detection",
+      "neural": true,
+      "required_files": [
+        "models/hf/hub/models--IDEA-Research--grounding-dino-tiny/snapshots/a2bb814dd30d776dcf7e30523b00659f4f141c71/model.safetensors"
+      ]
+    },
+    {
+      "name": "SAM2",
+      "role": "instance masks and temporal tracking",
+      "neural": true,
+      "required_files": [
+        "models/sam2/sam2.1_hiera_tiny.pt"
+      ]
+    },
+    {
+      "name": "MANO",
+      "role": "licensed parametric hand geometry, not a separate prediction network",
+      "neural": false,
+      "required_files": [
+        "models/mano/MANO_RIGHT.pkl"
+      ]
+    },
+    {
+      "name": "SAM 3",
+      "role": "optional text, point and box segmentation; video tracking",
+      "neural": true,
+      "optional": true,
+      "required_files": [
+        "models/sam3/sam3.pt"
+      ]
+    },
+    {
+      "name": "SAM 3D Objects",
+      "role": "optional completion-prior object mesh generation",
+      "neural": true,
+      "optional": true,
+      "required_files": []
+    },
+    {
+      "name": "FoundationPose",
+      "role": "optional mesh pose initialization; non-commercial research/evaluation",
+      "neural": true,
+      "optional": true,
+      "required_files": []
+    }
   ]
 }

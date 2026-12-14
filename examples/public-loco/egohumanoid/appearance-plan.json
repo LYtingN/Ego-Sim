@@ -1,0 +1,51 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "egohumanoid-gaussian-appearance",
+  "mode": "candidate",
+  "endpoint": "scene",
+  "episodes": [
+    "carton-carry"
+  ],
+  "stages": [
+    {
+      "id": "background",
+      "pipeline": "background",
+      "request": "../../../runs/public-egohumanoid/background/workflow/request.json",
+      "run": "../../../runs/public-egohumanoid/background/workflow",
+      "depends": [],
+      "execution": "reuse_only",
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "background_fusion"
+    },
+    {
+      "id": "appearance",
+      "pipeline": "appearance",
+      "request": "appearance.json",
+      "run": "../../../runs/public-egohumanoid/gaussian/workflow",
+      "depends": [
+        "background"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "background_appearance"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/public-egohumanoid/gaussian/preview",
+    "bundle": "../../../runs/public-egohumanoid/gaussian/demo",
+    "render": {
+      "width": 640,
+      "fps": 10
+    }
+  },
+  "scope": "Learned Gaussian background appearance on fixed observed surfaces; native mesh visibility for task objects; unchanged contact reference. Single-recording candidate, not geometry or grasp acceptance."
+}

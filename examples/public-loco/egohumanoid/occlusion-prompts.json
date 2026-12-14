@@ -1,0 +1,150 @@
+[
+  {
+    "episode": "carton-carry",
+    "index": 20,
+    "side": 1,
+    "image_sha256": "98fe77d71bebb99369924153b80dd7dcda147c985bd4fda34ad4da9c21492066",
+    "points": [
+      [
+        615,
+        413
+      ],
+      [
+        680,
+        422
+      ],
+      [
+        622,
+        373
+      ],
+      [
+        700,
+        401
+      ]
+    ],
+    "labels": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "box_xyxy": [
+      580,
+      388,
+      705,
+      432
+    ],
+    "observation": "Reviewed source pixels: right thumb/palm versus carton and background."
+  },
+  {
+    "episode": "carton-carry",
+    "index": 21,
+    "side": 1,
+    "image_sha256": "0f7731c5d1e8ec3832130caa90661b8ddba36dc8f80409f8292b38716a80bac8",
+    "points": [
+      [
+        614,
+        416
+      ],
+      [
+        680,
+        424
+      ],
+      [
+        623,
+        374
+      ],
+      [
+        702,
+        400
+      ]
+    ],
+    "labels": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "box_xyxy": [
+      580,
+      390,
+      705,
+      432
+    ],
+    "observation": "Reviewed source pixels: right thumb/palm versus carton and background."
+  },
+  {
+    "episode": "carton-carry",
+    "index": 25,
+    "side": 1,
+    "image_sha256": "f474ecb9daf75a33ce44c88e75ce52f5144e6cbd17a2296d44c7ea01eb130581",
+    "points": [
+      [
+        618,
+        367
+      ],
+      [
+        660,
+        405
+      ],
+      [
+        641,
+        330
+      ],
+      [
+        718,
+        365
+      ]
+    ],
+    "labels": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "box_xyxy": [
+      585,
+      340,
+      708,
+      432
+    ],
+    "observation": "Reviewed source pixels: right thumb/palm versus carton and background."
+  },
+  {
+    "episode": "carton-carry",
+    "index": 26,
+    "side": 1,
+    "image_sha256": "18875063169da51a33aed233f389bc0a657d9504bae435457e29b7e0610aa1dd",
+    "points": [
+      [
+        617,
+        366
+      ],
+      [
+        661,
+        408
+      ],
+      [
+        641,
+        332
+      ],
+      [
+        719,
+        377
+      ]
+    ],
+    "labels": [
+      1,
+      1,
+      0,
+      0
+    ],
+    "box_xyxy": [
+      584,
+      339,
+      708,
+      432
+    ],
+    "observation": "Reviewed source pixels: right thumb/palm versus carton and background."
+  }
+]

@@ -1,0 +1,177 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "adt-tabletop-task-assets",
+  "photo_reference": "../../../runs/public-adt/background-narrow/scene",
+  "videos": [
+    {
+      "id": "tabletop",
+      "path": "../../../runs/public-adt/capture-narrow/source.mp4",
+      "split": "fit",
+      "source_sequence": "ADT:Apartment_release_golden_skeleton_seq100_10s_sample_M1292",
+      "interval_s": [
+        0,
+        9.798435
+      ]
+    }
+  ],
+  "runtimes": "../egohumanoid/runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": true,
+    "dynamic_grasp_required": false
+  },
+  "mode": "candidate",
+  "investigation": {
+    "id": "adt-tabletop",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "pipeline": "assembly",
+  "baseline_scene": "../../../runs/public-adt/objects/scene",
+  "assembly": {
+    "backend": "preview",
+    "assets": [
+      {
+        "id": "object",
+        "kind": "mesh",
+        "source": "../../../runs/public-adt/objects/assets/object.glb",
+        "provenance": "observed_fit",
+        "evidence": "ADT publisher depth and instance/pose annotations fused in object-local coordinates. Unseen surfaces remain open; CoACD collision volume is a separate completion approximation.",
+        "mass_kg": 0.2,
+        "friction": 0.6
+      },
+      {
+        "id": "vase",
+        "kind": "mesh",
+        "source": "../../../runs/public-adt/objects/assets/vase.glb",
+        "provenance": "observed_fit",
+        "evidence": "ADT publisher depth and instance/pose annotations fused in object-local coordinates. Unseen surfaces remain open; CoACD collision volume is a separate completion approximation.",
+        "mass_kg": 0.2,
+        "friction": 0.6
+      },
+      {
+        "id": "bowl",
+        "kind": "mesh",
+        "source": "../../../runs/public-adt/objects/assets/bowl.glb",
+        "provenance": "observed_fit",
+        "evidence": "ADT publisher depth and instance/pose annotations fused in object-local coordinates. Unseen surfaces remain open; CoACD collision volume is a separate completion approximation.",
+        "mass_kg": 0.2,
+        "friction": 0.6
+      },
+      {
+        "id": "fork",
+        "kind": "mesh",
+        "source": "../../../runs/public-adt/objects/assets/fork.glb",
+        "provenance": "observed_fit",
+        "evidence": "ADT publisher depth and instance/pose annotations fused in object-local coordinates. Unseen surfaces remain open; CoACD collision volume is a separate completion approximation.",
+        "mass_kg": 0.2,
+        "friction": 0.6
+      },
+      {
+        "id": "spoon",
+        "kind": "mesh",
+        "source": "../../../runs/public-adt/objects/assets/spoon.glb",
+        "provenance": "observed_fit",
+        "evidence": "ADT publisher depth and instance/pose annotations fused in object-local coordinates. Unseen surfaces remain open; CoACD collision volume is a separate completion approximation.",
+        "mass_kg": 0.2,
+        "friction": 0.6
+      }
+    ],
+    "episodes": {
+      "tabletop": {
+        "object": {
+          "name": "object",
+          "asset": "object"
+        },
+        "moving": [
+          {
+            "name": "vase",
+            "asset": "vase",
+            "trajectory": "object_pose_vase"
+          },
+          {
+            "name": "bowl",
+            "asset": "bowl",
+            "trajectory": "object_pose_bowl"
+          },
+          {
+            "name": "fork",
+            "asset": "fork",
+            "trajectory": "object_pose_fork"
+          },
+          {
+            "name": "spoon",
+            "asset": "spoon",
+            "trajectory": "object_pose_spoon"
+          }
+        ]
+      }
+    },
+    "observations": [
+      {
+        "episode": "tabletop",
+        "instance": "object",
+        "frame": 0,
+        "mask": "../../../runs/public-adt/objects/masks/object-000000.png",
+        "ignore_mask": [
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-000.png",
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-001.png"
+        ],
+        "min_iou": 0.65
+      },
+      {
+        "episode": "tabletop",
+        "instance": "vase",
+        "frame": 0,
+        "mask": "../../../runs/public-adt/objects/masks/vase-000000.png",
+        "ignore_mask": [
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-000.png",
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-001.png"
+        ],
+        "min_iou": 0.65
+      },
+      {
+        "episode": "tabletop",
+        "instance": "bowl",
+        "frame": 0,
+        "mask": "../../../runs/public-adt/objects/masks/bowl-000000.png",
+        "ignore_mask": [
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-000.png",
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-001.png"
+        ],
+        "min_iou": 0.65
+      },
+      {
+        "episode": "tabletop",
+        "instance": "fork",
+        "frame": 0,
+        "mask": "../../../runs/public-adt/objects/masks/fork-000000.png",
+        "ignore_mask": [
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-000.png",
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-001.png"
+        ],
+        "min_iou": 0.65
+      },
+      {
+        "episode": "tabletop",
+        "instance": "spoon",
+        "frame": 0,
+        "mask": "../../../runs/public-adt/objects/masks/spoon-000000.png",
+        "ignore_mask": [
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-000.png",
+          "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-001.png"
+        ],
+        "min_iou": 0.65
+      }
+    ],
+    "show_observed_background": true,
+    "render": {
+      "width": 512,
+      "fps": 12
+    },
+    "physics": {
+      "max_contacts": 8192,
+      "max_constraints": 16384
+    }
+  }
+}

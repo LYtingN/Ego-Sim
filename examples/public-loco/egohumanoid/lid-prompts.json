@@ -1,0 +1,250 @@
+{
+  "image_size": [
+    768,
+    432
+  ],
+  "image_sha256": [
+    "f5fac00ddf33a7f57f813c289a3d73bdec1b7d6032d5dc5047e040fcfdc4c50e",
+    "2a9db6a40e94be30354440c01d1a7b1e78b4a5b298b4be75a74bd705e7a3778b",
+    "766e5fed962bda3f8dcffa3e8b50d1ab2abe2c9f093dc72c228a70aeebd6f311",
+    "7d2834e3f2317399c8100c388379a73b3ac0db76e1c0ae1ff52816e810b06d07",
+    "e82cce73013befeedb1f5857c5dd8ebcf6b2e0ffe3f86914d71daabca6384a76",
+    "aed6291764bf77cd43888d5edb5442b3dc602cb545a5b765ac1a224eb4f7dcfc",
+    "e4c5abb8821044584a64c6ff57f87532f14d7672143e97848a2c479ba70632fe",
+    "900b6c71ad1b45b22eb8ada1d974d019c1c5eade330770c16c1dd62ea1411f06"
+  ],
+  "views": [
+    {
+      "view": 0,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            74,
+            58,
+            239,
+            154
+          ],
+          "points": [
+            [
+              145,
+              101
+            ],
+            [
+              173,
+              200
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 1,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            317,
+            74,
+            523,
+            238
+          ],
+          "points": [
+            [
+              420,
+              155
+            ],
+            [
+              388,
+              250
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 2,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            263,
+            155,
+            493,
+            355
+          ],
+          "points": [
+            [
+              369,
+              250
+            ],
+            [
+              354,
+              333
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 3,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            251,
+            204,
+            498,
+            417
+          ],
+          "points": [
+            [
+              373,
+              311
+            ],
+            [
+              377,
+              424
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 4,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            320,
+            104,
+            609,
+            302
+          ],
+          "points": [
+            [
+              465,
+              195
+            ],
+            [
+              377,
+              357
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 5,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            324,
+            135,
+            599,
+            303
+          ],
+          "points": [
+            [
+              462,
+              220
+            ],
+            [
+              378,
+              323
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 6,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            434,
+            13,
+            768,
+            307
+          ],
+          "points": [
+            [
+              601,
+              144
+            ],
+            [
+              441,
+              229
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 7,
+      "instances": [
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            255,
+            0,
+            559,
+            184
+          ],
+          "points": [
+            [
+              396,
+              70
+            ],
+            [
+              364,
+              224
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

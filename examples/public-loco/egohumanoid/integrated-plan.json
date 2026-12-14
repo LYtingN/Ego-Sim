@@ -1,0 +1,54 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "egohumanoid-integrated",
+  "endpoint": "contact",
+  "mode": "candidate",
+  "episodes": [
+    "carton-carry"
+  ],
+  "stages": [
+    {
+      "id": "appearance",
+      "pipeline": "appearance",
+      "request": "../../../runs/public-egohumanoid/gaussian/workflow/request.json",
+      "run": "../../../runs/public-egohumanoid/gaussian/workflow",
+      "depends": [],
+      "execution": "reuse_only",
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "background_appearance"
+    },
+    {
+      "id": "contact",
+      "pipeline": "surface_contact",
+      "request": "../../../runs/egohumanoid-integrated-20261208/contact.json",
+      "run": "../../../runs/egohumanoid-integrated-20261208/contact",
+      "depends": [
+        "appearance"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "full_hand_surface_contact"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/egohumanoid-integrated-20261208/preview",
+    "bundle": "../../../runs/egohumanoid-integrated-20261208/demo",
+    "render": {
+      "width": 640,
+      "fps": 12
+    },
+    "g1": {
+      "output": "../../../runs/egohumanoid-integrated-20261208/g1"
+    }
+  },
+  "scope": "Reattach verified existing fused background and Gaussian appearance to the corrected contact fitter. Same geometry/cameras and contact settings; no new scientific candidate."
+}

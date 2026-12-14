@@ -1,0 +1,105 @@
+{
+  "schema": "ego_sim.interaction_events.v1",
+  "episodes": [
+    {
+      "id": "carton-carry",
+      "acting_hand": "right",
+      "reviewer": "Codex original source-frame inspection",
+      "observations": [
+        "Right hand approaches and grasps the yellow carton, carries it while walking, then places/releases it inside the bin.",
+        "Container interior and right hand obscure the first support contact; set_down is unobserved rather than inferred from trajectory distance.",
+        "Carton shape is not perfectly rigid; the box model is a geometric approximation."
+      ],
+      "events": {
+        "first_contact": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            51.5,
+            52.5
+          ],
+          "confidence": "high",
+          "evidence": [
+            {
+              "index": 7,
+              "time_s": 51.5,
+              "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000007.jpg",
+              "sha256": "ec80a246106b9033bba9f6506bcb8ae81a8433606125e38cdbc89c373222cfb7"
+            },
+            {
+              "index": 9,
+              "time_s": 52.5,
+              "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000009.jpg",
+              "sha256": "3af5244cf205f84735a43dd1544e5d2d0bc8113a7c74c028fd6d6e7cfc35a5d0"
+            }
+          ],
+          "observation": "Right fingers approach at 51.5 s and visibly wrap the carton by 52.5 s."
+        },
+        "lift_off": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            52.5,
+            53.5
+          ],
+          "confidence": "medium",
+          "evidence": [
+            {
+              "index": 9,
+              "time_s": 52.5,
+              "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000009.jpg",
+              "sha256": "3af5244cf205f84735a43dd1544e5d2d0bc8113a7c74c028fd6d6e7cfc35a5d0"
+            },
+            {
+              "index": 11,
+              "time_s": 53.5,
+              "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000011.jpg",
+              "sha256": "c479185d46304093c213d40ebea63889c8bba48b266bc0dbc4c0d54fd8a4f20d"
+            }
+          ],
+          "observation": "Carton transitions from the tabletop to visibly raised in the right hand between 52.5 and 53.5 s."
+        },
+        "set_down": {
+          "status": "unobserved",
+          "time_interval_s": null
+        },
+        "release": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            65.5,
+            66.5
+          ],
+          "confidence": "medium",
+          "evidence": [
+            {
+              "index": 35,
+              "time_s": 65.5,
+              "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000035.jpg",
+              "sha256": "f530a5ccbb9264a22139d58e4e657d4c7c457e090a4db1724539268ff92b9afb"
+            },
+            {
+              "index": 37,
+              "time_s": 66.5,
+              "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000037.jpg",
+              "sha256": "5d474d8ca921608cdec04d1d5cf74b2befe2cb4eac9f3b6eae53d5a38cfa4cc6"
+            }
+          ],
+          "observation": "Carton is lowered into the bin at 65.5 s; by 66.5 s the right hand withdraws and the carton remains inside."
+        }
+      },
+      "contact_certain_interval_s": [
+        52.5,
+        65.5
+      ],
+      "source_interval_s": [
+        48.0,
+        67.5
+      ],
+      "event_times_are_exact": false,
+      "source_video_sha256": "4fb907d7ff2bf61feeed5b745b8faf1be579db6a45824b4baabeae82ced0b5ed",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000"
+    }
+  ],
+  "limitations": [
+    "Visual event brackets, not force measurements.",
+    "No carrying hand or event inferred from reconstructed wrist-object distance."
+  ]
+}

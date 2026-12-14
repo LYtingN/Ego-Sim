@@ -1,0 +1,41 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "pipeline": "assembly",
+  "scene_id": "object-reconstruction-example",
+  "mode": "candidate",
+  "baseline_scene": "../runs/source-scene",
+  "videos": [
+    {"id": "clip", "path": "../data/source.mp4", "split": "fit"}
+  ],
+  "runtimes": {
+    "vision_python": "../.venv-map/bin/python",
+    "sim_python": "../.venv-sim/bin/python"
+  },
+  "limits": {"max_candidate_attempts": 3},
+  "assembly": {
+    "assets": [
+      {
+        "id": "target",
+        "kind": "reconstruction",
+        "source": "../runs/source-scene/assets/target.npz",
+        "provenance": "observed_fit",
+        "evidence": "Fit source silhouettes in the existing local object frame; unseen geometry remains a visual-hull prior.",
+        "reconstruction": {
+          "resolution": 48,
+          "observations": [
+            {"episode": "clip", "instance": "object", "frame": 0,
+             "mask": "../data/masks/object-000.png", "ignore_mask": "../data/masks/occlusion-000.png"},
+            {"episode": "clip", "instance": "object", "frame": 30,
+             "mask": "../data/masks/object-030.png", "ignore_mask": "../data/masks/occlusion-030.png"}
+          ]
+        }
+      }
+    ],
+    "episodes": {"clip": {"object": {"name": "target", "asset": "target"}}},
+    "observations": [
+      {"episode": "clip", "instance": "object", "frame": 15,
+       "mask": "../data/masks/object-015.png", "ignore_mask": "../data/masks/occlusion-015.png", "min_iou": 0.6}
+    ],
+    "render": {"width": 640, "fps": 12}
+  }
+}

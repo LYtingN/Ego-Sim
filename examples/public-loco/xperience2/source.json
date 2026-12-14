@@ -1,0 +1,138 @@
+{
+  "dataset": "ropedia-ai/Ropedia-Xperience-2",
+  "revision": "793448aec82487e96582d137549c399133719b9e",
+  "license": "CC-BY-NC-4.0",
+  "files": [
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/calibration.json",
+      "bytes": 5023,
+      "sha256": "31b8e8015eff29b3f112d1ea1ffa81f6279701168a2a1d084046e96b3ff5fce2",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/calibration.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/caption.json",
+      "bytes": 669587,
+      "sha256": "9bd8cbfcfdf13000058d0f332dcbd13f8750d612ef5b6c7fe017e94f093ece38",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/caption.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/mesh.ply",
+      "bytes": 17119058,
+      "sha256": "78bb69078887011056159c7c947402669b1835f877a1fa817d0f7bae90f70b3e",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/mesh.ply"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/metadata.json",
+      "bytes": 10227,
+      "sha256": "d910db46286aee201d30b4e8d919e75b8e6afc8f47338b78ab634288a0952357",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/metadata.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam0.txt",
+      "bytes": 276241,
+      "sha256": "423b82cdeac8c43d9ad628431e9ae8202ea0eae2294af2fddd85d81c6781c7b0",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam0.txt"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam1.txt",
+      "bytes": 276149,
+      "sha256": "5118198b1a948c40f5350d1344b83dc794dbf1df6c36d242574111bf7b27dd39",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam1.txt"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam2.txt",
+      "bytes": 273985,
+      "sha256": "5d017d2d1cfcbd42cefdf2dd5c569e2cb94a0831e62b23d6390c7f727c871908",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam2.txt"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam3.txt",
+      "bytes": 273993,
+      "sha256": "6fcaee18e59bb4692d96fc271a4a95564d60bce69274d59c5316fd831873fef7",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/cam3.txt"
+    },
+    {
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/rgb.tar",
+      "bytes": 1356247040,
+      "sha256": "8856fed12fa6b83e6735ab1d9219551481c4375b3802a5f241996789f1763a93",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/rgb.tar"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/calibration.json",
+      "bytes": 3298,
+      "sha256": "8c57015563cd08082ca921f82fdb078e13f4d79567cde289499a486df965463b",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/calibration.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/caption.json",
+      "bytes": 455852,
+      "sha256": "28c681b32f74b45f2659a98b1efec08573bb2db053b30ef21dcd1b0356d07525",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/caption.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/full_body_mocap.hdf5",
+      "bytes": 15124936,
+      "sha256": "187f9abacc54d35103ef34852ab2aac5eb0ef818c644710efb7466d8c74853b9",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/full_body_mocap.hdf5"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/hand_mocap_opt.hdf5",
+      "bytes": 679607523,
+      "sha256": "58ec165b1adfdefecf04599ef1e6bc1494c27502ea62d6749b19f09416255967",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/hand_mocap_opt.hdf5"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/metadata.json",
+      "bytes": 9615,
+      "sha256": "ca40ea60d5151bddc1c54768a5ea5e34e884d52b672d9029fe6aa6b65f8b190c",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/metadata.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/mocap_qc_report.json",
+      "bytes": 15125,
+      "sha256": "7dc73bd0812606b4423eb7ac359661197c38cdce9a6babc04da0e181f112ae42",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/mocap_qc_report.json"
+    },
+    {
+      "path": "scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/f_slam.txt",
+      "bytes": 951306,
+      "sha256": "e098baeac9d721c52493da93231851208a56a1eda2fcef62d2096ffde62b6fa5",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b/poses/f_slam.txt"
+    },
+    {
+      "scene_id": "2096841806256492545",
+      "path": "scenes/2096841806256492545/3d_scanning/colmap_sparse.zip",
+      "bytes": 33137757,
+      "kind": "colmap_sparse",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/3d_scanning/colmap_sparse.zip",
+      "sha256": "74cc353ee27536cc67a512ef25315b402a047f4b7297530fbf8a73d042a1a639"
+    },
+    {
+      "scene_id": "2096841806256492545",
+      "path": "scenes/2096841806256492545/3d_scanning/gaussian_splat.ply",
+      "bytes": 76324910,
+      "kind": "gaussian_splat",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/3d_scanning/gaussian_splat.ply",
+      "sha256": "51203c101c75e5683fadc78059a227cfc0c22e5b0cb8c9eb5c2afba66dd5c645"
+    },
+    {
+      "scene_id": "2096841806256492545",
+      "path": "scenes/2096841806256492545/3d_scanning/mesh.obj",
+      "bytes": 114416422,
+      "kind": "mesh_obj",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/3d_scanning/mesh.obj",
+      "sha256": "58e46b3797bfd9e8ecce145ee8f0b04b076dc389981da358d33c5948caef78a7"
+    },
+    {
+      "scene_id": "2096841806256492545",
+      "path": "scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/point_cloud.ply",
+      "bytes": 4329765,
+      "kind": "point_cloud",
+      "url": "https://huggingface.co/datasets/ropedia-ai/Ropedia-Xperience-2/resolve/793448aec82487e96582d137549c399133719b9e/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/point_cloud.ply",
+      "sha256": "52fd290cc0a9c43ac4f15887c82708ef4ca6555de3cd39c4fce3056b4ac2aa0d"
+    }
+  ],
+  "destination": "data/public-loco/xperience2",
+  "source_sequence": "ropedia-ai/Ropedia-Xperience-2:201b1baf-7ba3-514f-9107-d77bbb16fe6b",
+  "independent_validation_available": false
+}

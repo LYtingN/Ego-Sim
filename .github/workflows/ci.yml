@@ -1,4 +1,4 @@
-name: Core contracts
+name: CLI checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -10,7 +10,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -e '.[test]'
-      - run: python -m ego_sim --help
-      - run: python -m ego_sim workflow catalog --pipeline surface_contact
-      - run: python -m pytest -q tests/test_repository_contract.py tests/test_end_to_end.py
+      - name: Test the source distribution
+        run: |
+          python -m pip install build
+          python -m build --sdist --outdir /tmp/ego-sim-dist
+          mkdir /tmp/ego-sim-source
+          tar -xzf /tmp/ego-sim-dist/ego_sim-*.tar.gz --strip-components=1 -C /tmp/ego-sim-source
+          # Discovery alone cannot detect a test module omitted from the archive.
+          diff -r --exclude=__pycache__ tests /tmp/ego-sim-source/tests
+          cd /tmp/ego-sim-source
+          python -m pip install -e '.[geometry,captures,robot]'
+          python -m pip check
+          ego-sim --help
+          python -m compileall -q ego_sim scripts
+          python -m ego_sim --help
+          python -m ego_sim plan --help
+          python -m ego_sim demo --help
+          python -m ego_sim retarget --help
+          python -m unittest discover -s tests -p 'test_*.py'
+          python -m ego_sim workflow catalog
+          python -m ego_sim workflow catalog --pipeline surface_contact
+          python -m ego_sim workflow catalog --pipeline assembly

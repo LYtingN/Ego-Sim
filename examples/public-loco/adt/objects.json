@@ -1,0 +1,79 @@
+{
+  "schema": "ego_sim.adt_objects.v1",
+  "capture": "../../../runs/public-adt/capture-narrow",
+  "baseline_scene": "../../../runs/public-adt/hands-current/operations/hand.export/000",
+  "photo_reference": "../../../runs/public-adt/background-narrow/scene",
+  "episode": "tabletop",
+  "frames": [
+    0,
+    20,
+    40,
+    60,
+    80,
+    98
+  ],
+  "observation_frames": [
+    0
+  ],
+  "texture_exclude": {
+    "0": [
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-000.png",
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000000-001.png"
+    ],
+    "20": [
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000001-000.png",
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000001-001.png"
+    ],
+    "40": [
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000002-000.png",
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000002-001.png"
+    ],
+    "60": [
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000003-000.png",
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000003-001.png"
+    ],
+    "80": [
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000004-000.png",
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000004-001.png"
+    ],
+    "98": [
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000005-000.png",
+      "../../../runs/public-adt/background-narrow/scene/segmentation/masks/000005-001.png"
+    ]
+  },
+  "fusion": {
+    "min_views": 2,
+    "voxel_m": 0.001,
+    "truncation_m": 0.004,
+    "depth_tolerance": [
+      0.002,
+      0
+    ],
+    "texture_tolerance": [
+      0.002,
+      0
+    ]
+  },
+  "objects": [
+    {
+      "name": "object",
+      "instance_id": 4433484210031167
+    },
+    {
+      "name": "vase",
+      "instance_id": 7379153972126671
+    },
+    {
+      "name": "bowl",
+      "instance_id": 4508463855879675
+    },
+    {
+      "name": "fork",
+      "instance_id": 3758151980953788
+    },
+    {
+      "name": "spoon",
+      "instance_id": 4695377347159520
+    }
+  ]
+}

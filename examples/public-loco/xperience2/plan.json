@@ -1,0 +1,34 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "xperience2-house-scan",
+  "endpoint": "scene",
+  "mode": "candidate",
+  "episodes": [
+    "clip"
+  ],
+  "scope": "Capture import followed by rigid scan registration and native 3DGS playback; phone/contact reconstruction remains separate.",
+  "stages": [
+    {
+      "id": "scan",
+      "pipeline": "scan_registration",
+      "request": "scan.json",
+      "run": "../../../runs/public-xperience2/scan-final",
+      "depends": [],
+      "episodes": [
+        "clip"
+      ],
+      "preserve_episodes": [
+        "clip"
+      ],
+      "required_claim": "scan_registration"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/public-xperience2/scan-preview",
+    "bundle": "../../../runs/public-xperience2/scan-demo",
+    "render": {
+      "width": 640,
+      "fps": 6
+    }
+  }
+}

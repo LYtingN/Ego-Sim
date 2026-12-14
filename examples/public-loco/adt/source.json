@@ -1,0 +1,15 @@
+{
+  "destination": "data/public-loco/adt-sample",
+  "publisher": "Aria Digital Twin Dataset, Meta Reality Labs Research",
+  "tutorial": "https://github.com/facebookresearch/projectaria_tools/blob/404af0879c7e5aa3aa851522d63729d3889f42a7/projects/AriaDigitalTwinDatasetTools/examples/adt_quickstart_tutorial.ipynb",
+  "license": "https://www.projectaria.com/datasets/adt/license/",
+  "scope": "Official public tutorial sample for local research; source data and derived images are not included in the source distribution.",
+  "files": [
+    {
+      "path": "aria_digital_twin_test_data_v2.zip",
+      "url": "https://www.projectaria.com/async/sample/download/?bucket=adt&filename=aria_digital_twin_test_data_v2.zip",
+      "bytes": 669258328,
+      "sha256": "91d7293e3c79f72316ba922f0060547ca4584ea0270545d96b487ad68b877fb6"
+    }
+  ]
+}

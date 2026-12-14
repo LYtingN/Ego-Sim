@@ -1,0 +1,34 @@
+{
+  "schema": "ego_sim.photo_inputs.v1",
+  "images": [
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000000.jpg",
+      "sha256": "b9d60efb7a7ff7d888f47c9714b99b08eece4900bd1cdb3425708399628725cf"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000001.jpg",
+      "sha256": "387559c2eb4dc2ad95dd845697dbb7eaa2e86e629a9240ae50ea22227ffe86f6"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000004.jpg",
+      "sha256": "80da4f52d0bb9ac2a2ae9e103edc0931833c5912aacc686072007d426f8ea170"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000005.jpg",
+      "sha256": "a2dfac5fc6ed5cd1a6585553e9b42212051d9f09a1c48de0a13edcdf6c3629a2"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000006.jpg",
+      "sha256": "fe2f7dcc3029bcca3cc1613556dda1277090f9a4ee4c1df2bdb98273bd0b4a9c"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000007.jpg",
+      "sha256": "9121fb5bee5ce7f43f39a71d06559f13b11f232e2857fe831dc0da41b4261974"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/inventory/000-episode_000000/images/000008.jpg",
+      "sha256": "f2e4772ab3bc70abe340e6c5edbdcebd62c57e4339d4dedd5406a87afc892a78"
+    }
+  ],
+  "scope": "Reviewed source frames from one recording; independent scene validation unavailable."
+}

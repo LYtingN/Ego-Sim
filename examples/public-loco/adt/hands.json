@@ -1,0 +1,41 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "adt-tabletop",
+  "photo_reference": "../../../runs/public-adt/background-narrow/scene",
+  "videos": [
+    {
+      "id": "tabletop",
+      "path": "../../../runs/public-adt/capture-narrow/source.mp4",
+      "split": "fit",
+      "source_sequence": "ADT:Apartment_release_golden_skeleton_seq100_10s_sample_M1292",
+      "interval_s": [
+        0,
+        9.798435
+      ],
+      "hand_geometry": "../../../runs/public-adt/motion-narrow/operations/motion.infer/000/data/tabletop/geometry",
+      "hand_decoded": "../../../runs/public-adt/motion-narrow/operations/motion.infer/000/data/tabletop/hands",
+      "hand_registration": "../../../runs/public-adt/motion-narrow/operations/motion.register/000/tabletop"
+    }
+  ],
+  "runtimes": "../egohumanoid/runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": true,
+    "dynamic_grasp_required": false
+  },
+  "mode": "candidate",
+  "investigation": {
+    "id": "adt-tabletop",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "pipeline": "full_hand",
+  "hand_motion": {
+    "mano": "../../../models/mano/MANO_RIGHT.pkl",
+    "max_gap_s": 0.65,
+    "rotation_smoothing_sigma_s": 0.06,
+    "min_projection_fraction": 0.65,
+    "threads": 4
+  },
+  "baseline_scene": "../../../runs/public-adt/motion-narrow/operations/motion.export/000"
+}

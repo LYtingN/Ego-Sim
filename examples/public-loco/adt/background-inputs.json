@@ -1,0 +1,71 @@
+{
+  "schema": "ego_sim.photo_inputs.v1",
+  "images": [
+    {
+      "source": "../../../runs/public-adt/capture-portable/images/000000.jpg",
+      "sha256": "6b9631c782dff7c8f5479076104aa8bad21b3cc7df208c0b880aebb14c43c8b8",
+      "calibration": {
+        "source": "../../../runs/public-adt/capture-portable/frames/000000.npz",
+        "sha256": "7323802b9884abd4d22dac0eb53e5e524a8d13dc7f97c951108211de8fb3598e"
+      }
+    },
+    {
+      "source": "../../../runs/public-adt/capture-portable/images/000020.jpg",
+      "sha256": "89247ff029fd43049487b9607289a69fc6c2df39ec662ddfe240e032c2c53f9e",
+      "calibration": {
+        "source": "../../../runs/public-adt/capture-portable/frames/000020.npz",
+        "sha256": "1efe1bd14ae45f0dfd66817bfdd2cd2f8d5abd2268c6afddadfbcb21e3951133"
+      }
+    },
+    {
+      "source": "../../../runs/public-adt/capture-portable/images/000040.jpg",
+      "sha256": "dddde4e2b2f8011a566110d1cdf94fd4c147794d0fddab3d89858c1519215016",
+      "calibration": {
+        "source": "../../../runs/public-adt/capture-portable/frames/000040.npz",
+        "sha256": "b0eb66998e2cbb82ea96c70d37a110621e1217406da75460571348fa853c0da2"
+      }
+    },
+    {
+      "source": "../../../runs/public-adt/capture-portable/images/000060.jpg",
+      "sha256": "8eed53213c3fdeb35e0809bdefb367e125be19e6d0411e17ebff5e1ce13fc889",
+      "calibration": {
+        "source": "../../../runs/public-adt/capture-portable/frames/000060.npz",
+        "sha256": "fe61d8655fd6cfd1dd3a6e48e878a57493d743bab152f157b9d5c1127f3130e6"
+      }
+    },
+    {
+      "source": "../../../runs/public-adt/capture-portable/images/000080.jpg",
+      "sha256": "53cdb9b37287af26aebeb1ba123fd4b9019786d9011e39c040404b444795abc2",
+      "calibration": {
+        "source": "../../../runs/public-adt/capture-portable/frames/000080.npz",
+        "sha256": "e1c3c5192842dbf819fb11018c647dc8387ca01a9472b5c3a94a662464d5ee22"
+      }
+    },
+    {
+      "source": "../../../runs/public-adt/capture-portable/images/000098.jpg",
+      "sha256": "6bd52aa9b087e3ae322052a5fa2e615a0aeb2e30a0c3bdcffc4820ea0a8889c9",
+      "calibration": {
+        "source": "../../../runs/public-adt/capture-portable/frames/000098.npz",
+        "sha256": "9bdbc49052c1eee13eb2b492ed0c9676894752100fb3ba7287e4ef3c840d6177"
+      }
+    }
+  ],
+  "calibration": {
+    "units": "metres",
+    "coordinate_frame": "ADT scene",
+    "depth_kind": "publisher ground truth; not RGB reconstruction or sensor depth",
+    "exclude_instance_ids": [
+      7379153972126671,
+      4433484210031167,
+      4508463855879675,
+      3758151980953788,
+      4695377347159520
+    ],
+    "evidence": [
+      {
+        "source": "../../../runs/public-adt/capture-portable/capture.json",
+        "sha256": "6cc27f7ece59df17bc8db167daed4838cbb263af9319a870112096595931eedd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "ego_sim.photo_inputs.v1",
+  "images": [
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000000.jpg",
+      "sha256": "059c858f662851600c1d1dcfa2cdb0b93944fa34125b4b0637f8edf8c62ea7c4"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000002.jpg",
+      "sha256": "12393a6fe5f6f2a551563e671ea75ca0ed659e059b7d26305962d10b64656456"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000004.jpg",
+      "sha256": "50f8532794d3ac5d89d7b6b92bab3d7101132fec33ba6cc04b6df00d9092e628"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000007.jpg",
+      "sha256": "2f33f9452083380b5f1b73da1fcc33fccc1dee86e817de0cdc27a17fef247b23"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000011.jpg",
+      "sha256": "06dceb88b2c51a72708ddcc632c28a5edeacc1c615316e46b6ababc944d684df"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000013.jpg",
+      "sha256": "85d4bfa42c8c74d6de8cbb48da2641601b9cf256c8d5320842750c9771a312c7"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/inventory/001-open_fridge/images/000015.jpg",
+      "sha256": "96b60e2eaf1677ef5b59197d040d3fcaac3886730b6805099085cb1ea61bb996"
+    }
+  ]
+}

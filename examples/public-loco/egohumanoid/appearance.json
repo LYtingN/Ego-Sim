@@ -1,0 +1,47 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "pipeline": "appearance",
+  "mode": "candidate",
+  "baseline_scene": null,
+  "photo_reference": "../../../runs/public-egohumanoid/photo/scene",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ],
+      "background_intervals_s": [
+        [
+          48,
+          68
+        ]
+      ],
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4"
+    }
+  ],
+  "threads": 4,
+  "runtimes": {
+    "appearance_python": "../../../.venv-splat/bin/python",
+    "sim_python": "../../../.venv-splat/bin/python"
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "investigation": {
+    "id": "public-loco-gaussian-appearance",
+    "candidate": 1,
+    "max_candidates": 3
+  },
+  "appearance": {
+    "background_run": "../../../runs/public-egohumanoid/background/workflow",
+    "width": 384,
+    "iterations": 1000,
+    "seed": 0
+  }
+}

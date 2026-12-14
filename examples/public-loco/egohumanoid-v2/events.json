@@ -1,0 +1,84 @@
+{
+  "schema": "ego_sim.interaction_events.v1",
+  "episodes": [
+    {
+      "id": "open-fridge",
+      "acting_hand": "left",
+      "events": {
+        "first_contact": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            0,
+            15
+          ],
+          "confidence": "medium",
+          "evidence": [
+            {
+              "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000000.jpg",
+              "sha256": "867e7658ded1a499a34cc34afdda276feb3eeb765b0b08094c48b92a0be491ce"
+            },
+            {
+              "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000030.jpg",
+              "sha256": "d48c56306e90068b8a9d5cf6a8a18088f7041a9035b9d1471362454e59b72558"
+            }
+          ],
+          "observation": "Initially separated left fingers; visible contact with door edge by 15 s. Broad bracket, exact onset unmeasured."
+        },
+        "lift_off": {
+          "status": "unobserved",
+          "time_interval_s": null
+        },
+        "set_down": {
+          "status": "unobserved",
+          "time_interval_s": null
+        },
+        "release": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            17,
+            19.5
+          ],
+          "confidence": "medium",
+          "evidence": [
+            {
+              "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000034.jpg",
+              "sha256": "6f307b99ef42184d5c8e986d82195ddc7ad6194e00d62bf418261d5cbcba57b5"
+            },
+            {
+              "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000039.jpg",
+              "sha256": "d328b5d6a081dc8926825558b3b317ff85531af55c804c963c91d1958faebf68"
+            }
+          ],
+          "observation": "Left fingertips touch at 17 s and have withdrawn by 19.5 s. Exact release unmeasured."
+        }
+      },
+      "contact_certain_interval_s": [
+        15.0,
+        17.0
+      ],
+      "source_sequence": "OpenDriveLab/EgoHumanoid-V2:open_fridge",
+      "source_video_sha256": "49de4799ff9100a40ad0142e8a2b5f403cde84d87372890ba0f61fb65c1314da",
+      "evidence": [
+        {
+          "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000030.jpg",
+          "sha256": "d48c56306e90068b8a9d5cf6a8a18088f7041a9035b9d1471362454e59b72558"
+        },
+        {
+          "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000032.jpg",
+          "sha256": "e731168d537fdd653f0b3795a1540a0d0297f362d94d046e7ab19adcd73c9718"
+        },
+        {
+          "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000034.jpg",
+          "sha256": "6f307b99ef42184d5c8e986d82195ddc7ad6194e00d62bf418261d5cbcba57b5"
+        }
+      ],
+      "observations": "Inspected source samples at 15, 16 and 17 s: left fingertips touch the opening door edge; visual contact interval only, no force measurement or exact onset/release.",
+      "source_interval_s": [
+        0,
+        19.5
+      ],
+      "reviewer": "Codex source image inspection",
+      "event_times_are_exact": false
+    }
+  ]
+}

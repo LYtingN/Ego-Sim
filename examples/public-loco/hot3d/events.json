@@ -1,0 +1,80 @@
+{
+  "schema": "ego_sim.interaction_events.v1",
+  "episodes": [
+    {
+      "id": "clip",
+      "acting_hand": "right",
+      "reviewer": "Codex source-frame inspection",
+      "observations": [
+        "Frames 45 and 60 bracket right-hand acquisition of the mug handle; source frames 60, 90, 120 and 149 show continued contact.",
+        "Left hand and pouring vessel are outside this single-hand contact fixture; support transition is unobserved."
+      ],
+      "contact_at_clip_end": true,
+      "events": {
+        "first_contact": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            1.499920633,
+            1.999990965
+          ],
+          "confidence": "high",
+          "evidence": [
+            {
+              "index": 45,
+              "time_s": 1.499920633,
+              "source": "../../../runs/public-hot3d/source/scene/clip/capture/images/000045.jpg",
+              "sha256": "4a245e656ff3fa00eb1b6f9cd9814b488981e774cac48bee50f55ad21555504a"
+            },
+            {
+              "index": 60,
+              "time_s": 1.999990965,
+              "source": "../../../runs/public-hot3d/source/scene/clip/capture/images/000060.jpg",
+              "sha256": "6e3f165d32db4054f7a38dae02cc43ceb967af193271541578549e3df3092180"
+            }
+          ],
+          "observation": "Right hand approaches the handle at frame 45 and wraps it at frame 60."
+        },
+        "lift_off": {
+          "status": "unobserved",
+          "time_interval_s": null
+        },
+        "set_down": {
+          "status": "unobserved",
+          "time_interval_s": null
+        },
+        "release": {
+          "status": "unobserved",
+          "time_interval_s": null
+        }
+      },
+      "contact_certain_interval_s": [
+        1.999990965,
+        4.966678226
+      ],
+      "source_interval_s": [
+        0.0,
+        4.966678226
+      ],
+      "event_times_are_exact": false,
+      "source_sequence": "HOT3D:P0001_9b6feab7",
+      "evidence": [
+        {
+          "index": 0,
+          "time_s": 0.0,
+          "source": "../../../runs/public-hot3d/source/scene/clip/capture/images/000000.jpg",
+          "sha256": "cec7e8c81ed65b46fdcc6ebf2eedfa266cfa4fc609deb46b75ed3f7ebb7b386c"
+        },
+        {
+          "index": 149,
+          "time_s": 4.966678226,
+          "source": "../../../runs/public-hot3d/source/scene/clip/capture/images/000149.jpg",
+          "sha256": "d351a67df1510aac9c5b6e8ba53e8e2c44897a10f150d3fce3cebc5e77368e96"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Visual event brackets, not force measurements.",
+    "No carrying hand or event inferred from reconstructed wrist-object distance."
+  ]
+}

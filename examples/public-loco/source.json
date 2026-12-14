@@ -1,0 +1,53 @@
+{
+  "dataset": "OpenDriveLab/EgoHumanoid",
+  "revision": "4ef07ecfc51e51eb1047aeb41d725f62081b4f9b",
+  "license": "Apache-2.0",
+  "files": [
+    {
+      "path": "README.md",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/README.md",
+      "bytes": 4358,
+      "sha256": "f9de9bf0533f97d785f71d65822093e7dd0b445f3464ce24a068030c0b9a0b6e"
+    },
+    {
+      "path": "example/human/data/chunk-000/episode_000000.parquet",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/human/data/chunk-000/episode_000000.parquet",
+      "bytes": 475962,
+      "sha256": "4ee64f0b09650816c34d8a5f0c153f234f65d80909bec05f5343a935a3c76f0b"
+    },
+    {
+      "path": "example/human/meta/episodes.jsonl",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/human/meta/episodes.jsonl",
+      "bytes": 71,
+      "sha256": "c868c5fc843562fcf6f7bc2773680ffc0e1c566d695a6f9c6c660aec803715d8"
+    },
+    {
+      "path": "example/human/meta/episodes_stats.jsonl",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/human/meta/episodes_stats.jsonl",
+      "bytes": 3783,
+      "sha256": "95e43fa832c5912f8b86f26c36345f414874356db1bcd3b19bbdb4a7e8cd3770"
+    },
+    {
+      "path": "example/human/meta/info.json",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/human/meta/info.json",
+      "bytes": 2824,
+      "sha256": "9447ce16c8e06011631284a28ae8eeeb21c7ccd798bcfea929f44bcb2f7fd4a0"
+    },
+    {
+      "path": "example/human/meta/tasks.jsonl",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/human/meta/tasks.jsonl",
+      "bytes": 49,
+      "sha256": "d5e133a67900f99da236294ffbc53f5ccd5f3fdc0a4d5504e3cb840eba8a4d2b"
+    },
+    {
+      "path": "example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "bytes": 56780869,
+      "sha256": "4fb907d7ff2bf61feeed5b745b8faf1be579db6a45824b4baabeae82ced0b5ed"
+    }
+  ],
+  "destination": "data/public-loco/egohumanoid",
+  "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+  "human_recordings": 1,
+  "independent_validation_available": false
+}

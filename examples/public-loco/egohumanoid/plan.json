@@ -1,0 +1,193 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "public-egohumanoid-reproduction",
+  "mode": "candidate",
+  "endpoint": "contact",
+  "episodes": [
+    "carton-carry"
+  ],
+  "stages": [
+    {
+      "id": "motion",
+      "pipeline": "three_point",
+      "request": "motion.json",
+      "run": "../../../runs/public-egohumanoid/motion",
+      "depends": [],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "three_point_trajectories"
+    },
+    {
+      "id": "assembly",
+      "pipeline": "assembly",
+      "request": "assembly.json",
+      "run": "../../../runs/public-egohumanoid/assembly",
+      "depends": [
+        "motion"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "task_scene_assembly"
+    },
+    {
+      "id": "hands",
+      "pipeline": "full_hand",
+      "request": "hands.json",
+      "run": "../../../runs/public-egohumanoid/hands",
+      "depends": [
+        "assembly",
+        "motion"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "input_bindings": [
+        {
+          "stage": "assembly",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_geometry",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/carton-carry/geometry"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_decoded",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/carton-carry/hands"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_registration",
+          "kind": "operation",
+          "operation": "motion.register",
+          "path": "carton-carry"
+        }
+      ],
+      "required_claim": "full_hand_trajectories"
+    },
+    {
+      "id": "object",
+      "pipeline": "rigid_motion",
+      "request": "object.json",
+      "run": "../../../runs/public-egohumanoid/object",
+      "depends": [
+        "hands",
+        "motion"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "input_bindings": [
+        {
+          "stage": "hands",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "rigid_motion.registration",
+          "kind": "operation",
+          "operation": "motion.register",
+          "path": "."
+        },
+        {
+          "stage": "motion",
+          "request_field": "rigid_motion.inference",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data"
+        }
+      ],
+      "required_claim": "rigid_motion_trajectories"
+    },
+    {
+      "id": "task",
+      "pipeline": "task_trajectory",
+      "request": "task.json",
+      "run": "../../../runs/public-egohumanoid/task",
+      "depends": [
+        "object"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "task_space_trajectory"
+    },
+    {
+      "id": "contact",
+      "pipeline": "surface_contact",
+      "request": "contact.json",
+      "run": "../../../runs/public-egohumanoid/contact",
+      "depends": [
+        "task",
+        "object",
+        "motion"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "input_bindings": [
+        {
+          "stage": "task",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_geometry",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/carton-carry/geometry"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_decoded",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/carton-carry/hands"
+        },
+        {
+          "stage": "object",
+          "request_field": "videos.0.object_observations",
+          "kind": "operation",
+          "operation": "rigid.observe",
+          "path": "data/carton-carry"
+        }
+      ],
+      "required_claim": "full_hand_surface_contact"
+    }
+  ],
+  "scope": "Raw single-recording RGB reproduction; existing scientific parameters unchanged. Uncalibrated geometry, reference playback, no independent acceptance or dynamics.",
+  "delivery": {
+    "g1": {"output": "../../../runs/public-egohumanoid/g1-references"},
+    "preview": "../../../runs/public-egohumanoid/preview",
+    "bundle": "../../../runs/public-egohumanoid/demo",
+    "render": {
+      "width": 640,
+      "fps": 10
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "clip": "../../data/public-loco/hot3d/train_aria/clip-001900.tar",
+  "object_mesh": "../../data/public-loco/hot3d/object_models_eval/obj_000008.glb",
+  "mano": "../../models/mano/MANO_RIGHT.pkl",
+  "object_id": 8,
+  "hand": "right",
+  "stream": "214-1",
+  "image_width": 512,
+  "review_frames": [
+    0,
+    30,
+    60,
+    90,
+    120,
+    149
+  ],
+  "contact_frames": [
+    60,
+    149
+  ],
+  "observation": "Reviewed source frames: right hand holds patterned mug handle from frame 60 through clip end. No release event asserted.",
+  "scene_object_ids": [
+    1,
+    16,
+    23,
+    28,
+    31
+  ]
+}

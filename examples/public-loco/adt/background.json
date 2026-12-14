@@ -1,0 +1,6 @@
+{
+  "schema": "ego_sim.adt_photos.v1",
+  "capture": "../../../runs/public-adt/capture-portable",
+  "frames": [0, 20, 40, 60, 80, 98],
+  "exclude_instance_ids": [7379153972126671, 4433484210031167, 4508463855879675, 3758151980953788, 4695377347159520]
+}

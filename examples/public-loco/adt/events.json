@@ -1,0 +1,118 @@
+{
+  "schema": "ego_sim.interaction_events.v1",
+  "episodes": [
+    {
+      "id": "tabletop",
+      "acting_hand": "left",
+      "reviewer": "Codex source-frame inspection",
+      "source_sequence": "ADT:Apartment_release_golden_skeleton_seq100_10s_sample_M1292",
+      "source_video_sha256": "ebb2d19ad1606d23295a01d1bab06a0b15a8ab8d8c0f53a2de100571cc126c88",
+      "observations": [
+        "Left hand holds the mug handle throughout pouring, with contact still visible at the final capture.",
+        "The right hand holds the vase, but its MANO reference is unavailable; this repair covers the left hand only."
+      ],
+      "events": {
+        "first_contact": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            5.599108325,
+            5.999047412
+          ],
+          "confidence": "medium",
+          "evidence": [
+            {
+              "index": 56,
+              "time_s": 5.599108325,
+              "source": "../../../runs/public-adt/capture-narrow/images/000056.jpg",
+              "sha256": "e0c1a380da61f4ec3eb7a7d22f3d92dadf39e9372e1e13188eef130961a872fa"
+            },
+            {
+              "index": 60,
+              "time_s": 5.999047412,
+              "source": "../../../runs/public-adt/capture-narrow/images/000060.jpg",
+              "sha256": "74bc70f1a7044ebcdafd397d80a344a0d079764e838e9539e420d1db043595e7"
+            }
+          ],
+          "observation": "Left fingertips approach the mug handle at frame 56 and wrap it by frame 60; occlusion prevents an exact contact onset."
+        },
+        "lift_off": {
+          "status": "source_visual_bracket",
+          "time_interval_s": [
+            6.199015125,
+            6.5989457
+          ],
+          "confidence": "high",
+          "evidence": [
+            {
+              "index": 62,
+              "time_s": 6.199015125,
+              "source": "../../../runs/public-adt/capture-narrow/images/000062.jpg",
+              "sha256": "288c29c85809ec00e3e5a60a34a86f23235418ed77867a9a05eeb8e6c6be7fb5"
+            },
+            {
+              "index": 66,
+              "time_s": 6.5989457,
+              "source": "../../../runs/public-adt/capture-narrow/images/000066.jpg",
+              "sha256": "b6dec203c18a2a52e35d32393cdbc8d301a3e64c127068f61f6fbdabe50d5deb"
+            }
+          ],
+          "observation": "The cup leaves the tabletop and is visibly raised by frame 66."
+        },
+        "set_down": {
+          "status": "unobserved",
+          "time_interval_s": null
+        },
+        "release": {
+          "status": "unobserved",
+          "time_interval_s": null
+        }
+      },
+      "contact_at_clip_end": true,
+      "contact_certain_interval_s": [
+        5.999047412,
+        9.798434662
+      ],
+      "source_interval_s": [
+        0,
+        9.798434662
+      ],
+      "event_times_are_exact": false,
+      "evidence": [
+        {
+          "index": 70,
+          "time_s": 6.9988817,
+          "source": "../../../runs/public-adt/capture-narrow/images/000070.jpg",
+          "sha256": "181d76621292b11dc381ab00e6035133324b21d84a3030e0f31df217be7a3a23"
+        },
+        {
+          "index": 75,
+          "time_s": 7.498800875,
+          "source": "../../../runs/public-adt/capture-narrow/images/000075.jpg",
+          "sha256": "22c1959401ff7cc0928bb3a1c6fc41d9e1464bfae5ea89afc4526c3c2ffb3713"
+        },
+        {
+          "index": 80,
+          "time_s": 7.998724412,
+          "source": "../../../runs/public-adt/capture-narrow/images/000080.jpg",
+          "sha256": "e022289fb8d4bf356aa9e33de676918df66ed50220775c46cf5941bec4787261"
+        },
+        {
+          "index": 85,
+          "time_s": 8.498637162,
+          "source": "../../../runs/public-adt/capture-narrow/images/000085.jpg",
+          "sha256": "62cab61b9a0039b336c7656c2c0eb45e7859bc1ecdf0aff115b14a6970971a48"
+        },
+        {
+          "index": 98,
+          "time_s": 9.798434662,
+          "source": "../../../runs/public-adt/capture-narrow/images/000098.jpg",
+          "sha256": "563251962a9392756f758481fa5f2cccb28ada1a83142bce59cbf42e18f99033"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Visual contact brackets, not force measurements.",
+    "One recording; no independent validation capture."
+  ]
+}

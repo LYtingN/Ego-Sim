@@ -1,0 +1,33 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "baseline_scene": null,
+  "photo_reference": "../../../runs/public-egohumanoid/photo/scene",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ]
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "full_hand",
+  "hand_motion": {
+    "mano": "../../../models/mano/MANO_RIGHT.pkl",
+    "max_gap_s": 0.65,
+    "rotation_smoothing_sigma_s": 0.06,
+    "min_projection_fraction": 0.65,
+    "threads": 4
+  },
+  "mode": "candidate"
+}

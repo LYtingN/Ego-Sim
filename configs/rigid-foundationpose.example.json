@@ -1,0 +1,83 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "pipeline": "rigid_motion",
+  "scene_id": "frozen-object-candidate",
+  "baseline_scene": "../runs/my-frozen-mesh-baseline",
+  "videos": [
+    {
+      "id": "pick-place-01",
+      "path": "../video/my-task.mp4",
+      "split": "fit"
+    }
+  ],
+  "rigid_motion": {
+    "target_label": "can",
+    "shape_backend": "mesh",
+    "seed_views": 6,
+    "detection_threshold": 0.25,
+    "device": "cuda",
+    "threads": 4,
+    "validation_stride": 5,
+    "max_gap_s": 0.65,
+    "smoothing_sigma_s": 0.06,
+    "min_silhouette_iou": 0.72,
+    "min_coverage": 0.65,
+    "min_validation_iou": 0.65,
+    "min_native_iou": 0.6,
+    "source_mode": "frozen_baseline",
+    "observation_image_size": [
+      1280,
+      720
+    ],
+    "source_sample_indices": {},
+    "pose_fitter": "foundationpose",
+    "evaluation_indices": {
+      "pick-place-01": [
+        2,
+        7
+      ]
+    },
+    "depth": {
+      "checkpoint": "../models/moge-3-vitl/model.pt",
+      "device": "cuda",
+      "resolution_level": 0,
+      "refine_steps": 0,
+      "min_support_pixels": 100,
+      "support_plane": {
+        "normal_world": [
+          0,
+          0,
+          1
+        ],
+        "offset_m": -0.75,
+        "asset_names": [
+          "table_0"
+        ]
+      },
+      "support_masks": {}
+    },
+    "foundationpose": {
+      "repo": "../third_party/FoundationPose",
+      "revision": "a1b694b83e633c2cb6115b9063d940a687759392",
+      "noncommercial_research_confirmed": false,
+      "mode": "register",
+      "iterations": 5
+    }
+  },
+  "runtimes": {
+    "vision_python": "../.venv-sam3/bin/python",
+    "sim_python": "../.venv-sim/bin/python",
+    "depth_python": "../.venv-map/bin/python",
+    "pose_python": "../.venv-foundationpose/bin/python"
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "segmentation": {
+    "backend": "sam3",
+    "checkpoint": "../models/sam3/sam3.pt",
+    "device": "cuda"
+  }
+}

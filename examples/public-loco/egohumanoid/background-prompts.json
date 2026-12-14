@@ -1,0 +1,25 @@
+{
+  "image_size": [768, 432],
+  "image_sha256": [
+    "e155a5a385f913bcc56701724fbb16e991ce6ffa63600bb534fbfb8111cad537",
+    "bc73c2b8c86e3cd90ebd0425f9c7a6c39e78172f3a96426b42886766fd8a60eb",
+    "0b63943c2ff4b73b333fb3a346ead14d57ac931113228619097b93b442193535",
+    "f5fac00ddf33a7f57f813c289a3d73bdec1b7d6032d5dc5047e040fcfdc4c50e",
+    "cc59ffab1133bd2b20b567381d11c28d8528746cb7dce631a40276f7d3e412f4",
+    "24f56061b764eed7add2612b1be802c9413524528d26b074cdb25c561a31d3ff",
+    "aed6291764bf77cd43888d5edb5442b3dc602cb545a5b765ac1a224eb4f7dcfc",
+    "d96d4b98ef8c110bfcc51103e2806d30bf05a638478966487d9e8a490e713251"
+  ],
+  "views": [
+    {"instances":[{"id":"0-0","label":"person","box":[70,250,200,432]},{"id":"0-1","label":"person","box":[566,300,680,432]},{"id":"0-2","label":"shoe","box":[276,418,313,432]},{"id":"0-3","label":"yellow carton","box":[258,184,313,232]},{"id":"0-4","label":"purple cloth","box":[8,281,70,345]}]},
+    {"instances":[{"id":"1-0","label":"person","box":[88,290,220,432]},{"id":"1-1","label":"person","box":[475,250,650,432]},{"id":"1-2","label":"shoe","box":[342,413,378,432]},{"id":"1-3","label":"yellow carton","box":[466,259,526,302]},{"id":"1-4","label":"purple cloth","box":[82,280,159,347]}]},
+    {"instances":[{"id":"2-0","label":"person","box":[70,240,210,432]},{"id":"2-1","label":"person","box":[475,195,700,432]},{"id":"2-2","label":"shoe","box":[347,366,389,432]},{"id":"2-3","label":"shoe","box":[421,388,471,432]},{"id":"2-4","label":"yellow carton","box":[458,179,534,255]},{"id":"2-5","label":"purple cloth","box":[85,240,158,310]}]},
+    {"instances":[{"id":"3-0","label":"person","box":[50,301,174,432]},{"id":"3-1","label":"person","box":[568,309,687,432]},{"id":"3-2","label":"shoe","box":[318,409,356,432]},{"id":"3-3","label":"yellow carton","box":[537,281,652,360]},{"id":"3-4","label":"purple cloth","box":[394,157,451,203]},{"id":"3-5","label":"trash can","box":[54,50,285,250]}]},
+    {"instances":[{"id":"4-0","label":"person","box":[69,335,184,432]},{"id":"4-1","label":"person","box":[592,391,696,432]},{"id":"4-2","label":"yellow carton","box":[560,359,677,432]},{"id":"4-3","label":"purple cloth","box":[544,279,619,346]},{"id":"4-4","label":"trash can","box":[312,68,482,283]}]},
+    {"instances":[{"id":"5-0","label":"person","box":[48,325,164,432]},{"id":"5-1","label":"person","box":[573,360,710,432]},{"id":"5-2","label":"shoe","box":[315,331,384,432]},{"id":"5-3","label":"yellow carton","box":[565,320,676,399]},{"id":"5-4","label":"purple cloth","box":[573,396,630,432]},{"id":"5-5","label":"trash can","box":[270,173,499,377]}]},
+    {"instances":[{"id":"6-0","label":"person","box":[42,331,159,432]},{"id":"6-1","label":"person","box":[517,379,620,432]},{"id":"6-2","label":"shoe","box":[337,372,385,432]},{"id":"6-3","label":"yellow carton","box":[496,358,574,432]},{"id":"6-4","label":"purple cloth","box":[611,408,675,432]},{"id":"6-5","label":"trash can","box":[278,222,515,432]},{"id":"6-6","label":"trash can","box":[320,130,600,303]}]},
+    {"instances":[{"id":"7-0","label":"person","box":[120,247,245,432]},{"id":"7-1","label":"person","box":[532,279,653,432]},{"id":"7-2","label":"person","box":[312,283,470,432]},{"id":"7-3","label":"yellow carton","box":[412,212,455,248]},{"id":"7-4","label":"purple cloth","box":[613,330,719,413]},{"id":"7-5","label":"trash can","box":[280,120,550,354]},{"id":"7-6","label":"trash can","box":[322,30,657,247]}]}
+  ],
+  "manual_corrections": true,
+  "method": "Source-image review of eight selected views; carpet false positives removed; bin body and moving lid excluded"
+}

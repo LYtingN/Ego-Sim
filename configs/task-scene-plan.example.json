@@ -1,0 +1,62 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "my-task-scene",
+  "endpoint": "scene",
+  "mode": "candidate",
+  "episodes": [
+    "task-01",
+    "validation-01"
+  ],
+  "scope": "Editable task scene with source-camera instance checks; no metric or grasp claim.",
+  "stages": [
+    {
+      "id": "motion",
+      "pipeline": "three_point",
+      "request": "my-motion.local.json",
+      "run": "../runs/my-task/motion",
+      "episodes": [
+        "task-01",
+        "validation-01"
+      ],
+      "preserve_episodes": [
+        "task-01",
+        "validation-01"
+      ],
+      "required_claim": "three_point_trajectories",
+      "depends": []
+    },
+    {
+      "id": "assembly",
+      "pipeline": "assembly",
+      "request": "my-assembly.local.json",
+      "run": "../runs/my-task/assembly",
+      "episodes": [
+        "task-01",
+        "validation-01"
+      ],
+      "preserve_episodes": [
+        "task-01",
+        "validation-01"
+      ],
+      "required_claim": "task_scene_assembly",
+      "depends": [
+        "motion"
+      ],
+      "input_bindings": [
+        {
+          "stage": "motion",
+          "request_field": "baseline_scene",
+          "kind": "scene"
+        }
+      ]
+    }
+  ],
+  "delivery": {
+    "preview": "../runs/my-task/preview",
+    "bundle": "../runs/my-task/demo",
+    "render": {
+      "width": 640,
+      "fps": 12
+    }
+  }
+}

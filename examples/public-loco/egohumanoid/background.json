@@ -1,0 +1,108 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "pipeline": "background",
+  "mode": "candidate",
+  "baseline_scene": null,
+  "photo_reference": "../../../runs/public-egohumanoid/photo/scene",
+  "inventory": "../../../runs/public-egohumanoid/background/inventory",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ],
+      "background_intervals_s": [
+        [
+          48,
+          68
+        ]
+      ],
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4"
+    }
+  ],
+  "threads": 4,
+  "max_views_per_video": 8,
+  "segmentation": {
+    "labels": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth",
+      "trash can"
+    ],
+    "registration_exclude": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth",
+      "trash can"
+    ],
+    "fusion_exclude": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth",
+      "trash can"
+    ],
+    "hard_exclude": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth",
+      "trash can"
+    ],
+    "fusion_keep": [],
+    "checkpoint": "../../../models/sam2/sam2.1_hiera_tiny.pt",
+    "threshold": 0.25,
+    "dilation_px": 4,
+    "prompts": "background-prompts.json"
+  },
+  "depth": {
+    "checkpoint": "../../../models/moge-3-vitl/model.pt",
+    "device": "cpu",
+    "resolution_level": 0,
+    "refine_steps": 0
+  },
+  "runtimes": {
+    "vision_python": "../../../.venv-map/bin/python",
+    "depth_python": "../../../.venv-moge/bin/python",
+    "sim_python": "../../../.venv-interaction-cpu/bin/python"
+  },
+  "registration": {
+    "features_per_view": 5000,
+    "min_reference_views": 2,
+    "min_matches": 30,
+    "min_inliers": 18,
+    "reprojection_px": 6,
+    "validation_px": 10,
+    "max_image_size": 960
+  },
+  "fusion": {
+    "voxel_size": 0.008,
+    "truncation": 0.04,
+    "target_triangles": 180000,
+    "hole_max_diameter": 0
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "investigation": {
+    "id": "public-loco-photo-foreground",
+    "candidate": 3,
+    "max_candidates": 3
+  }
+}

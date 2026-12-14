@@ -1,0 +1,73 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ]
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "photo_reference": "../../../runs/public-egohumanoid/photo/scene",
+  "mode": "candidate",
+  "pipeline": "rigid_motion",
+  "baseline_scene": null,
+  "rigid_motion": {
+    "checkpoint": "../../../models/sam2/sam2.1_hiera_tiny.pt",
+    "target_label": "yellow carton",
+    "shape_backend": "mesh",
+    "seed_views": 6,
+    "detection_threshold": 0.25,
+    "device": "cpu",
+    "threads": 4,
+    "validation_stride": 5,
+    "max_gap_s": 1.05,
+    "smoothing_sigma_s": 0.06,
+    "min_silhouette_iou": 0.72,
+    "min_coverage": 0.65,
+    "min_validation_iou": 0.65,
+    "min_native_iou": 0.6,
+    "seeds": {
+      "carton-carry": {
+        "index": 0,
+        "box_xyxy": [
+          240,
+          160,
+          303,
+          215
+        ],
+        "observation": "Reviewed source frame 0 at 48 s: isolated yellow carton on the tabletop, before right-hand pickup."
+      }
+    },
+    "occlusion_refinement": {
+      "episodes": [
+        "carton-carry"
+      ],
+      "prompts": "occlusion-prompts.json",
+      "review_indices": {
+        "carton-carry": [
+          20,
+          21,
+          25,
+          26
+        ]
+      }
+    }
+  },
+  "investigation": {
+    "id": "public-loco-carton-tracking",
+    "candidate": 3,
+    "max_candidates": 3
+  }
+}

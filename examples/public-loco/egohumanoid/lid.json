@@ -1,0 +1,535 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ]
+    }
+  ],
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "assembly",
+  "baseline_scene": "../../../runs/public-egohumanoid/background/workflow/operations/scene.review/000/scene",
+  "investigation": {
+    "id": "public-loco-bin-static-pose",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "assembly": {
+    "assets": [
+      {
+        "id": "bin-lid",
+        "kind": "compound",
+        "parts": [
+          {
+            "name": "underside-center",
+            "shape": "box",
+            "size": [
+              0.33,
+              0.28,
+              0.015
+            ],
+            "position": [
+              0,
+              0,
+              -0.0015
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.055,
+              0.06,
+              0.065
+            ],
+            "collision": false
+          },
+          {
+            "name": "underside-cross",
+            "shape": "box",
+            "size": [
+              0.4,
+              0.21,
+              0.015
+            ],
+            "position": [
+              0,
+              0,
+              -0.0015
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.055,
+              0.06,
+              0.065
+            ],
+            "collision": false
+          },
+          {
+            "name": "underside-0-0",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.015
+            ],
+            "position": [
+              -0.165,
+              -0.105,
+              -0.0015
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.055,
+              0.06,
+              0.065
+            ],
+            "collision": false
+          },
+          {
+            "name": "underside-0-1",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.015
+            ],
+            "position": [
+              -0.165,
+              0.105,
+              -0.0015
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.055,
+              0.06,
+              0.065
+            ],
+            "collision": false
+          },
+          {
+            "name": "underside-1-0",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.015
+            ],
+            "position": [
+              0.165,
+              -0.105,
+              -0.0015
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.055,
+              0.06,
+              0.065
+            ],
+            "collision": false
+          },
+          {
+            "name": "underside-1-1",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.015
+            ],
+            "position": [
+              0.165,
+              0.105,
+              -0.0015
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.055,
+              0.06,
+              0.065
+            ],
+            "collision": false
+          },
+          {
+            "name": "top-center",
+            "shape": "box",
+            "size": [
+              0.33,
+              0.28,
+              0.003
+            ],
+            "position": [
+              0,
+              0,
+              0.0075
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.73,
+              0.75,
+              0.76
+            ],
+            "collision": false
+          },
+          {
+            "name": "top-cross",
+            "shape": "box",
+            "size": [
+              0.4,
+              0.21,
+              0.003
+            ],
+            "position": [
+              0,
+              0,
+              0.0075
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.73,
+              0.75,
+              0.76
+            ],
+            "collision": false
+          },
+          {
+            "name": "top-0-0",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.003
+            ],
+            "position": [
+              -0.165,
+              -0.105,
+              0.0075
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.73,
+              0.75,
+              0.76
+            ],
+            "collision": false
+          },
+          {
+            "name": "top-0-1",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.003
+            ],
+            "position": [
+              -0.165,
+              0.105,
+              0.0075
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.73,
+              0.75,
+              0.76
+            ],
+            "collision": false
+          },
+          {
+            "name": "top-1-0",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.003
+            ],
+            "position": [
+              0.165,
+              -0.105,
+              0.0075
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.73,
+              0.75,
+              0.76
+            ],
+            "collision": false
+          },
+          {
+            "name": "top-1-1",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.003
+            ],
+            "position": [
+              0.165,
+              0.105,
+              0.0075
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.73,
+              0.75,
+              0.76
+            ],
+            "collision": false
+          },
+          {
+            "name": "collision-envelope",
+            "shape": "box",
+            "size": [
+              0.4,
+              0.28,
+              0.018
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.1,
+              0.1,
+              0.1
+            ],
+            "collision": true,
+            "visible": false
+          }
+        ],
+        "mass_kg": 0.5,
+        "friction": 0.6,
+        "provenance": "completion_prior",
+        "evidence": "Silver rounded lid with black underside observed closed at 62.5 s and open from 63.0 s. Dimensions inherit the existing model-scale bin; thickness, corner radii, hinge location, exact angles, unseen detail, mass and friction are priors. No bin body, hand, camera or carton trajectory is changed."
+      }
+    ],
+    "backend": "preview",
+    "episodes": {
+      "carton-carry": {
+        "moving": [
+          {
+            "name": "lid",
+            "asset": "bin-lid",
+            "hinge": {
+              "parent": "bin",
+              "pivot": [
+                0,
+                0.14,
+                0.479
+              ],
+              "axis": [
+                -1,
+                0,
+                0
+              ],
+              "rest_pose": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  0.479
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "range_rad": [
+                0,
+                1.55
+              ],
+              "keyframes": [
+                {
+                  "time_s": 48,
+                  "angle_rad": 0
+                },
+                {
+                  "time_s": 62.5,
+                  "angle_rad": 0
+                },
+                {
+                  "time_s": 63,
+                  "angle_rad": 1.05
+                },
+                {
+                  "time_s": 63.5,
+                  "angle_rad": 1.4
+                },
+                {
+                  "time_s": 67.5,
+                  "angle_rad": 1.4
+                }
+              ],
+              "evidence_frames": [
+                270,
+                360,
+                405,
+                435,
+                450,
+                465,
+                525,
+                585
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "show_observed_background": true,
+    "render": {
+      "width": 640,
+      "fps": 6
+    },
+    "observations": [
+      {
+        "episode": "carton-carry",
+        "instance": "bin",
+        "frame": 270,
+        "mask": "../../../runs/public-egohumanoid/bin-masks/masks/000000-000.png",
+        "ignore_mask": "../../../runs/public-egohumanoid/bin-masks/masks/000000-001.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "bin",
+        "frame": 360,
+        "mask": "../../../runs/public-egohumanoid/bin-masks/masks/000001-000.png",
+        "ignore_mask": "../../../runs/public-egohumanoid/bin-masks/masks/000001-001.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "bin",
+        "frame": 405,
+        "mask": "../../../runs/public-egohumanoid/bin-masks/masks/000002-000.png",
+        "ignore_mask": "../../../runs/public-egohumanoid/bin-masks/masks/000002-001.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 270,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000000-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 360,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000001-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 405,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000002-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 435,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000003-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 450,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000004-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 465,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000005-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 525,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000006-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "lid",
+        "frame": 585,
+        "mask": "../../../runs/public-egohumanoid/lid/masks/masks/000007-000.png",
+        "min_iou": 0.8
+      }
+    ]
+  },
+  "mode": "candidate",
+  "runtimes": "runtimes.json"
+}

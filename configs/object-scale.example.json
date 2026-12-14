@@ -1,0 +1,121 @@
+{
+  "schema": "ego_sim.object_scale.v1",
+  "raw_mesh": {
+    "path": "../runs/object-generation/object.glb",
+    "sha256": "REPLACE_WITH_SHA256"
+  },
+  "raw_generation": {
+    "path": "../runs/object-generation/object.generation.json",
+    "sha256": "REPLACE_WITH_SHA256"
+  },
+  "baseline_scene": "../runs/my-frozen-baseline",
+  "videos": [
+    {
+      "id": "fit-01",
+      "split": "fit",
+      "path": "../video/fit-01.mp4",
+      "sha256": "REPLACE_WITH_SHA256"
+    },
+    {
+      "id": "fit-02",
+      "split": "fit",
+      "path": "../video/fit-02.mp4",
+      "sha256": "REPLACE_WITH_SHA256"
+    }
+  ],
+  "scale_fit": {
+    "support_plane": {
+      "normal_world": [
+        0,
+        0,
+        1
+      ],
+      "offset_m": 0.0,
+      "asset_names": [
+        "table_0"
+      ]
+    },
+    "upright_rotation": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "initial_size_m": [
+      0.0754,
+      0.0754,
+      0.1131
+    ],
+    "observations": [
+      {
+        "episode": "fit-01",
+        "source_frame": 0,
+        "time": 0.0,
+        "stationary_group": "before-pickup",
+        "held_out": false,
+        "stationary_on_support": true,
+        "image": {
+          "path": "../inputs/fit-01-rgb.png",
+          "sha256": "REPLACE_WITH_SHA256"
+        },
+        "mask": {
+          "path": "../inputs/fit-01-object.png",
+          "sha256": "REPLACE_WITH_SHA256"
+        }
+      },
+      {
+        "episode": "fit-02",
+        "source_frame": 0,
+        "time": 0.0,
+        "stationary_group": "before-pickup",
+        "held_out": false,
+        "stationary_on_support": true,
+        "image": {
+          "path": "../inputs/fit-02-rgb.png",
+          "sha256": "REPLACE_WITH_SHA256"
+        },
+        "mask": {
+          "path": "../inputs/fit-02-object.png",
+          "sha256": "REPLACE_WITH_SHA256"
+        }
+      }
+    ],
+    "optimizer": {
+      "scale_bounds_factors": [
+        0.5,
+        2.0
+      ],
+      "scale_grid_points": 9,
+      "pose_maxiter": 40,
+      "yaw_starts_rad": [
+        0.0,
+        1.5707963267948966,
+        3.141592653589793,
+        -1.5707963267948966
+      ]
+    }
+  },
+  "rigid_motion": {
+    "validation_stride": 5,
+    "evaluation_source_frames": {
+      "fit-01": [
+        20
+      ],
+      "fit-02": [
+        20
+      ]
+    },
+    "min_silhouette_iou": 0.72
+  }
+}

@@ -1,7 +1,7 @@
 """Blender entrypoint: blender -b --python this_file -- blueprint.json output_dir.
 
 No pip packages are required in Blender beyond its bundled NumPy. The input
-blueprint is emitted by ego_sim.parametric_scene; all paths are explicit.
+blueprint is emitted by ego_sim.geometry.parametric; all paths are explicit.
 """
 import json
 from pathlib import Path
@@ -11,13 +11,14 @@ import numpy as np
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ego_sim.parametric_assets import MATERIALS, pack_asset
+from ego_sim.geometry.assets import MATERIALS, pack_asset
 
 
-def material(name, reference=None):
-    mat = bpy.data.materials.new(name); mat.diffuse_color = (*MATERIALS[name], 1)
+def material(part, reference=None):
+    name=part.get('material','white');color=part.get('color',MATERIALS[name])
+    mat = bpy.data.materials.new(part['name']); mat.diffuse_color = (*color, 1)
     mat.use_nodes = True; bsdf = mat.node_tree.nodes.get('Principled BSDF')
-    bsdf.inputs['Base Color'].default_value = (*MATERIALS[name], 1)
+    bsdf.inputs['Base Color'].default_value = (*color, 1)
     bsdf.inputs['Roughness'].default_value = .6
     bsdf.inputs['Metallic'].default_value = .55 if name in ('metal', 'silver') else 0.
     if reference is not None:
@@ -51,7 +52,7 @@ def create_part(part, root):
         else: raise ValueError(part['shape'])
     obj.name = root.name+'/'+part['name']; obj.parent = root
     obj.location = part['position']; obj.rotation_euler = part['rotation']; obj.scale = part.get('scale', [1, 1, 1])
-    obj.data.materials.append(material(part['material'], tex))
+    obj.data.materials.append(material(part, tex))
     if part.get('bevel', 0):
         modifier = obj.modifiers.new('editable_edge_radius', 'BEVEL')
         modifier.width = part['bevel']; modifier.segments = 3
@@ -71,7 +72,8 @@ def evaluated_mesh(obj, part):
             with np.load(part['texture_source']) as a: texture = a['texture'].copy()
         else:
             uv = np.full((len(faces), 3, 2), .5)
-            texture = np.full((8, 8, 3), np.rint(np.array(MATERIALS[part['material']])*255), np.uint8)
+            color=part.get('color',MATERIALS[part.get('material','white')])
+            texture = np.full((8, 8, 3), np.rint(np.array(color)*255), np.uint8)
         return dict(vertices=v[faces].reshape(-1, 3), faces=np.arange(len(faces)*3).reshape(-1, 3),
                     uv=uv.reshape(-1, 2), texture=texture)
     finally: evaluated.to_mesh_clear()
@@ -84,10 +86,7 @@ def main(blueprint, output):
     records = []
     for asset in data['assets']:
         root = bpy.data.objects.new(asset['id'], None); bpy.context.collection.objects.link(root)
-        root.location = asset['position']; root.rotation_euler[2] = asset['yaw']
-        if 'quaternion' in asset:
-            root.rotation_mode = 'QUATERNION'; root.rotation_quaternion = asset['quaternion']
-        root['parameters_json'] = json.dumps(asset['parameters']); root['evidence'] = asset['evidence']
+        root['parameters_json'] = json.dumps(asset.get('parameters',{})); root['evidence'] = asset['evidence']
         children = [create_part(p, root) for p in asset['parts']]
         bpy.context.view_layer.update()
         meshes = [evaluated_mesh(obj, part) for obj, part in zip(children, asset['parts'])]

@@ -1,0 +1,13 @@
+{
+  "schema": "ego_sim.photo_inputs.v1",
+  "images": [
+    {
+      "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000000.jpg",
+      "sha256": "867e7658ded1a499a34cc34afdda276feb3eeb765b0b08094c48b92a0be491ce"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid-v2/motion/operations/motion.register/000/open-fridge/capture/images/000039.jpg",
+      "sha256": "d328b5d6a081dc8926825558b3b317ff85531af55c804c963c91d1958faebf68"
+    }
+  ]
+}

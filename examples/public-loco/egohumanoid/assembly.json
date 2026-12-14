@@ -1,0 +1,431 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ]
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "assembly",
+  "baseline_scene": null,
+  "investigation": {
+    "id": "public-loco-bin-static-pose",
+    "candidate": 2,
+    "max_candidates": 3
+  },
+  "assembly": {
+    "assets": [
+      {
+        "id": "bin-body",
+        "kind": "compound",
+        "parts": [
+          {
+            "name": "bottom",
+            "shape": "box",
+            "size": [
+              0.4,
+              0.28,
+              0.012
+            ],
+            "position": [
+              0,
+              0,
+              0.006
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.12,
+              0.13,
+              0.13
+            ],
+            "collision": true
+          },
+          {
+            "name": "left",
+            "shape": "box",
+            "size": [
+              0.012,
+              0.28,
+              0.47
+            ],
+            "position": [
+              -0.194,
+              0,
+              0.235
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.23,
+              0.24,
+              0.25
+            ],
+            "collision": true
+          },
+          {
+            "name": "right",
+            "shape": "box",
+            "size": [
+              0.012,
+              0.28,
+              0.47
+            ],
+            "position": [
+              0.194,
+              0,
+              0.235
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.23,
+              0.24,
+              0.25
+            ],
+            "collision": true
+          },
+          {
+            "name": "front",
+            "shape": "box",
+            "size": [
+              0.376,
+              0.012,
+              0.47
+            ],
+            "position": [
+              0,
+              -0.134,
+              0.235
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.23,
+              0.24,
+              0.25
+            ],
+            "collision": true
+          },
+          {
+            "name": "back",
+            "shape": "box",
+            "size": [
+              0.376,
+              0.012,
+              0.47
+            ],
+            "position": [
+              0,
+              0.134,
+              0.235
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.23,
+              0.24,
+              0.25
+            ],
+            "collision": true
+          }
+        ],
+        "provenance": "completion_prior",
+        "evidence": "Observed rectangular bin. Dimensions initialized from Pi4 lid neighborhood (photo view 5); wall thickness, hidden bottom and rectangular corners are priors. Lid is a separate moving participant, not included in this body asset."
+      },
+      {
+        "id": "carton",
+        "kind": "compound",
+        "provenance": "completion_prior",
+        "evidence": "Yellow carton visible before pickup and while carried in source interval 48-68 s. Box envelope and dimensions are model-scale priors; deformations are not reconstructed.",
+        "parts": [
+          {
+            "name": "body",
+            "shape": "box",
+            "size": [
+              0.095,
+              0.075,
+              0.065
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.95,
+              0.78,
+              0.1
+            ],
+            "collision": true
+          }
+        ]
+      }
+    ],
+    "backend": "preview",
+    "episodes": {
+      "carton-carry": {
+        "static": [
+          {
+            "name": "bin",
+            "asset": "bin-body",
+            "pose_landmarks": [
+              {
+                "frame": 270,
+                "points_local": [
+                  [
+                    -0.2,
+                    0.14,
+                    0.47
+                  ],
+                  [
+                    0.2,
+                    0.14,
+                    0.47
+                  ],
+                  [
+                    0.2,
+                    -0.14,
+                    0.47
+                  ],
+                  [
+                    -0.2,
+                    -0.14,
+                    0.47
+                  ],
+                  [
+                    -0.2,
+                    -0.14,
+                    0
+                  ],
+                  [
+                    0.2,
+                    -0.14,
+                    0
+                  ]
+                ],
+                "pixels": [
+                  [
+                    85,
+                    60
+                  ],
+                  [
+                    233,
+                    63
+                  ],
+                  [
+                    221,
+                    149
+                  ],
+                  [
+                    52,
+                    145
+                  ],
+                  [
+                    171,
+                    234
+                  ],
+                  [
+                    272,
+                    238
+                  ]
+                ]
+              },
+              {
+                "frame": 360,
+                "points_local": [
+                  [
+                    -0.2,
+                    0.14,
+                    0.47
+                  ],
+                  [
+                    0.2,
+                    0.14,
+                    0.47
+                  ],
+                  [
+                    0.2,
+                    -0.14,
+                    0.47
+                  ],
+                  [
+                    -0.2,
+                    -0.14,
+                    0.47
+                  ],
+                  [
+                    -0.2,
+                    -0.14,
+                    0
+                  ],
+                  [
+                    0.2,
+                    -0.14,
+                    0
+                  ]
+                ],
+                "pixels": [
+                  [
+                    374,
+                    75
+                  ],
+                  [
+                    518,
+                    153
+                  ],
+                  [
+                    473,
+                    238
+                  ],
+                  [
+                    318,
+                    151
+                  ],
+                  [
+                    338,
+                    242
+                  ],
+                  [
+                    430,
+                    296
+                  ]
+                ]
+              },
+              {
+                "frame": 405,
+                "points_local": [
+                  [
+                    -0.2,
+                    0.14,
+                    0.47
+                  ],
+                  [
+                    0.2,
+                    0.14,
+                    0.47
+                  ],
+                  [
+                    0.2,
+                    -0.14,
+                    0.47
+                  ],
+                  [
+                    -0.2,
+                    -0.14,
+                    0.47
+                  ],
+                  [
+                    -0.2,
+                    -0.14,
+                    0
+                  ],
+                  [
+                    0.2,
+                    -0.14,
+                    0
+                  ]
+                ],
+                "pixels": [
+                  [
+                    328,
+                    157
+                  ],
+                  [
+                    490,
+                    242
+                  ],
+                  [
+                    434,
+                    355
+                  ],
+                  [
+                    260,
+                    258
+                  ],
+                  [
+                    302,
+                    294
+                  ],
+                  [
+                    409,
+                    366
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "object": {
+          "name": "carton",
+          "asset": "carton"
+        }
+      }
+    },
+    "show_observed_background": true,
+    "render": {
+      "width": 640,
+      "fps": 6
+    },
+    "observations": [
+      {
+        "episode": "carton-carry",
+        "instance": "bin",
+        "frame": 270,
+        "mask": "../../../runs/public-egohumanoid/bin-masks/masks/000000-000.png",
+        "ignore_mask": "../../../runs/public-egohumanoid/bin-masks/masks/000000-001.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "bin",
+        "frame": 360,
+        "mask": "../../../runs/public-egohumanoid/bin-masks/masks/000001-000.png",
+        "ignore_mask": "../../../runs/public-egohumanoid/bin-masks/masks/000001-001.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "carton-carry",
+        "instance": "bin",
+        "frame": 405,
+        "mask": "../../../runs/public-egohumanoid/bin-masks/masks/000002-000.png",
+        "ignore_mask": "../../../runs/public-egohumanoid/bin-masks/masks/000002-001.png",
+        "min_iou": 0.8
+      }
+    ]
+  },
+  "photo_reference": "../../../runs/public-egohumanoid/photo/scene"
+}

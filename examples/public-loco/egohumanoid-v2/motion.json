@@ -1,0 +1,53 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-v2-fridge",
+  "baseline_scene": "../../../runs/public-egohumanoid-v2/baseline",
+  "photo_reference": "../../../runs/public-egohumanoid-v2/photo/scene",
+  "videos": [
+    {
+      "id": "open-fridge",
+      "path": "../../../data/public-loco/egohumanoid-v2/videos/open_fridge.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid-V2:open_fridge",
+      "interval_s": [
+        0,
+        19.72
+      ]
+    }
+  ],
+  "runtimes": "../egohumanoid/runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "three_point",
+  "motion": {
+    "weights": "../../../models/egohsi3r",
+    "repo": "../../../third_party/EgoHSI3R",
+    "mano": "../../../models/mano/MANO_RIGHT.pkl",
+    "size": 384,
+    "subsample": 25,
+    "reset_interval": 20,
+    "device": "cpu",
+    "threads": 4,
+    "workers": 1,
+    "output_fps": 30,
+    "max_hand_gap_s": 0.65,
+    "smoothing_sigma_s": 0.1,
+    "max_camera_gap_s": 1.0,
+    "static_surface_registration": {
+      "enabled": false
+    },
+    "object_mode": "omit"
+  },
+  "investigation": {
+    "id": "egohumanoid-v2-fridge",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "mode": "candidate",
+  "registration": {
+    "matcher": "flow"
+  }
+}

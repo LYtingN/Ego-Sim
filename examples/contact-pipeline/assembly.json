@@ -1,0 +1,311 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "example-contact",
+  "baseline_scene": null,
+  "videos": [
+    {
+      "id": "pick-place-a",
+      "path": "../../data/example-contact/video/pick-place-a.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "pick-place-b",
+      "path": "../../data/example-contact/video/pick-place-b.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "pick-place-validation",
+      "path": "../../data/example-contact/video/pick-place-validation.mp4",
+      "split": "validation"
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "assembly",
+  "assembly": {
+    "assets": [
+      {
+        "id": "support",
+        "kind": "compound",
+        "parameters": {},
+        "provenance": "completion_prior",
+        "evidence": "Example dimensions only; replace with your inspected support geometry.",
+        "parts": [
+          {
+            "name": "top",
+            "shape": "box",
+            "size": [
+              0.8,
+              0.6,
+              0.04
+            ],
+            "position": [
+              0,
+              0,
+              -0.02
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.65,
+              0.55,
+              0.35
+            ],
+            "collision": true
+          }
+        ]
+      },
+      {
+        "id": "prop",
+        "kind": "compound",
+        "parameters": {},
+        "provenance": "completion_prior",
+        "evidence": "Example cylinder only; replace geometry and dimensions before fitting.",
+        "parts": [
+          {
+            "name": "body",
+            "shape": "cylinder",
+            "size": [
+              0.035,
+              0.12
+            ],
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.6,
+              0.6,
+              0.7
+            ],
+            "collision": true
+          }
+        ]
+      }
+    ],
+    "episodes": {
+      "pick-place-a": {
+        "static": [
+          {
+            "name": "table",
+            "asset": "support",
+            "pose": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "object": {
+          "name": "object",
+          "asset": "prop",
+          "pose": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0.06
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "pick-place-b": {
+        "static": [
+          {
+            "name": "table",
+            "asset": "support",
+            "pose": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "object": {
+          "name": "object",
+          "asset": "prop",
+          "pose": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0.06
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      "pick-place-validation": {
+        "static": [
+          {
+            "name": "table",
+            "asset": "support",
+            "pose": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ],
+        "object": {
+          "name": "object",
+          "asset": "prop",
+          "pose": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0.06
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      }
+    },
+    "show_observed_background": true,
+    "viewer": {
+      "lookat": [
+        0,
+        0,
+        0
+      ],
+      "distance": 1.5,
+      "elevation": -35,
+      "azimuth": 100
+    },
+    "render": {
+      "width": 640,
+      "fps": 12
+    },
+    "backend": "preview",
+    "observations": []
+  }
+}

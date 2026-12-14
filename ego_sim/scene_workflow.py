@@ -1,9 +1,4 @@
-"""Versioned operation harness for agents and humans reconstructing a scene.
-
-Commands return JSON. Operations have fixed dependencies, isolated attempts,
-input/output hashes and bounded retries. A rendering check never certifies
-grasp dynamics, metric scale or unobserved object geometry.
-"""
+"""Versioned scene operations with frozen evidence, dependencies and scoped review."""
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -16,8 +11,7 @@ import shutil
 import subprocess
 import sys
 
-from .photo_pipeline import write_json
-from .scene_diagnostics import read_json, sha256
+from ego_sim.io import EPISODE_REFERENCES, clone_episode, write_json_atomic as write_json, read_json, sha256, validate_video_splits
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = {
@@ -59,7 +53,7 @@ CONTAINER_CATALOG = {
                       'purpose': 'Check held-out native object silhouettes, RGB and outside-object regressions.'},
 }
 RIGID_CATALOG = {
-    'rigid.observe': {'depends': [], 'runtime': 'vision_python', 'settings': ['rigid_motion','videos'],
+    'rigid.observe': {'depends': [], 'runtime': 'vision_python', 'settings': ['rigid_motion','videos','segmentation'],
                       'purpose': 'Track one hand-supported object instance per video, retaining masks and timestamps.'},
     'rigid.fit': {'depends': ['rigid.observe'], 'runtime': 'vision_python', 'settings': ['rigid_motion','baseline_scene'],
                   'purpose': 'Fit known-shape motion with fixed cameras, held-out frames and bounded interpolation.'},
@@ -67,6 +61,16 @@ RIGID_CATALOG = {
                      'purpose': 'Replace initialization poses while preserving accepted hands, cameras and scene assets.'},
     'rigid.review': {'depends': ['rigid.observe','rigid.fit','rigid.export'], 'runtime': 'sim_python', 'settings': ['rigid_motion'],
                      'purpose': 'Render native object motion against source images and verify preserved trajectories.'},
+}
+RIGID_POSE_CATALOG = {
+    'rigid.observe': RIGID_CATALOG['rigid.observe'],
+    'rigid.depth': {'depends':['rigid.observe'],'runtime':'depth_python','settings':['rigid_motion','baseline_scene','videos'],
+                    'purpose':'Align original-pixel MoGe depth to an explicitly observed world support plane.'},
+    'rigid.track': {'depends':['rigid.depth'],'runtime':'pose_python','settings':['rigid_motion','baseline_scene','videos'],
+                    'purpose':'Register a mesh independently in each fitting sample; save camera-frame pose initializations.'},
+    'rigid.fit': dict(RIGID_CATALOG['rigid.fit'],depends=['rigid.observe','rigid.track']),
+    'rigid.export': RIGID_CATALOG['rigid.export'],
+    'rigid.review': RIGID_CATALOG['rigid.review'],
 }
 HAND_CATALOG = {
     'hand.reconstruct': {'depends': [], 'runtime': 'hand_python', 'settings': ['hand_motion','videos','baseline_scene'],
@@ -111,7 +115,30 @@ TRAJECTORY_AUDIT_CATALOG = {
     'trajectory.audit': {'depends': [], 'runtime': 'sim_python', 'settings': ['trajectory_audit','baseline_scene'],
                          'purpose': 'Audit derived wrist motion against native scene geometry and speed limits without modifying or accepting a scene.'},
 }
+ASSEMBLY_CATALOG = {
+    'assets.build': {'depends': [], 'runtime': 'vision_python', 'settings': ['assembly','baseline_scene','videos'],
+                     'purpose': 'Build local assets from parts, meshes or multiview silhouettes and texture, with separate convex colliders.'},
+    'scene.assemble': {'depends': ['assets.build'], 'runtime': 'vision_python', 'settings': ['assembly','baseline_scene','videos'],
+                       'purpose': 'Assemble explicit task assets; retain observed geometry and trajectories separately from completion priors.'},
+    'assembly.review': {'depends': ['scene.assemble'], 'runtime': 'sim_python', 'settings': ['assembly'],
+                        'purpose': 'Render source-camera comparisons and evaluate declared instance masks; no grasp claim.'},
+}
+APPEARANCE_CATALOG = {
+    'appearance.fit': {'depends': [], 'runtime': 'appearance_python', 'settings': ['appearance','baseline_scene','photo_reference','videos'],
+                       'purpose': 'Fit background Gaussians with fixed surfaces or depth-constrained geometry and adaptive density.'},
+    'appearance.review': {'depends': ['appearance.fit'], 'runtime': 'appearance_python', 'settings': ['appearance','videos'],
+                          'purpose': 'Render source-camera Gaussian comparisons with separate fitting and validation evidence.'},
+}
+SCAN_CATALOG = {
+    'scan.register': {'depends': [], 'runtime': 'vision_python', 'settings': ['scan_registration','baseline_scene'],
+                     'purpose': 'Fit a rigid scan-to-recording transform from observed points; keep references and collisions unchanged.'},
+    'scan.review': {'depends': ['scan.register'], 'runtime': 'sim_python', 'settings': ['scan_registration','videos'],
+                   'purpose': 'Inspect registered scan appearance in native source cameras and report spatial holdout checks.'},
+}
 PIPELINES = {
+    'scan_registration': SCAN_CATALOG,
+    'appearance': APPEARANCE_CATALOG,
+    'assembly': ASSEMBLY_CATALOG,
     'background': CATALOG, 'three_point': MOTION_CATALOG, 'container': CONTAINER_CATALOG,
     'rigid_motion': RIGID_CATALOG, 'full_hand': HAND_CATALOG,
     'interaction_audit': INTERACTION_CATALOG, 'event_observations': EVENT_CATALOG,
@@ -120,6 +147,9 @@ PIPELINES = {
     'surface_contact': SURFACE_CONTACT_CATALOG,
 }
 COMPONENT_DECISIONS = {
+    'scan_registration': ('accept_scan_registration', 'scan_registration'),
+    'appearance': ('accept_background_appearance', 'background_appearance'),
+    'assembly': ('accept_task_scene_assembly', 'task_scene_assembly'),
     'background': ('accept_background_patch', 'background_fusion'),
     'three_point': ('accept_three_point_estimates', 'three_point_trajectories'),
     'container': ('accept_container_visible_shape', 'container_visible_shape'),
@@ -131,6 +161,12 @@ COMPONENT_DECISIONS = {
 
 
 def catalog_for(state):
+    if 'catalog' in state:return state['catalog']
+    if state.get('pipeline')=='rigid_motion' and state.get('rigid_motion',{}).get('pose_fitter')=='foundationpose':
+        return RIGID_POSE_CATALOG
+    if state.get('pipeline')=='assembly' and 'code_sha256' in state:
+        return {k:dict(v,depends=[] if k=='scene.assemble' else v['depends'])
+                for k,v in ASSEMBLY_CATALOG.items() if k!='assets.build'}
     return PIPELINES[state.get('pipeline','background')]
 
 
@@ -182,8 +218,23 @@ def writer_active(run):
         return False
 
 
-def normalize_request(path):
-    cfg = read_json(path)
+def scene_photo_reference(baseline, reference=None):
+    if not baseline:return reference
+    baseline=Path(baseline);parameters=baseline/'parameters.json'
+    if not parameters.is_file():return reference
+    source=read_json(parameters).get('background',{}).get('photo_reference')
+    if not source:return reference
+    expected=(parameters.resolve().parent/source).resolve()
+    if reference and Path(reference).resolve()!=expected:
+        aliases=[(Path(reference)/name,expected/name) for name in ['inputs.json','predictions.npz','inference.json']]
+        if not all(a.is_file() and a.resolve()==b.resolve() for a,b in aliases):
+            raise ValueError('Photo reference differs from the baseline scene coordinate source')
+        return str(reference)
+    return str(expected)
+
+
+def normalize_request(path, cfg=None):
+    cfg = read_json(path) if cfg is None else cfg
     if cfg.get('retired'):
         raise ValueError('Historical request retired. Create a fresh request with available inputs; use the replacement demo for playback.')
     if cfg.get('schema') != 'ego_sim.scene_workflow.v1':
@@ -195,14 +246,17 @@ def normalize_request(path):
         raise ValueError('Provide a scene_id')
     def resolve(value):
         return str((base / value).resolve())
-    for key in ['inventory', 'photo_reference', 'baseline_scene', 'reference_masks']:
+    for key in ['inventory', 'photo_reference', 'baseline_scene', 'reference_masks', 'runtime_profile']:
         if cfg.get(key):
             cfg[key] = resolve(cfg[key])
+    photo_required=cfg.get('pipeline','background') in {'background','three_point','camera_audit'}
+    reference=scene_photo_reference(cfg.get('baseline_scene'),cfg.get('photo_reference'))
+    if reference and (photo_required or cfg.get('photo_reference')):cfg['photo_reference']=reference
     if cfg.get('dependency_snapshot'):
         for row in cfg['dependency_snapshot']['roots']:row['source']=resolve(row['source'])
         previous=cfg['dependency_snapshot'].pop('manifest',None)
         if previous:
-            from .runtime_snapshot import binding_parent
+            from ego_sim.workflow.snapshot import binding_parent
             records={r['id']:r for r in read_json(resolve(previous))['roots']}
             for row in cfg['dependency_snapshot']['roots']:
                 root=records[row['id']]['snapshot']
@@ -212,28 +266,45 @@ def normalize_request(path):
                 row['source']=str(Path(root).resolve())
     for video in cfg['videos']:
         video['path'] = resolve(video['path'])
-        for key in ['hand_geometry','hand_decoded','hand_registration']:
+        for key in ['hand_geometry','hand_decoded','hand_registration','object_observations','calibrated_capture']:
             if video.get(key):video[key]=resolve(video[key])
-        if video['split'] not in {'fit', 'validation'}:
-            raise ValueError('Each video requires an explicit fit or validation split')
+    if any(v.get('calibrated_capture') for v in cfg['videos']):
+        motion=cfg.get('motion',{})
+        if motion.get('temporal_camera_refinement') or motion.get('static_surface_registration',{}).get('enabled'):
+            raise ValueError('Calibrated cameras cannot be combined with estimated camera corrections')
+    validation=validate_video_splits(cfg['videos'])
     names = [v['id'] for v in cfg['videos']]
     paths = [v['path'] for v in cfg['videos']]
     if len(set(names)) != len(names) or len(set(paths)) != len(paths):
         raise ValueError('Video IDs and source paths must be unique')
     pipeline=cfg.get('pipeline','background')
+    mode=cfg.get('mode','validated')
+    if mode not in {'candidate','validated'}:raise ValueError('Workflow mode must be candidate or validated')
+    single_candidate=mode=='candidate' and pipeline in {'background','appearance','scan_registration','task_trajectory','surface_contact'}
     if not cfg['videos']:raise ValueError('Provide at least one video')
-    if pipeline not in {'three_point','rigid_motion','full_hand',*DIAGNOSTIC_PIPELINES} and {v['split'] for v in cfg['videos']} != {'fit', 'validation'}:
+    if single_candidate and not any(v['split']=='fit' for v in cfg['videos']):raise ValueError('Candidate fitting requires a fitting video')
+    if not single_candidate and pipeline not in {'assembly','three_point','rigid_motion','full_hand',*DIAGNOSTIC_PIPELINES} and {v['split'] for v in cfg['videos']} != {'fit', 'validation'}:
         raise ValueError('Provide separate fitting and validation videos')
-    if pipeline not in {'three_point','rigid_motion','full_hand',*DIAGNOSTIC_PIPELINES} and len([v for v in cfg['videos'] if v['split'] == 'fit']) < 2:
+    if not single_candidate and pipeline not in {'assembly','three_point','rigid_motion','full_hand',*DIAGNOSTIC_PIPELINES} and validation['fit_sequences'] < 2:
         raise ValueError('Conservative background composition requires two distinct fitting videos')
     for section in ['segmentation', 'depth']:
         if cfg.get(section,{}).get('checkpoint'):
             cfg[section]['checkpoint'] = resolve(cfg[section]['checkpoint'])
         elif pipeline=='background':raise ValueError(f'Provide {section} checkpoint')
-    for key, value in cfg['runtimes'].items():
-        # Preserve the virtualenv interpreter path instead of resolving its
-        # executable symlink to the global interpreter.
-        cfg['runtimes'][key] = os.path.abspath(base / value)
+    if pipeline in {'background','rigid_motion'} or cfg.get('segmentation'):
+        if cfg.get('segmentation',{}).get('backend','grounded_sam2') not in {'grounded_sam2','sam3'}:
+            raise ValueError('Unknown segmentation backend')
+    if cfg.get('segmentation',{}).get('prompts'):
+        cfg['segmentation']['prompts']=resolve(cfg['segmentation']['prompts'])
+    from ego_sim.workflow.runtime import resolve_runtimes
+    resolve_runtimes(cfg, base)
+    if pipeline=='appearance':
+        settings=cfg['appearance'];settings['background_run']=resolve(settings['background_run'])
+        from ego_sim.geometry.appearance import reconstructs
+        reconstructs(settings)
+    if pipeline=='scan_registration':
+        for key in ['mesh','point_cloud','gaussians']:
+            if cfg['scan_registration'].get(key):cfg['scan_registration'][key]=resolve(cfg['scan_registration'][key])
     for key in ['weights','repo','mano','cached_inference']:
         if cfg.get('motion',{}).get(key):cfg['motion'][key]=resolve(cfg['motion'][key])
     if cfg.get('motion',{}).get('temporal_camera_refinement'):
@@ -254,11 +325,53 @@ def normalize_request(path):
         if not 0<settings['max_rotation_rad']<=.5 or not 0<settings['max_seconds']<=600:raise ValueError('Declare bounded camera correction and time budget')
     for key in ['registration','inference','checkpoint','cached_observations','observation_request','reuse_detection_checkpoints','resume_from']:
         if cfg.get('rigid_motion',{}).get(key):cfg['rigid_motion'][key]=resolve(cfg['rigid_motion'][key])
+    settings=cfg.get('rigid_motion',{})
+    if settings.get('source_mode','registration') not in {'registration','frozen_baseline'}:
+        raise ValueError('Unknown rigid source_mode')
+    if settings.get('source_mode')=='frozen_baseline' and settings.get('occlusion_refinement'):
+        raise ValueError('Cached-inference occlusion refinement requires registration source_mode')
+    if cfg.get('rigid_motion',{}).get('pose_fitter')=='foundationpose':
+        settings=cfg['rigid_motion']
+        if settings.get('shape_backend')!='mesh':raise ValueError('FoundationPose requires shape_backend=mesh')
+        if not {'depth_python','pose_python'}<=set(cfg['runtimes']):raise ValueError('FoundationPose needs depth_python and pose_python runtimes')
+        settings['depth']['checkpoint']=resolve(settings['depth']['checkpoint'])
+        settings['foundationpose']['repo']=resolve(settings['foundationpose']['repo'])
+        for rows in settings['depth'].get('support_masks',{}).values():
+            for row in rows:row['mask']=resolve(row['mask'])
+    occlusion=cfg.get('rigid_motion',{}).get('occlusion_refinement',{})
+    if occlusion.get('prompts'):occlusion['prompts']=resolve(occlusion['prompts'])
     if cfg.get('rigid_motion',{}).get('observation_parts'):
         cfg['rigid_motion']['observation_parts']=[resolve(p) for p in cfg['rigid_motion']['observation_parts']]
     if cfg.get('hand_motion',{}).get('mano'):cfg['hand_motion']['mano']=resolve(cfg['hand_motion']['mano'])
+    for asset in cfg.get('assembly',{}).get('assets',[]):
+        for item in [asset,*asset.get('parts',[])]:
+            for key in ['source','texture_source']:
+                if item.get(key):item[key]=resolve(item[key])
+        if asset.get('reconstruction'):
+            from ego_sim.geometry.object_reconstruction import resolve_inputs
+            resolve_inputs(asset,resolve)
+    for observation in cfg.get('assembly',{}).get('observations',[]):
+        for key in ['mask','ignore_mask']:
+            if observation.get(key):
+                value=observation[key]
+                observation[key]=[resolve(p) for p in value] if key=='ignore_mask' and isinstance(value,list) else resolve(value)
+    if cfg.get('assembly',{}).get('blender'):cfg['assembly']['blender']=resolve(cfg['assembly']['blender'])
+    if cfg.get('assembly',{}).get('camera_run'):cfg['assembly']['camera_run']=resolve(cfg['assembly']['camera_run'])
     if pipeline=='task_trajectory':
         settings=cfg['task_trajectory'];settings['events']=resolve(settings['events'])
+        planning=settings.get('planning') or {}
+        for key,allowed,default in [('anchor_source',{'contact','untouched'},'contact'),
+                                    ('grasp_center_source',{'hand','ray_chord'},'hand'),
+                                    ('support_projection',{'vertical','camera_ray','bearing_fit'},'vertical')]:
+            if planning.get(key,default) not in allowed:raise ValueError('Unknown task planning '+key)
+        if 'visual_guidance' in planning:
+            guidance=planning['visual_guidance']
+            if (planning.get('anchor_source')!='untouched' or not isinstance(guidance,dict)
+                    or guidance.get('source_preprocessing') not in ('resize_pad','resize')
+                    or not 0<guidance.get('min_silhouette_iou',0)<=1
+                    or set(guidance.get('evaluation_source_frames',{}))!=set(names)):
+                raise ValueError('Visual guidance requires untouched anchors, preprocessing, silhouette gate and evaluation frame IDs')
+            guidance['observations']=resolve(guidance['observations'])
         selected=settings['episodes']
         if len(selected)!=len(set(selected)) or set(selected)!=set(names):raise ValueError('Task trajectories require every video exactly once')
         if any(key in settings for key in ['humanoid_root','calibration_run','whole_body_ik','controller']):
@@ -278,11 +391,23 @@ def normalize_request(path):
         cfg['support_audit']['events']=resolve(cfg['support_audit']['events'])
     if pipeline=='surface_contact':
         settings=cfg['surface_contact']
+        if {'contact_frame_prior','penetration_tail_samples'}&settings.keys() or 'anchor_slide_axis_local' in settings.get('joint_fit',{}):
+            raise ValueError('Withdrawn experimental contact settings; inspect the frozen experiment or use task initialization')
+        if settings.get('initialization','task') not in {'source','task'}:raise ValueError('Select source or task initialization')
+        if settings.get('hand_evidence','raw_camera_predictions') not in {'cached_full_hand','raw_camera_predictions'}:raise ValueError('Unknown hand evidence')
+        if settings.get('hand_evidence')=='cached_full_hand' and settings.get('contact_prior')!='nearest_surface':
+            raise ValueError('Cached full hands require an explicit geometric contact prior')
+        if settings.get('preserve_grasp_center') or settings.get('initialization')=='source':
+            ids=settings['grasp_center_joints']
+            if len(ids)<2 or len(ids)!=len(set(ids)) or any(type(i)!=int or not 0<=i<21 for i in ids):
+                raise ValueError('Declare distinct grasp-centre joint indices')
+            if settings.get('preserve_grasp_center') and not 0<settings['gates']['grasp_center_error_m']<=.001:
+                raise ValueError('Grasp-centre preservation requires a submillimetre gate')
         for key in ['events','mano','contactopt_provenance','contactopt_license','dexagent_root']:settings[key]=resolve(settings[key])
         if settings.get('review_existing_run'):settings['review_existing_run']=resolve(settings['review_existing_run'])
         selected=settings['episodes']
         if len(selected)!=len(set(selected)) or not set(selected)<=set(names):raise ValueError('Declare unique known surface-contact episodes')
-        if {v['split'] for v in cfg['videos'] if v['id'] in selected}!={'fit','validation'}:raise ValueError('Keep independent fitting and validation videos')
+        if not single_candidate and {v['split'] for v in cfg['videos'] if v['id'] in selected}!={'fit','validation'}:raise ValueError('Keep independent fitting and validation videos')
         if settings['sample_hz']<2*settings['control_hz']:raise ValueError('Surface constraints require between-control samples')
         if settings['heldout_every']<2 or not 0<=settings['heldout_offset']<settings['heldout_every']:raise ValueError('Invalid held-out image partition')
         if settings['iterations']<1:raise ValueError('Positive fixed optimization budget required')
@@ -291,7 +416,7 @@ def normalize_request(path):
             raise ValueError('Surface fitting allows 1-4 CPU workers or one GPU worker')
     if cfg.get('object_refinement',{}).get('evidence_run'):
         cfg['object_refinement']['evidence_run']=resolve(cfg['object_refinement']['evidence_run'])
-    if not cfg.get('baseline_scene') or not cfg.get('photo_reference'):
+    if not cfg.get('baseline_scene') or (photo_required and not cfg.get('photo_reference')):
         raise ValueError('This fusion recipe requires an initial photo reference and an exported baseline; run the photo workflow first')
     labels = set(cfg.get('segmentation',{}).get('labels',[]))
     for name in ['registration_exclude', 'fusion_exclude', 'fusion_keep', 'hard_exclude']:
@@ -303,27 +428,83 @@ def normalize_request(path):
 
 
 def source_inputs(cfg):
+    scene_photo_reference(cfg.get('baseline_scene'),cfg.get('photo_reference'))
     video_hashes = [sha256(v['path']) for v in cfg['videos']]
     if len(video_hashes) != len(set(video_hashes)):
         raise ValueError('Duplicate video content cannot enter separate fitting or validation episodes')
     paths = {Path(v['path']) for v in cfg['videos']}
+    paths.update(Path(cfg['scan_registration'][key]) for key in ['mesh','point_cloud','gaussians'] if cfg.get('scan_registration',{}).get(key))
+    if cfg.get('runtime_profile'):
+        paths.add(Path(cfg['runtime_profile']))
+    if cfg.get('segmentation',{}).get('prompts'):
+        paths.add(Path(cfg['segmentation']['prompts']))
+    for asset in cfg.get('assembly',{}).get('assets',[]):
+        for item in [asset,*asset.get('parts',[])]:
+            paths.update(Path(item[k]) for k in ['source','texture_source'] if item.get(k))
+        if asset.get('source'):
+            receipt=Path(asset['source']).with_suffix('.generation.json')
+            if receipt.exists():
+                paths.add(receipt)
+                scale=read_json(receipt).get('scale_fit')
+                if scale:
+                    if sha256(scale['path'])!=scale['sha256']:raise ValueError('Generated mesh scale evidence changed')
+                    paths.add(Path(scale['path']))
+                    for source,expected in read_json(scale['path']).get('source_sha256',{}).items():
+                        if sha256(source)!=expected:raise ValueError('Generated mesh scale source evidence changed')
+                        paths.add(Path(source))
+        if asset.get('kind')=='reconstruction':
+            from ego_sim.geometry.object_reconstruction import source_files
+            paths.update(source_files(cfg,asset))
+    if cfg.get('assembly',{}).get('camera_run'):
+        from ego_sim.geometry.fusion_registration import registered_inputs
+        paths.update(folder/name for folder in registered_inputs(cfg,cfg['assembly']['camera_run']).values() for name in file_hashes(folder))
+    for observation in cfg.get('assembly',{}).get('observations',[]):
+        from ego_sim.validation.assembly import mask_paths
+        paths.add(Path(observation['mask']));paths.update(mask_paths(observation.get('ignore_mask')))
     if cfg.get('inventory'):paths.add(Path(cfg['inventory']) / 'inventory.json')
-    for name in ['predictions.npz', 'inputs.json', 'inference.json']:
-        paths.add(Path(cfg['photo_reference']) / name)
-    for row in read_json(Path(cfg['photo_reference']) / 'inputs.json'):
-        paths.add(Path(row['source']))
+    if cfg.get('photo_reference'):
+        for name in ['predictions.npz', 'inputs.json', 'inference.json']:
+            paths.add(Path(cfg['photo_reference']) / name)
+        for row in read_json(Path(cfg['photo_reference']) / 'inputs.json'):
+            paths.add(Path(row['source']))
+        masks=Path(cfg['photo_reference'])/'segmentation'
+        if masks.exists():paths.update(p for p in masks.rglob('*') if p.is_file())
     baseline = Path(cfg['baseline_scene'])
+    for observation in cfg.get('assembly',{}).get('observations',[]):
+        from ego_sim.validation.assembly import source_image
+        paths.add(source_image(baseline/observation['episode']/'mjlab',observation['frame']))
+    for identity,layout in cfg.get('assembly',{}).get('episodes',{}).items():
+        from ego_sim.validation.assembly import source_image
+        for item in [*layout.get('static',[]),layout.get('object',{})]:
+            for row in item.get('pose_landmarks',[]):
+                if 'frame' in row:paths.add(source_image(baseline/identity/'mjlab',row['frame']))
+        for item in layout.get('moving',[]):
+            hinge=item.get('hinge',{})
+            for frame in [*hinge.get('evidence_frames',[]),*[r['frame'] for r in hinge.get('landmarks',[])]]:
+                paths.add(source_image(baseline/identity/'mjlab',frame))
     paths.add(baseline / 'parameters.json')
     params = read_json(baseline / 'parameters.json')
+    for path,expected in params.get('source_sha256',{}).items():
+        if sha256(path)!=expected:raise ValueError('Imported scene source changed: '+path)
+        paths.add(Path(path))
     for ep in params['episodes']:
         folder = baseline / ep['id'] / 'mjlab'
+        paths.update((folder.parent/'capture/images').glob('*.jpg'))
+        from ego_sim.motion.reference import ReferenceState
+        reference = ReferenceState(folder)
+        if cfg.get('pipeline') == 'surface_contact' and ep['id'] in cfg['surface_contact']['episodes']:
+            if not (folder/'full-hand.npz').is_file():
+                raise ValueError('Contact fitting requires full-hand evidence: '+ep['id'])
+            if cfg['surface_contact'].get('initialization','task') == 'task' and reference.task is None:
+                raise ValueError('Contact fitting requires a task reference: '+ep['id'])
         paths.update([folder / 'scene.json', folder / 'episode.npz'])
-        paths.update(folder/name for name in ['task-trajectory.npz','source-reference.npz','task-planning.json','full-hand.npz','full-hand.csv','three-point.npz','three-point.csv',
-            'object-motion.npz','object-motion.csv','contact-correction.npz','hand-object-trajectory.npz'] if (folder/name).exists())
+        paths.update(reference.paths.values())
+        paths.update(folder/name for name in EPISODE_REFERENCES if (folder/name).exists())
         scene = read_json(folder / 'scene.json')
-        if scene.get('background_asset_npz'):
-            paths.add((folder / scene['background_asset_npz']).resolve())
-        for obj in [scene['object'], *scene.get('physical_scene', {}).get('static_objects', [])]:
+        for key in ['background_asset_npz','gaussian_asset_npz']:
+            if scene.get(key):paths.add((folder/scene[key]).resolve())
+        from ego_sim.io import scene_assets
+        for obj in scene_assets(scene):
             if obj.get('asset_npz'):
                 paths.add((folder / obj['asset_npz']).resolve())
     mask = cfg.get('reference_masks') or params.get('background', {}).get('masks')
@@ -332,8 +513,11 @@ def source_inputs(cfg):
     paths.update(Path(cfg[s]['checkpoint']) for s in ['segmentation', 'depth'] if cfg.get(s,{}).get('checkpoint'))
     if cfg.get('pipeline')=='three_point':
         motion=cfg['motion']
+        from ego_sim.perception.calibrated import capture_inputs
+        for video in cfg['videos']:
+            if video.get('calibrated_capture'):paths.update(Path(p) for p in capture_inputs(cfg,video)[1])
         if motion.get('temporal_camera_refinement'):
-            from .camera_consistency import source_files as camera_sources
+            from ego_sim.geometry.camera_consistency import source_files as camera_sources
             paths.update(camera_sources(cfg))
         paths.update(Path(motion['weights'])/n for n in ['egohsi3r.pth','detector.pt','mano/mano_mean_params.npz'])
         paths.add(Path(motion['mano']))
@@ -351,11 +535,15 @@ def source_inputs(cfg):
             row=current_step(original,op)
             paths.update(evidence/row['output']/name for name in row['artifacts_sha256'])
     if cfg.get('pipeline')=='rigid_motion':
-        from .rigid_observations import source_files
+        from ego_sim.motion.observations import source_files
         paths.update(Path(p) for p in source_files(cfg))
         settings=cfg['rigid_motion'];cached=settings.get('cached_observations')
+        if settings.get('pose_fitter')=='foundationpose':
+            from ego_sim.motion.pose_initialization import support_files, foundationpose_binding
+            paths.update(support_files(cfg));paths.add(Path(settings['depth']['checkpoint']))
+            paths.update(Path(p) for p in foundationpose_binding(settings['foundationpose'])['files_sha256'])
         if settings.get('occlusion_refinement'):
-            from .occlusion_refinement import source_files as occlusion_sources
+            from ego_sim.motion.occlusion import source_files as occlusion_sources
             paths.update(occlusion_sources(cfg))
         if settings.get('observation_request'):paths.add(Path(settings['observation_request']))
         if settings.get('reuse_detection_checkpoints'):
@@ -370,28 +558,31 @@ def source_inputs(cfg):
                 paths.add(path)
             paths.update(root/r['id']/'masks.npz' for r in report['episodes'])
     if cfg.get('pipeline')=='full_hand':
-        from .hand_reconstruction import source_files
+        from ego_sim.motion.hands import source_files
         paths.update(Path(p) for p in source_files(cfg))
     if cfg.get('pipeline')=='interaction_audit':
-        from .interaction_audit import source_files
+        from ego_sim.validation.interaction import source_files
         paths.update(source_files(cfg))
     if cfg.get('pipeline')=='camera_audit':
-        from .camera_audit import source_files
+        from ego_sim.validation.camera import source_files
         paths.update(source_files(cfg))
     if cfg.get('pipeline')=='support_audit':
-        from .support_audit import source_files
+        from ego_sim.validation.support import source_files
         paths.update(source_files(cfg))
     if cfg.get('pipeline')=='event_observations':
-        from .contact_events import source_files
+        from ego_sim.contact.events import source_files
         paths.update(source_files(cfg))
     if cfg.get('pipeline')=='surface_contact':
-        from .surface_contact import source_files
+        from ego_sim.contact.fit import source_files
         paths.update(source_files(cfg))
     if cfg.get('pipeline')=='task_trajectory':
-        from .task_trajectory import source_files
+        from ego_sim.motion.task import source_files
         paths.update(source_files(cfg))
     if cfg.get('pipeline')=='trajectory_audit':
-        from .task_trajectory_audit import source_files
+        from ego_sim.validation.trajectory import source_files
+        paths.update(source_files(cfg))
+    if cfg.get('pipeline')=='appearance':
+        from ego_sim.geometry.appearance import source_files
         paths.update(source_files(cfg))
     return {str(p.resolve()): sha256(p) for p in sorted(paths)}
 
@@ -404,16 +595,21 @@ def initialize(request, run):
     inputs = source_inputs(cfg)
     run.mkdir(parents=True, exist_ok=False)
     if cfg.get('dependency_snapshot'):
-        from .runtime_snapshot import freeze
+        from ego_sim.workflow.snapshot import freeze
         cfg=freeze(cfg,run)
         inputs=source_inputs(cfg)
     write_json(run / 'request.json', cfg)
     code = run / 'source-snapshot/ego_sim'
     code.mkdir(parents=True)
-    for p in (ROOT / 'ego_sim').glob('*.py'):
-        shutil.copy2(p, code / p.name)
+    for p in (ROOT / 'ego_sim').rglob('*.py'):
+        dest = code / p.relative_to(ROOT / 'ego_sim')
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, dest)
+    scripts=run/'source-snapshot/scripts';scripts.mkdir()
+    shutil.copy2(ROOT/'scripts/build_parametric_blender.py',scripts/'build_parametric_blender.py')
     state = dict(schema='ego_sim.workflow_run.v1', scene_id=cfg['scene_id'], created_at=now(),
         pipeline=cfg.get('pipeline','background'),
+        catalog=catalog_for(cfg),
         request_sha256=sha256(run / 'request.json'), source_sha256=inputs,
         code_sha256=file_hashes(run / 'source-snapshot'), steps={}, revisions=[], current=None,
         delivery_claims={'background_fusion': False, 'metric_scale': False, 'complete_objects': False, 'dynamic_grasp': False},
@@ -448,86 +644,122 @@ def output_path(run, state, operation):
 
 
 def command(run, state, operation):
+    # Let older runs construct argv with their own frozen module layout.
+    frozen = run / 'source-snapshot/ego_sim/scene_workflow.py'
+    if frozen.is_file() and sha256(frozen) != sha256(__file__):
+        script = ('import json,sys; from pathlib import Path; '
+                  'from ego_sim.scene_workflow import command; '
+                  'cmd,out=command(Path(sys.argv[1]),json.load(sys.stdin),sys.argv[2]); '
+                  'print(json.dumps([cmd,str(out)]))')
+        root = frozen.parent.parent.resolve()
+        # Artifact hashes can exceed the OS limit for a single argv entry.
+        result = subprocess.run([sys.executable, '-c', script, str(run.resolve()), operation],input=json.dumps(state),
+            cwd=root, env=dict(os.environ, PYTHONPATH=str(root), PYTHONDONTWRITEBYTECODE='1'),
+            capture_output=True, text=True, check=True, timeout=30)
+        cmd, output = json.loads(result.stdout)
+        return cmd, Path(output)
     cfg = read_json(run / 'request.json')
     args = ['-u', '-m']
     request = str((run / 'request.json').resolve())
     out = run / 'operations' / operation / f'{len(state["steps"].get(operation, [])):03d}'
     def dep(name):
         return str(output_path(run, state, name).resolve())
-    if operation == 'views.prepare':
-        args += ['ego_sim.fusion_views', 'prepare', request, str(out)]
+    if operation == 'assets.build':
+        args += ['ego_sim.geometry.parametric','build',request,'--output',str(out)]
+    elif operation=='scan.register':
+        args+=['ego_sim.geometry.scan','register',request,str(out)]
+    elif operation=='scan.review':
+        args+=['ego_sim.geometry.scan','review',request,dep('scan.register'),str(out)]
+    elif operation=='appearance.fit':
+        args+=['ego_sim.geometry.appearance','fit',request,str(out)]
+    elif operation=='appearance.review':
+        args+=['ego_sim.geometry.appearance','review',request,dep('appearance.fit'),str(out)]
+    elif operation == 'scene.assemble':
+        args += ['ego_sim.geometry.assembly','assemble',request,str(out),'--assets',dep('assets.build')]
+    elif operation == 'assembly.review':
+        args += ['ego_sim.geometry.assembly','review',request,dep('scene.assemble'),str(out)]
+    elif operation == 'views.prepare':
+        args += ['ego_sim.perception.fusion_views', 'prepare', request, str(out)]
     elif operation == 'masks.segment':
         out.mkdir(parents=True)
         source = output_path(run, state, 'views.prepare')
         (out / 'images').symlink_to((source / 'images').resolve(), target_is_directory=True)
         shutil.copy2(source / 'sampling.json', out / 'sampling.json')
-        args += ['ego_sim.fusion_views', 'segment', request, str(out)]
+        args += ['ego_sim.perception.fusion_views', 'segment', request, str(out)]
     elif operation == 'depth.infer':
         d = cfg['depth']
-        args += ['ego_sim.video_depth', dep('views.prepare'), str(out), '--checkpoint', d['checkpoint'],
+        args += ['ego_sim.perception.depth', dep('views.prepare'), str(out), '--checkpoint', d['checkpoint'],
                  '--device', d.get('device', 'cpu'), '--resolution-level', str(d.get('resolution_level', 0)),
                  '--refine-steps', str(d.get('refine_steps', 0)), '--threads', str(cfg.get('threads', 4))]
     elif operation == 'camera.register':
-        args += ['ego_sim.fusion_registration', request, dep('views.prepare'), dep('depth.infer'), str(out), '--masks', dep('masks.segment')]
+        args += ['ego_sim.geometry.fusion_registration', request, dep('views.prepare'), dep('depth.infer'), str(out), '--masks', dep('masks.segment')]
     elif operation == 'surface.fuse':
-        args += ['ego_sim.scene_fusion', 'fuse', request, dep('views.prepare'), dep('depth.infer'),
+        args += ['ego_sim.geometry.fusion', 'fuse', request, dep('views.prepare'), dep('depth.infer'),
                  dep('masks.segment'), dep('camera.register'), str(out)]
     elif operation == 'background.compose':
-        args += ['ego_sim.scene_fusion', 'compose', request, dep('surface.fuse'), str(out)]
+        args += ['ego_sim.geometry.fusion', 'compose', request, dep('surface.fuse'), str(out)]
     elif operation == 'scene.review':
-        args += ['ego_sim.fusion_review', request, dep('views.prepare'), dep('masks.segment'), dep('camera.register'),
+        args += ['ego_sim.validation.fusion', request, dep('views.prepare'), dep('masks.segment'), dep('camera.register'),
                  dep('background.compose'), str(out)]
     elif operation=='motion.infer':
-        args+=['ego_sim.motion_inference',request,str(out),'--stage']
+        args+=['ego_sim.perception.motion',request,str(out),'--stage']
     elif operation=='motion.register':
-        args+=['ego_sim.motion_reconstruction','register',request,str(Path(dep('motion.infer'))/'data'),str(out)]
+        args+=['ego_sim.motion.three_point','register',request,str(Path(dep('motion.infer'))/'data'),str(out)]
     elif operation=='motion.filter':
-        args+=['ego_sim.motion_reconstruction','smooth',request,dep('motion.register'),str(out)]
+        args+=['ego_sim.motion.three_point','smooth',request,dep('motion.register'),str(out)]
     elif operation=='motion.export':
-        args+=['ego_sim.motion_reconstruction','export',request,dep('motion.register'),dep('motion.filter'),str(out)]
+        args+=['ego_sim.motion.three_point','export',request,dep('motion.register'),dep('motion.filter'),str(out)]
     elif operation=='motion.review':
-        args+=['ego_sim.motion_review',request,dep('motion.register'),dep('motion.filter'),dep('motion.export'),str(out)]
+        args+=['ego_sim.motion.three_point', 'review',request,dep('motion.register'),dep('motion.filter'),dep('motion.export'),str(out)]
     elif operation=='object.fit':
-        args+=['ego_sim.container_refinement',request,str(out)]
+        args+=['ego_sim.geometry.container',request,str(out)]
     elif operation=='object.review':
-        args+=['ego_sim.container_review',request,dep('object.fit'),str(out)]
+        args+=['ego_sim.geometry.container', 'review',request,dep('object.fit'),str(out)]
     elif operation=='rigid.observe':
-        args+=['ego_sim.rigid_reconstruction','cached_observations',request,str(out)]
+        args+=['ego_sim.motion.rigid','cached_observations',request,str(out)]
     elif operation=='rigid.fit':
-        args+=['ego_sim.rigid_reconstruction','fit',request,str(Path(dep('rigid.observe'))/'data'),str(out)]
+        args+=['ego_sim.motion.rigid','fit',request,str(Path(dep('rigid.observe'))/'data'),str(out)]
+        if cfg['rigid_motion'].get('pose_fitter')=='foundationpose':args+=['--initializations',dep('rigid.track')]
+    elif operation=='rigid.depth':
+        args+=['ego_sim.motion.pose_initialization','depth',request,str(Path(dep('rigid.observe'))/'data'),str(out)]
+    elif operation=='rigid.track':
+        args+=['ego_sim.motion.pose_initialization','track',request,dep('rigid.depth'),str(out)]
     elif operation=='rigid.export':
-        args+=['ego_sim.rigid_reconstruction','export',request,dep('rigid.fit'),str(out)]
+        args+=['ego_sim.motion.rigid','export',request,dep('rigid.fit'),str(out)]
     elif operation=='rigid.review':
-        args+=['ego_sim.rigid_review',request,str(Path(dep('rigid.observe'))/'data'),dep('rigid.fit'),dep('rigid.export'),str(out)]
+        args+=['ego_sim.motion.rigid', 'review',request,str(Path(dep('rigid.observe'))/'data'),dep('rigid.fit'),dep('rigid.export'),str(out)]
     elif operation=='hand.reconstruct':
-        args+=['ego_sim.hand_reconstruction','reconstruct',request,str(out)]
+        args+=['ego_sim.motion.hands','reconstruct',request,str(out)]
     elif operation=='hand.export':
-        args+=['ego_sim.hand_reconstruction','export',request,dep('hand.reconstruct'),str(out)]
+        args+=['ego_sim.motion.hands','export',request,dep('hand.reconstruct'),str(out)]
     elif operation=='hand.review':
-        args+=['ego_sim.hand_review',request,dep('hand.reconstruct'),dep('hand.export'),str(out)]
+        args+=['ego_sim.motion.hands', 'review',request,dep('hand.reconstruct'),dep('hand.export'),str(out)]
     elif operation=='interaction.audit':
-        args+=['ego_sim.interaction_audit',request,str(out)]
+        args+=['ego_sim.validation.interaction',request,str(out)]
     elif operation=='camera.audit':
-        args+=['ego_sim.camera_audit',request,str(out)]
+        args+=['ego_sim.validation.camera',request,str(out)]
     elif operation=='support.audit':
-        args+=['ego_sim.support_audit',request,str(out)]
+        args+=['ego_sim.validation.support',request,str(out)]
     elif operation=='events.prepare':
-        args+=['ego_sim.contact_events','prepare',request,str(out)]
+        args+=['ego_sim.contact.events','prepare',request,str(out)]
     elif operation=='surface_contact.prepare':
-        args+=['ego_sim.surface_contact','prepare',request,str(out)]
+        args+=['ego_sim.contact.fit','prepare',request,str(out)]
     elif operation=='surface_contact.fit':
-        args+=['ego_sim.surface_contact','fit',request,dep('surface_contact.prepare'),str(out)]
+        args+=['ego_sim.contact.fit','fit',request,dep('surface_contact.prepare'),str(out)]
     elif operation=='surface_contact.review':
-        args+=['ego_sim.surface_contact_review',request,dep('surface_contact.prepare'),dep('surface_contact.fit'),str(out)]
+        args+=['ego_sim.validation.contact',request,dep('surface_contact.prepare'),dep('surface_contact.fit'),str(out)]
     elif operation=='trajectory.fit':
-        args+=['ego_sim.task_trajectory','fit',request,str(out)]
+        args+=['ego_sim.motion.task','fit',request,str(out)]
     elif operation=='trajectory.review':
-        args+=['ego_sim.task_trajectory_review',request,dep('trajectory.fit'),str(out)]
+        args+=['ego_sim.validation.task',request,dep('trajectory.fit'),str(out)]
     elif operation=='trajectory.audit':
-        args+=['ego_sim.task_trajectory_audit',request,str(out)]
+        args+=['ego_sim.validation.trajectory',request,str(out)]
     else:
         raise ValueError('Unregistered operation')
     runtime=catalog_for(state)[operation]['runtime']
+    if operation=='scan.review' and cfg['scan_registration'].get('gaussians'):runtime='appearance_python'
+    if operation=='assets.build' and any(a['kind']=='mesh' and Path(a['source']).suffix.lower()!='.npz' for a in cfg['assembly']['assets']):
+        runtime='sim_python'
     if operation=='trajectory.fit' and cfg.get('task_trajectory',{}).get('planning'):
         runtime='sim_python'
     return [cfg['runtimes'][runtime], *args], out
@@ -573,9 +805,32 @@ def inspect(run, check_hashes=True, owns_lock=False):
     review_name=list(catalog_for(state))[-1]
     review = current_step(state, review_name)
     decision = None
+    blocked=[]
+    if statuses.get('camera.register')=='complete' and statuses.get('surface.fuse')!='complete':
+        evidence=output_path(run,state,'camera.register')/'registration.json'
+        registered=read_json(evidence)['accepted_fit']
+        if registered<2:
+            blocked.append(dict(operation='surface.fuse',code='insufficient_registered_fit_views',
+                available=registered,required=2,evidence=str(evidence),evidence_sha256=sha256(evidence),
+                action='Inspect rejected cameras and static overlap; fork with adequate registered fitting views.'))
+            ready=[op for op in ready if op!='surface.fuse']
+            decision='requires_camera_evidence'
+    if statuses.get('motion.register')=='complete' and statuses.get('motion.export')!='complete':
+        evidence=output_path(run,state,'motion.register')/'registration.json'
+        episodes=read_json(evidence)['episodes']
+        if not any(r.get('status','registered') in {'registered','camera_only'} for r in episodes):
+            blocked.append(dict(operation='motion.export',code='no_localized_motion_episodes',
+                available=0,required=1,evidence=str(evidence),evidence_sha256=sha256(evidence),
+                episodes=[dict(id=r['id'],reason=r.get('reason','registration_failed')) for r in episodes],
+                action='Inspect camera and scale diagnostics; retain localized observations and fork with sufficient motion evidence.'))
+            ready=[op for op in ready if op!='motion.export']
+            decision='requires_motion_evidence'
     if statuses[review_name] == 'complete':
         evidence = read_json(run / review['output'] / 'review.json')
         decision = 'submit_visual_review' if evidence['automatic_gates_passed'] else 'revise_candidate_from_failed_checks'
+        if (evidence.get('validation',{}).get('independent_validation') is False and evidence.get('episodes')
+                and all(r.get('automatic_checks_passed') for r in evidence['episodes'])):
+            decision='candidate_complete_requires_independent_validation'
         if state.get('pipeline') in DIAGNOSTIC_PIPELINES:
             decision = 'audit_complete_requires_interpretation'
         if state['current'] is not None:
@@ -598,7 +853,7 @@ def inspect(run, check_hashes=True, owns_lock=False):
                     exhausted=candidate>=maximum,scope='Declared scientific configurations; execution retries remain separate.')
         if budget['exhausted'] and decision in {'revise_candidate_from_failed_checks','revise_candidate_from_visual_feedback'}:
             decision='investigation_budget_exhausted_requires_evidence'
-    return dict(scene_id=state['scene_id'], steps=rows, next=ready[:1], decision=decision,
+    return dict(scene_id=state['scene_id'], steps=rows, next=ready[:1], decision=decision,blocked_operations=blocked,
                 failures=[r['operation'] for r in rows if r['status'] == 'failed'],
                 current=state['current'], delivery_claims=state['delivery_claims'],investigation_budget=budget)
 
@@ -686,6 +941,8 @@ def execute(run, operation):
         statuses = {r['operation']: r['status'] for r in status['steps']}
         if any(statuses[d] != 'complete' for d in catalog[operation]['depends']):
             raise ValueError('Dependencies are not current')
+        blocked=next((r for r in status['blocked_operations'] if r['operation']==operation),None)
+        if blocked:return dict(status='blocked',**blocked)
         if info['attempts'] >= state['max_attempts']:
             raise ValueError('Attempt budget exhausted; inspect failure evidence and revise the request')
         cmd, output = command(run, state, operation)
@@ -734,6 +991,10 @@ def submit_review(run, review_path):
         folder = output_path(run, state, 'scene.review')
         proof = read_json(folder / 'review.json')
         accepting = feedback.get('decision') == 'accept_background_patch'
+        cfg = read_json(run / 'request.json')
+        validation = validate_video_splits(cfg['videos'])
+        if accepting and (validation['fit_sequences'] < 2 or not validation['independent_validation']):
+            raise ValueError('Background acceptance requires two fitting sequences and independent validation')
         if accepting and not proof['automatic_gates_passed']:
             raise ValueError('Native checks must pass before accepting a background revision')
         samples = read_json(output_path(run, state, 'views.prepare') / 'sampling.json')['rows']
@@ -747,16 +1008,11 @@ def submit_review(run, review_path):
             raise ValueError('Provide reviewer, observations and an explicit scoped decision')
         release = run / 'revisions' / f'{len(state["revisions"]):03d}'
         release.mkdir(parents=True, exist_ok=False)
-        cfg = read_json(run / 'request.json')
         params = read_json(Path(cfg['baseline_scene']) / 'parameters.json')
         for ep in params['episodes']:
             # Keep replay output outside the immutable operation tree. Export
             # small configs and trajectory links; shared assets remain shared.
-            from .scene_visibility_probe import clone_config
-            src = folder / 'scene' / ep['id']
-            clone_config(src / 'mjlab', release / ep['id'] / 'mjlab', [])
-            if (src / 'capture').exists():
-                (release / ep['id'] / 'capture').symlink_to((src / 'capture').resolve(), target_is_directory=True)
+            clone_episode(folder/'scene'/ep['id']/'mjlab', release/ep['id']/'mjlab')
         params['workflow_revision'] = len(state['revisions'])
         params['review'] = str((folder / 'review.json').resolve())
         write_json(release / 'parameters.json', params)
@@ -786,23 +1042,31 @@ def submit_component_review(run, review_path):
             raise ValueError('Provide an explicit scoped component decision and observations')
         if feedback['decision']==decision and not proof['automatic_gates_passed']:
             raise ValueError('Component native checks did not pass')
+        if feedback['decision']==decision and state['pipeline'] in {'task_trajectory','surface_contact'}:
+            cfg=read_json(run/'request.json');selected=cfg[state['pipeline']]['episodes']
+            if not validate_video_splits([v for v in cfg['videos'] if v['id'] in selected])['independent_validation']:
+                raise ValueError('Independent validation is missing; this component remains a candidate')
+        if feedback['decision']==decision and state['pipeline'] in {'appearance','scan_registration'}:
+            if not validate_video_splits(read_json(run/'request.json')['videos'])['independent_validation']:
+                raise ValueError('Independent validation is missing; this component remains a candidate')
         if feedback.get('comparison_sha256')!=sha256(folder/'comparison.jpg') or feedback.get('review_sha256')!=sha256(folder/'review.json'):
             raise ValueError('Feedback must bind the exact component images and metrics')
         source=Path(proof['scene']);params=read_json(source/'parameters.json')
+        if feedback['decision']=='reject':
+            # Rejection is evidence, not a release. Do not copy assets merely to
+            # record a failed candidate (which may itself have incomplete assets).
+            revision=dict(id=len(state['revisions']),created_at=now(),feedback=feedback,
+                scene=str(source.resolve()),component=state['pipeline'],review_folder=str(folder.resolve()),
+                review_artifacts_sha256=file_hashes(folder))
+            state['revisions'].append(revision);write_pointer(run,state)
+            return dict(id=revision['id'],scene=revision['scene'],delivery_claims=state['delivery_claims'])
         release=run/'revisions'/f'{len(state["revisions"]):03d}';release.mkdir(parents=True)
-        from .scene_visibility_probe import clone_config
         for ep in params['episodes']:
-            src=source/ep['id'];dst=release/ep['id']
-            clone_config(src/'mjlab',dst/'mjlab',[])
-            if (src/'capture').exists():(dst/'capture').symlink_to((src/'capture').resolve(),target_is_directory=True)
-            if (src/'mjlab/three-point.npz').exists():(dst/'mjlab/three-point.npz').symlink_to((src/'mjlab/three-point.npz').resolve())
-            if (src/'mjlab/three-point.csv').exists():(dst/'mjlab/three-point.csv').symlink_to((src/'mjlab/three-point.csv').resolve())
-            for name in ['object-motion.npz','object-motion.csv','full-hand.npz','full-hand.csv','task-trajectory.npz','source-reference.npz','task-planning.json','hand-object-trajectory.npz']:
-                if (src/'mjlab'/name).exists():(dst/'mjlab'/name).symlink_to((src/'mjlab'/name).resolve())
+            clone_episode(source/ep['id']/'mjlab', release/ep['id']/'mjlab')
         write_json(release/'parameters.json',params)
         if (source/'hand-trajectories.json').exists():shutil.copy2(source/'hand-trajectories.json',release/'hand-trajectories.json')
         if (source/'interaction-events.json').exists():shutil.copy2(source/'interaction-events.json',release/'interaction-events.json')
-        from .asset_index import export_asset_index
+        from ego_sim.viewer.bundle import export_asset_index
         export_asset_index(release)
         cfg=read_json(run/'request.json')
         revision=dict(id=len(state['revisions']),created_at=now(),feedback=feedback,scene=str(release.resolve()),
@@ -819,20 +1083,48 @@ def diagnose(run):
     """Evidence-based repair choices for an outer agent; never execute arbitrary code."""
     status = inspect(run)
     state, cfg = read_json(run / 'workflow.json'), read_json(run / 'request.json')
+    issues=list(status.get('blocked_operations',[]))
+    for row in status['steps']:
+        if row['status'] in {'failed', 'interrupted', 'stale_outputs', 'stale_dependency'}:
+            record=current_step(state,row['operation'])
+            issues.append(dict(code=row['status'],operation=row['operation'],evidence=record.get('log'),
+                action='Inspect log and dependency hashes before retrying or forking a request.'))
+            check=run/record['output']/'input-check.json'
+            if row['status']=='failed' and check.is_file():
+                issues.extend(dict(item,operation=row['operation'],evidence=str(check),evidence_sha256=sha256(check))
+                    for item in read_json(check).get('issues',[]))
     if state.get('pipeline','background')!='background':
+        if any(r['operation']=='scene.assemble' and r['status']=='complete' for r in status['steps']):
+            assembled=output_path(run,state,'scene.assemble')
+            for episode in read_json(assembled/'assembly.json')['episodes']:
+                scene=Path(episode['scene'])
+                for actor in read_json(scene).get('physical_scene',{}).get('moving_objects',[]):
+                    for view in actor.get('hinge',{}).get('angle_fit',{}).get('views',[]):
+                        if view['at_joint_limit']:
+                            issues.append(dict(code='hinge_angle_at_limit',episode=episode['id'],instance=actor['name'],
+                                frame=view['frame'],angle_rad=view['angle_rad'],rms_px=view['rms_px'],
+                                evidence=str(scene),evidence_sha256=sha256(scene),
+                                action='Inspect source-pixel residuals and native images. Check camera, geometry and hinge constraints; do not relax limits to conceal a mismatch.'))
         last=list(catalog_for(state))[-1];record=current_step(state,last)
         evidence=read_json(run/record['output']/'review.json') if record and record['status']=='complete' else None
+        issues.extend(evidence.get('issues',[]) if evidence else [])
+        if (evidence or {}).get('validation',{}).get('independent_validation') is False:
+            issues.append(dict(code='independent_validation_missing',
+                action='Continue candidate stages; obtain a separate source recording before accepting the reconstruction.'))
+        for item in (evidence or {}).get('observation_coverage',{}).get('missing',[]):
+            issues.append(dict(code='instance_unchecked',**item,
+                action='Inspect this participant in the source frames, add its observation mask, then fit and render the asset in a fork.'))
+        for item in (evidence or {}).get('instance_comparisons',[]):
+            if not item['passed']:
+                issues.append(dict(code='instance_silhouette',episode=item['episode'],instance=item['instance'],frame=item['frame'],
+                    iou=item['iou'],min_iou=item['min_iou'],evidence=str(run/record['output']/item['comparison']),
+                    comparison_sha256=item['comparison_sha256'],
+                    action='Inspect source-camera shape, placement and occlusion; revise the responsible asset or reference in a fork.'))
         return dict(**status,pipeline=state['pipeline'],review=evidence,
-                    issues=evidence.get('issues',[]) if evidence else [],
+                    issues=issues,
                     unresolved_claims=[k for k,v in state['delivery_claims'].items() if not v],
                     limits=['Estimated camera center is a head proxy.','Unseen shape and missing motion are not measurements.',
                             'Interpolation and smoothing do not establish metric accuracy or dynamic grasp.'])
-    issues = []
-    for row in status['steps']:
-        if row['status'] in {'failed', 'interrupted', 'stale_outputs', 'stale_dependency'}:
-            record = current_step(state, row['operation'])
-            issues.append(dict(code=row['status'], operation=row['operation'], evidence=record.get('log'),
-                               action='Inspect log and dependency hashes before retrying or forking a request.'))
     def result(op, name):
         row = next(r for r in status['steps'] if r['operation'] == op)
         if row['status'] == 'complete':
@@ -855,7 +1147,11 @@ def diagnose(run):
             issues.append(dict(code='unregistered_views', samples=rejected, evidence='camera.register/registration.json',
                 action='Inspect static feature overlap, dynamic masks, camera model and timestamps; add overlapping views if evidence is insufficient.'))
     review = result('scene.review', 'review.json')
-    if review and not review['automatic_gates_passed']:
+    if review and (review.get('validation', {}).get('independent_validation') is False
+                   or review.get('validation', {}).get('fit_sequences', 2) < 2):
+        issues.append(dict(code='independent_validation_missing', evidence='scene.review/review.json',
+            action='Inspect the candidate; acceptance requires two fitting recordings and a separate validation recording.'))
+    if review and review.get('validation_views', 0) and not review['automatic_gates_passed']:
         issues.append(dict(code='native_regression', evidence='scene.review/review.json',
             action='Keep the baseline. Inspect failed held-out views and revise mask/registration/fusion settings in a fork; do not loosen gates to conceal a regression.'))
     unresolved = [name for name, achieved in state['delivery_claims'].items() if not achieved]
@@ -873,7 +1169,9 @@ def diagnose(run):
 def handle(request):
     action = request['action']
     if action == 'catalog':
-        return PIPELINES[request.get('pipeline','background')]
+        if request.get('run'):return catalog_for(read_json(Path(request['run'])/'workflow.json'))
+        if request.get('request'):return catalog_for(read_json(Path(request['request'])))
+        return catalog_for(request)
     run = Path(request['run']).resolve()
     if action == 'init':
         return initialize(Path(request['request']).resolve(), run)
@@ -920,7 +1218,7 @@ if __name__ == '__main__':
     parser.add_argument('action', choices=['catalog', 'init', 'fork', 'status', 'next', 'diagnose', 'step', 'run', 'review', 'select', 'resolve', 'serve'])
     parser.add_argument('--run', type=Path)
     parser.add_argument('--request', type=Path)
-    parser.add_argument('--operation', choices=[x for c in PIPELINES.values() for x in c])
+    parser.add_argument('--operation', choices=sorted({x for c in [*PIPELINES.values(),RIGID_POSE_CATALOG] for x in c}))
     parser.add_argument('--pipeline',choices=list(PIPELINES),default='background')
     parser.add_argument('--feedback', type=Path)
     parser.add_argument('--from-run', type=Path)
@@ -937,4 +1235,9 @@ if __name__ == '__main__':
             print(json.dumps(response, ensure_ascii=False), flush=True)
     else:
         payload = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items() if v is not None}
-        print(json.dumps(handle(payload), ensure_ascii=False, indent=2))
+        result = handle(payload)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if args.action == 'step' and result['status'] not in {'complete', 'cached_complete'}:
+            sys.exit(1)
+        if args.action == 'run' and (result['status']['failures'] or result['status']['blocked_operations']):
+            sys.exit(1)

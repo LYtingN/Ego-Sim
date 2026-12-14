@@ -1,0 +1,17 @@
+{
+  "schema": "ego_sim.photo_inputs.v1",
+  "images": [
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000018.jpg",
+      "sha256": "6a9e755eb37a913fcb3f120ab827d3f63908de827e16dc6039fe6ee298bc5c51"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000024.jpg",
+      "sha256": "091f452af1a5417ff986fe42056c94586413349086b8d8777aff7ccd2c929422"
+    },
+    {
+      "source": "../../../runs/public-egohumanoid/motion/operations/motion.register/000/carton-carry/capture/images/000027.jpg",
+      "sha256": "3852cd83251ed30ad009c43fe45433d3094047b61e4851774c8e579323f01ed5"
+    }
+  ]
+}

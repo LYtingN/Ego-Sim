@@ -1,0 +1,7 @@
+{
+  "schema": "ego_sim.adt_capture.v1",
+  "sequence": "../../../data/public-loco/adt-sample/Apartment_release_golden_skeleton_seq100_10s_sample_M1292",
+  "size": 768,
+  "focal_px": 512,
+  "stride": 3
+}

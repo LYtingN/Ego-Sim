@@ -1,0 +1,33 @@
+{
+  "schema": "ego_sim.asset_generation.v1",
+  "videos": [
+    {
+      "id": "fit-01",
+      "path": "../video/fit-01.mp4",
+      "split": "fit",
+      "sha256": "REPLACE_WITH_VIDEO_SHA256"
+    }
+  ],
+  "generation": {
+    "id": "object",
+    "seed": 42,
+    "provenance": "completion_prior",
+    "image": {
+      "path": "../inputs/object-source.png",
+      "sha256": "REPLACE_WITH_IMAGE_SHA256",
+      "episode": "fit-01",
+      "source_frame": 0,
+      "held_out": false
+    },
+    "mask": {
+      "path": "../inputs/object-mask.png",
+      "sha256": "REPLACE_WITH_MASK_SHA256"
+    },
+    "model": {
+      "repo": "../third_party/sam-3d-objects",
+      "revision": "f91db411c50efee93d8db7aeb323885650f6f722",
+      "checkpoint_dir": "../models/sam-3d-objects",
+      "config": "pipeline.yaml"
+    }
+  }
+}

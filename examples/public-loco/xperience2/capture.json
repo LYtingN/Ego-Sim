@@ -1,0 +1,10 @@
+{
+  "schema": "ego_sim.xperience_capture.v1",
+  "mapping": "../../../data/public-loco/xperience2/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b",
+  "mocap": "../../../data/public-loco/xperience2/scenes/2096841806256492545/mocap/201b1baf-7ba3-514f-9107-d77bbb16fe6b",
+  "camera": "cam0",
+  "interval_s": [
+    2,
+    22
+  ]
+}

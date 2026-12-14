@@ -1,0 +1,5 @@
+{
+  "vision_python": "../../.venv-map/bin/python",
+  "hand_python": "../../.venv-interaction-cpu/bin/python",
+  "sim_python": "../../.venv-interaction-cpu/bin/python"
+}

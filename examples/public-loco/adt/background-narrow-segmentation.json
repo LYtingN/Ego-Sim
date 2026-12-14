@@ -1,0 +1,21 @@
+{
+  "threads": 4,
+  "segmentation": {
+    "labels": [
+      "person"
+    ],
+    "registration_exclude": [
+      "person"
+    ],
+    "fusion_exclude": [
+      "person"
+    ],
+    "hard_exclude": [
+      "person"
+    ],
+    "fusion_keep": [],
+    "dilation_px": 4,
+    "checkpoint": "../../../models/sam2/sam2.1_hiera_tiny.pt",
+    "prompts": "background-narrow-prompts.json"
+  }
+}

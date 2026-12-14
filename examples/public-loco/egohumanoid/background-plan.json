@@ -1,0 +1,51 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "egohumanoid-background-candidate",
+  "mode": "candidate",
+  "endpoint": "scene",
+  "episodes": [
+    "carton-carry"
+  ],
+  "stages": [
+    {
+      "id": "contact",
+      "pipeline": "surface_contact",
+      "request": "../../../runs/public-egohumanoid/contact/request.json",
+      "run": "../../../runs/public-egohumanoid/contact",
+      "depends": [],
+      "execution": "reuse_only",
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "full_hand_surface_contact"
+    },
+    {
+      "id": "background",
+      "pipeline": "background",
+      "request": "background.json",
+      "run": "../../../runs/public-egohumanoid/background/workflow",
+      "depends": [
+        "contact"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "background_fusion"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/public-egohumanoid/background/preview",
+    "bundle": "../../../runs/public-egohumanoid/background/demo",
+    "render": {
+      "width": 640,
+      "fps": 10
+    }
+  },
+  "scope": "Visual background candidate on the unchanged contact reference. Single recording; no independent acceptance, whole-room completion or dynamics claim."
+}

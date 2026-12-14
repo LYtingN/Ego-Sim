@@ -1,0 +1,46 @@
+{
+  "assets": [
+    {
+      "id": "mug",
+      "kind": "mesh",
+      "source": "../../data/public-loco/hot3d/object_models_eval/obj_000008.glb",
+      "provenance": "observed_fit",
+      "evidence": "Official HOT3D object 8 in metres. The open visual scan is preserved; CoACD collision geometry is an approximation."
+    },
+    {
+      "id": "holder",
+      "kind": "mesh",
+      "source": "../../data/public-loco/hot3d/object_models_eval/obj_000001.glb",
+      "provenance": "observed_fit",
+      "evidence": "Official HOT3D object 1 in metres; unchanged visual scan and approximate convex collision geometry."
+    },
+    {
+      "id": "vase",
+      "kind": "mesh",
+      "source": "../../data/public-loco/hot3d/object_models_eval/obj_000016.glb",
+      "provenance": "observed_fit",
+      "evidence": "Official HOT3D object 16 in metres; unchanged visual scan and approximate convex collision geometry."
+    },
+    {
+      "id": "glasses",
+      "kind": "mesh",
+      "source": "../../data/public-loco/hot3d/object_models_eval/obj_000023.glb",
+      "provenance": "observed_fit",
+      "evidence": "Official HOT3D object 23 in metres; unchanged visual scan and approximate convex collision geometry."
+    },
+    {
+      "id": "keyboard",
+      "kind": "mesh",
+      "source": "../../data/public-loco/hot3d/object_models_eval/obj_000028.glb",
+      "provenance": "observed_fit",
+      "evidence": "Official HOT3D object 28 in metres; unchanged visual scan and approximate convex collision geometry."
+    },
+    {
+      "id": "mouse",
+      "kind": "mesh",
+      "source": "../../data/public-loco/hot3d/object_models_eval/obj_000031.glb",
+      "provenance": "observed_fit",
+      "evidence": "Official HOT3D object 31 in metres; unchanged visual scan and approximate convex collision geometry."
+    }
+  ]
+}

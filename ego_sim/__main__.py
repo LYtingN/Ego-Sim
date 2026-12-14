@@ -5,15 +5,16 @@ import sys
 
 COMMANDS = {
     'workflow': 'scene_workflow',
-    'bootstrap': 'scene_bootstrap',
-    'photos': 'photo_pipeline',
-    'assets': 'parametric_scene',
-    'inventory': 'video_inventory',
-    'plan': 'end_to_end',
-    'preview': 'reference_gallery',
-    'demo': 'demo_bundle',
-    'cleanup': 'asset_maintenance',
-    'models': 'model_stack',
+    'bootstrap': 'workflow.bootstrap',
+    'photos': 'perception.photos',
+    'assets': 'geometry.parametric',
+    'inventory': 'perception.video',
+    'plan': 'workflow.plan',
+    'preview': 'viewer.gallery',
+    'demo': 'viewer.bundle',
+    'retarget': 'motion.retarget',
+    'cleanup': 'workflow.cleanup',
+    'models': 'workflow.models',
 }
 
 

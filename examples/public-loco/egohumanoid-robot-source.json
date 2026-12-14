@@ -1,0 +1,57 @@
+{
+  "dataset": "OpenDriveLab/EgoHumanoid",
+  "revision": "4ef07ecfc51e51eb1047aeb41d725f62081b4f9b",
+  "files": [
+    {
+      "path": "meta/info.json",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/meta/info.json",
+      "sha256": "0ee4e896e24cf0f841a814d87c6dc4f12385921aca605ed9e66059af2dc7b6be",
+      "bytes": 8795,
+      "source_lfs_sha256": null
+    },
+    {
+      "path": "meta/modality.json",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/meta/modality.json",
+      "sha256": "4ba6ed5d307949d6a2964c74be7d0a1f7565bfeb9c1a556c4830c241e53c3fe5",
+      "bytes": 2931,
+      "source_lfs_sha256": null
+    },
+    {
+      "path": "meta/tasks.jsonl",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/meta/tasks.jsonl",
+      "sha256": "9efd25c5d348447cf4e292ebacbf5026cecbd0c976252a70f131db208d609221",
+      "bytes": 81,
+      "source_lfs_sha256": null
+    },
+    {
+      "path": "meta/episodes.jsonl",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/meta/episodes.jsonl",
+      "sha256": "86bddcc359a19b0657f616b42f3960ff2eaba64adbd2f9d3d3621c834221e2fb",
+      "bytes": 5990,
+      "source_lfs_sha256": null
+    },
+    {
+      "path": "videos/chunk-000/observation.images.ego_view/episode_000000.mp4",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/videos/chunk-000/observation.images.ego_view/episode_000000.mp4",
+      "sha256": "452220a966cedfcaa55cc63d2a6751977dc60311f5261a5656e6f35a4357d222",
+      "bytes": 1832241,
+      "source_lfs_sha256": "452220a966cedfcaa55cc63d2a6751977dc60311f5261a5656e6f35a4357d222"
+    },
+    {
+      "path": "videos/chunk-000/observation.images.ego_view/episode_000024.mp4",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/videos/chunk-000/observation.images.ego_view/episode_000024.mp4",
+      "sha256": "939e21e9a81f28a8a1db9e4a35d70182cde08effb05db3b9769696f1d4c79084",
+      "bytes": 1617038,
+      "source_lfs_sha256": "939e21e9a81f28a8a1db9e4a35d70182cde08effb05db3b9769696f1d4c79084"
+    },
+    {
+      "path": "videos/chunk-000/observation.images.ego_view/episode_000049.mp4",
+      "url": "https://huggingface.co/datasets/OpenDriveLab/EgoHumanoid/resolve/4ef07ecfc51e51eb1047aeb41d725f62081b4f9b/example/robot/videos/chunk-000/observation.images.ego_view/episode_000049.mp4",
+      "sha256": "af7c0874cacd7a9ff7ef08e427736dca2eb3043868eb6206b74c2de08c4fc859",
+      "bytes": 2127706,
+      "source_lfs_sha256": "af7c0874cacd7a9ff7ef08e427736dca2eb3043868eb6206b74c2de08c4fc859"
+    }
+  ],
+  "destination": "data/public-loco/egohumanoid-robot",
+  "license": "Apache-2.0"
+}

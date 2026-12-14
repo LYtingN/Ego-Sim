@@ -1,0 +1,580 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "hot3d-table-and-context-hand",
+  "pipeline": "assembly",
+  "mode": "candidate",
+  "baseline_scene": "../../../runs/public-hot3d/source/scene",
+  "videos": [
+    {
+      "id": "clip",
+      "path": "../../../runs/public-hot3d/source/scene/source.mp4",
+      "split": "fit",
+      "source_sequence": "HOT3D:P0001_9b6feab7"
+    }
+  ],
+  "runtimes": "../runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": true,
+    "dynamic_grasp_required": false
+  },
+  "investigation": {
+    "id": "hot3d-task-world",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "assembly": {
+    "assets": [
+      {
+        "id": "holder",
+        "kind": "mesh",
+        "source": "../../../data/public-loco/hot3d/object_models_eval/obj_000001.glb",
+        "provenance": "observed_fit",
+        "evidence": "Official HOT3D object 1 scan in metres; visual mesh preserved, separate CoACD collision approximation."
+      },
+      {
+        "id": "vase",
+        "kind": "mesh",
+        "source": "../../../data/public-loco/hot3d/object_models_eval/obj_000016.glb",
+        "provenance": "observed_fit",
+        "evidence": "Official HOT3D object 16 scan in metres; visual mesh preserved, separate CoACD collision approximation."
+      },
+      {
+        "id": "glasses",
+        "kind": "mesh",
+        "source": "../../../data/public-loco/hot3d/object_models_eval/obj_000023.glb",
+        "provenance": "observed_fit",
+        "evidence": "Official HOT3D object 23 scan in metres; visual mesh preserved, separate CoACD collision approximation."
+      },
+      {
+        "id": "keyboard",
+        "kind": "mesh",
+        "source": "../../../data/public-loco/hot3d/object_models_eval/obj_000028.glb",
+        "provenance": "observed_fit",
+        "evidence": "Official HOT3D object 28 scan in metres; visual mesh preserved, separate CoACD collision approximation."
+      },
+      {
+        "id": "mouse",
+        "kind": "mesh",
+        "source": "../../../data/public-loco/hot3d/object_models_eval/obj_000031.glb",
+        "provenance": "observed_fit",
+        "evidence": "Official HOT3D object 31 scan in metres; visual mesh preserved, separate CoACD collision approximation."
+      },
+      {
+        "id": "mug",
+        "kind": "mesh",
+        "source": "../../../data/public-loco/hot3d/object_models_eval/obj_000008.glb",
+        "provenance": "observed_fit",
+        "evidence": "Official HOT3D object 8 scan in metres; visual mesh preserved, separate CoACD collision approximation."
+      },
+      {
+        "id": "table",
+        "kind": "compound",
+        "provenance": "completion_prior",
+        "evidence": "Plane z=-0.656 m estimated from the lowest surfaces of stationary scanned assets. Width 0.644146 m from source frame 0 edge pixels [341,111] and [333,284] projected onto that plane. Unseen depth 0.8 m and thickness 0.025 m are explicit priors; no table legs or measured scale claim for these dimensions.",
+        "parts": [
+          {
+            "name": "top",
+            "shape": "box",
+            "size": [
+              0.6441462867,
+              0.8,
+              0.025
+            ],
+            "position": [
+              0,
+              0,
+              -0.0125
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.64,
+              0.48,
+              0.3
+            ],
+            "collision": true
+          }
+        ]
+      }
+    ],
+    "backend": "preview",
+    "episodes": {
+      "clip": {
+        "object": {
+          "name": "mug",
+          "asset": "mug"
+        },
+        "static": [
+          {
+            "name": "holder",
+            "asset": "holder",
+            "pose": [
+              [
+                0.6615118099610777,
+                0.013139869505324253,
+                0.7498196243840263,
+                -0.3761771980692244
+              ],
+              [
+                0.7498224974193719,
+                -0.02888754162252999,
+                -0.6610081181822071,
+                -0.660101534304411
+              ],
+              [
+                0.012974885193909214,
+                0.9994963000273637,
+                -0.02896201971229262,
+                -0.6511523281556902
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "name": "glasses",
+            "asset": "glasses",
+            "pose": [
+              [
+                0.3657265970868576,
+                0.18398370723356666,
+                -0.9123563183624372,
+                -0.33708924848125515
+              ],
+              [
+                -0.9306892526956336,
+                0.06402925599175985,
+                -0.36016353132151696,
+                -0.352284872703967
+              ],
+              [
+                -0.00784672543873749,
+                0.9808416028338802,
+                0.19464886090124997,
+                -0.6211398220780244
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "name": "keyboard",
+            "asset": "keyboard",
+            "pose": [
+              [
+                -0.38749920876352417,
+                0.10057778850642363,
+                0.9163669961684565,
+                -0.1014452142304772
+              ],
+              [
+                0.9218696141972804,
+                0.04322774565703441,
+                0.3850815191945316,
+                -0.2049687975128892
+              ],
+              [
+                -0.0008818318435906969,
+                0.9939896732182725,
+                -0.10947032432596412,
+                -0.6422321009518
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "name": "mouse",
+            "asset": "mouse",
+            "pose": [
+              [
+                -0.5560572399831419,
+                -0.02078256359645897,
+                0.8308841260444741,
+                0.03526752808867789
+              ],
+              [
+                0.8310733572763795,
+                -0.0008694259730637338,
+                0.5561621336659341,
+                -0.5072740069508813
+              ],
+              [
+                -0.010836082673065184,
+                0.9997836411688463,
+                0.01775528550787052,
+                -0.6321194811665536
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          },
+          {
+            "name": "table",
+            "asset": "table",
+            "pose": [
+              [
+                0.42992037,
+                0.90286681,
+                0.0,
+                -0.17085414
+              ],
+              [
+                -0.90286681,
+                0.42992037,
+                0.0,
+                -0.32443156
+              ],
+              [
+                0.0,
+                0.0,
+                1.0,
+                -0.656
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ]
+          }
+        ],
+        "moving": [
+          {
+            "name": "vase",
+            "asset": "vase",
+            "trajectory": "object_pose_16"
+          }
+        ]
+      }
+    },
+    "show_observed_background": false,
+    "render": {
+      "width": 640,
+      "fps": 10
+    },
+    "observations": [
+      {
+        "episode": "clip",
+        "instance": "holder",
+        "frame": 0,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000000.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000000-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "vase",
+        "frame": 0,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000000.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000000-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "keyboard",
+        "frame": 0,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000000.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000000-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "mouse",
+        "frame": 0,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000000.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000000-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "object",
+        "frame": 0,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000000.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000000-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "holder",
+        "frame": 30,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000030.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000030-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "vase",
+        "frame": 30,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000030.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000030-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "keyboard",
+        "frame": 30,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000030.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000030-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "mouse",
+        "frame": 30,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000030.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000030-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "object",
+        "frame": 30,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000030.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000030-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "holder",
+        "frame": 60,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000060.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000060-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "vase",
+        "frame": 60,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000060.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000060-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "keyboard",
+        "frame": 60,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000060.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000060-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "object",
+        "frame": 60,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000060.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000060-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "holder",
+        "frame": 90,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000090.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000090-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "vase",
+        "frame": 90,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000090.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000090-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "keyboard",
+        "frame": 90,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000090.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000090-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "mouse",
+        "frame": 90,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000090.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000090-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "object",
+        "frame": 90,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000090.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000090-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "holder",
+        "frame": 120,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000120.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000120-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "vase",
+        "frame": 120,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000120.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000120-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "keyboard",
+        "frame": 120,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000120.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000120-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "object",
+        "frame": 120,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000120.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000120-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "holder",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000149.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000001-000149-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "vase",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000149.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000016-000149-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "keyboard",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000149.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000028-000149-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "mouse",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000149.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000031-000149-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "object",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000149.png",
+        "ignore_mask": "../../../runs/public-hot3d/source/review-inputs/masks/object-000008-000149-ignore.png",
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "table",
+        "frame": 0,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000000-003.png",
+        "ignore_mask": [
+          "../../../runs/public-hot3d/source/review-inputs/masks/foreground-000000.png",
+          "../../../runs/public-hot3d/segmentation/masks/000000-001.png",
+          "../../../runs/public-hot3d/segmentation/masks/000000-002.png"
+        ],
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "table",
+        "frame": 30,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000030-003.png",
+        "ignore_mask": [
+          "../../../runs/public-hot3d/source/review-inputs/masks/foreground-000030.png"
+        ],
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "table",
+        "frame": 60,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000060-003.png",
+        "ignore_mask": [
+          "../../../runs/public-hot3d/source/review-inputs/masks/foreground-000060.png"
+        ],
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "table",
+        "frame": 90,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000090-003.png",
+        "ignore_mask": [
+          "../../../runs/public-hot3d/source/review-inputs/masks/foreground-000090.png",
+          "../../../runs/public-hot3d/segmentation/masks/000090-001.png",
+          "../../../runs/public-hot3d/segmentation/masks/000090-002.png"
+        ],
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "table",
+        "frame": 120,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000120-003.png",
+        "ignore_mask": [
+          "../../../runs/public-hot3d/source/review-inputs/masks/foreground-000120.png",
+          "../../../runs/public-hot3d/segmentation/masks/000120-001.png",
+          "../../../runs/public-hot3d/segmentation/masks/000120-002.png"
+        ],
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "table",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000149-003.png",
+        "ignore_mask": [
+          "../../../runs/public-hot3d/source/review-inputs/masks/foreground-000149.png"
+        ],
+        "min_iou": 0.9
+      },
+      {
+        "episode": "clip",
+        "instance": "glasses",
+        "frame": 149,
+        "mask": "../../../runs/public-hot3d/segmentation/masks/000149-000.png",
+        "min_iou": 0.9
+      }
+    ]
+  },
+  "segmentation": {
+    "prompts": "segmentation.json"
+  }
+}

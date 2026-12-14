@@ -1,0 +1,51 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "egohumanoid-articulated-scene-candidate",
+  "mode": "candidate",
+  "endpoint": "scene",
+  "episodes": [
+    "carton-carry"
+  ],
+  "stages": [
+    {
+      "id": "background",
+      "pipeline": "background",
+      "request": "../../../runs/public-egohumanoid/background/workflow/request.json",
+      "run": "../../../runs/public-egohumanoid/background/workflow",
+      "depends": [],
+      "execution": "reuse_only",
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "background_fusion"
+    },
+    {
+      "id": "lid",
+      "pipeline": "assembly",
+      "request": "lid.json",
+      "run": "../../../runs/public-egohumanoid/lid/workflow",
+      "depends": [
+        "background"
+      ],
+      "episodes": [
+        "carton-carry"
+      ],
+      "preserve_episodes": [
+        "carton-carry"
+      ],
+      "required_claim": "task_scene_assembly"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/public-egohumanoid/lid/preview",
+    "bundle": "../../../runs/public-egohumanoid/lid/demo",
+    "render": {
+      "width": 640,
+      "fps": 10
+    }
+  },
+  "scope": "Rejected hinged-lid candidate for diagnosis, retaining repaired contact reference. No exact lid pose, independent validation, physical grasp or complete-scene claim."
+}

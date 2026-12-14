@@ -58,5 +58,174 @@
   "MANO": {
     "asset": "models/mano/MANO_RIGHT.pkl",
     "status": "Preserved licensed shape asset; not an inference backbone"
+  },
+  "hand_tracking_toolkit": {
+    "url": "https://github.com/facebookresearch/hand_tracking_toolkit",
+    "commit": "1aed9608616f62b6468c9c1a1042d60e9c210c70",
+    "license": "Apache-2.0",
+    "status": "Optional HOT3D camera, MANO and UmeTrack annotation decoding. Dataset and MANO assets are separate."
+  },
+  "gsplat": {
+    "url": "https://github.com/nerfstudio-project/gsplat",
+    "version": "1.5.3",
+    "license": "Apache-2.0",
+    "status": "CUDA training, native visibility, five-view review and full public RGB reference video exercised; surface-anchored appearance candidate, no geometry or contact optimization"
+  },
+  "SAM 3": {
+    "url": "https://github.com/facebookresearch/sam3",
+    "api_inspected_commit": "931158ed160467ef343b345a2e7d6a413d61ac45",
+    "checkpoint_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+    "local_patch": null,
+    "license": "SAM License",
+    "status": "Official real-checkpoint GPU smoke and all 12 desk-can mask-conditioned tracking episodes executed. Current dense candidate has 845 samples, 763 nonempty masks, and all 50 fixed evaluation masks nonempty. Only 12 of 50 frames matched the legacy masks by source frame, so the default segmentation backend remains unchanged.",
+    "gpu_smoke": {
+      "job_id": "job-bsjo6d5zl4o3",
+      "status": "Succeeded",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "capability": [
+        12,
+        0
+      ],
+      "result_path": "maintenance/model-convergence-20261209/receipts/sam3-smoke-03/result.json",
+      "result_sha256": "29c28c5ea6df26f19d923e4d9bde4dd6f27ff928ad4d140af5a26c9cc473e082"
+    },
+    "video_test": {
+      "job_id": "job-sl9g28nyhbua",
+      "status": "Succeeded",
+      "episodes": [
+        {
+          "id": "can-transfer-01",
+          "frames": 70,
+          "nonempty": 42
+        },
+        {
+          "id": "can-transfer-02",
+          "frames": 83,
+          "nonempty": 83
+        }
+      ],
+      "result": "maintenance/model-convergence-20261209/can-observe-01/output/observations.json",
+      "sha256": "8485a256c5cc7c212645855b132bf8e9a2fe736e31a871583c029b8e8d03d79c",
+      "scope": "Pipeline execution passed; episode 01 missing 28 masks, so tracking quality not accepted"
+    },
+    "video_seed_fix": {
+      "job_id": "job-k3a0xylhg5yx",
+      "status": "Succeeded",
+      "result": "maintenance/model-convergence-20261209/can-observe-03/output/observations.json",
+      "sha256": "684da54a2a82e2cea7df912447f0503ffc3baf77b7f0cc2c332aff4515b2e091",
+      "review": "maintenance/model-convergence-20261209/can-observe-03/visual-review.json",
+      "review_sha256": "77fb61653f31f153716f3cbe7c92e65d8ff3d71c2d2f838fda11aa358e455b05",
+      "configuration": 3
+    },
+    "dense_video_test": {
+      "job_id": "job-b5oppud8jru5",
+      "status": "Succeeded",
+      "episodes": 12,
+      "samples": 845,
+      "nonempty_masks": 763,
+      "observations": {
+        "path": "maintenance/model-convergence-20261209/can-candidate-dense-01/observations/observations.json",
+        "sha256": "efae44c1851d7998d87da8385f586651cf57c023e538a4af4a0e6846fdaee76b"
+      },
+      "verification": {
+        "path": "maintenance/model-convergence-20261209/can-candidate-dense-01/observation-verification.json",
+        "sha256": "c7af890bb2106bbb2a537dd0fd6cb6bbc0664e76f1d44a9a17e279e3f12d83f1"
+      },
+      "visual_review": {
+        "path": "maintenance/model-convergence-20261209/can-candidate-dense-01/observation-visual-review.json",
+        "sha256": "89e6dad58019727132ccb65502ace09a5c7e2d6e77d5368f57c58716388f04b4"
+      },
+      "scope": "Segmentation execution and visual inspection only; no claim of noninferiority to the default stack."
+    }
+  },
+  "SAM 3D Objects": {
+    "url": "https://github.com/facebookresearch/sam-3d-objects",
+    "api_inspected_commit": "f91db411c50efee93d8db7aeb323885650f6f722",
+    "checkpoint_sha256": {
+      "ss_generator.ckpt": "225f40479e4cff4f39d6fa14c55be3abad1475bf55b61af3bec1e19ed2f6c146",
+      "slat_generator.ckpt": "91529bde8e7daa12d09618a66c319e3a5a6398db6b23b958cedcb1c3f28faabb",
+      "ss_decoder.ckpt": "6dac1cd7b7fda5a38e0614fadae441f1794f80e39ea2981f1ac8aff0a7e99340",
+      "slat_decoder_gs.ckpt": "f8077c36a06eaf890dd93cda1937411f793dea1eb80b3dd9329f2038ba84a111",
+      "slat_decoder_gs_4.ckpt": "731a0eceaa47945b52aa27f650d695b2aea9cc70945751e5609e5cb5b49f0186",
+      "slat_decoder_mesh.ckpt": "85907b37b67d8ce5b099a96629bdcfbd873eb407dee6b3aa9a75deb15038db33"
+    },
+    "local_patch": null,
+    "license": "SAM License",
+    "status": "Official and real desk-can GPU generation passed; canonical metric export passed the two-fit-view scale gate. The generated mesh with FoundationPose and refinement passed 28 of 50 development frames versus 34 for the original source estimate. The baseline was retained.",
+    "environment_launcher": "scripts/run_sam3d.sh",
+    "environment_contract": "Explicit child CUDA_HOME=CONDA_PREFIX=/usr/local/cuda; isolated Python; full official inference import and single-GPU mesh generation passed.",
+    "runtime_smoke_job_id": "job-9k0y198tdarg",
+    "gpu_smoke": {
+      "job_id": "job-9k0y198tdarg",
+      "status": "Succeeded",
+      "result_path": "maintenance/model-convergence-20261209/receipts/sam3d-smoke-01/result.json",
+      "result_sha256": "875acac68c88937458d06d46f6e4b390aa717bb2c6bf838d01cc0f3c9fef570f",
+      "review_path": "maintenance/model-convergence-20261209/receipts/sam3d-smoke-01/review.json",
+      "review_sha256": "1ee5d90c2ca0d28b6565caaa1e77285cb2f452741fae5f468756e9c14708487d",
+      "elapsed_seconds": 119.7074875831604,
+      "peak_allocated_bytes": 20193870336
+    },
+    "can_generation": {
+      "job_id": "job-0ugo2743skzn",
+      "status": "Succeeded",
+      "result": "maintenance/model-convergence-20261209/receipts/can-generation-01/can.generation.json",
+      "sha256": "d21d8265e4acaa9f6cab5f20230a56b2286fa1851b3878260ea388b9d4a085e3",
+      "metric_scale_accepted": true,
+      "metric_scale_scope": "Estimated uniform scale accepted by existing 0.72 per-view silhouette gate, not physical calibration or complete scene acceptance.",
+      "scale_report": "maintenance/model-convergence-20261209/receipts/can-scale-01/can.scale.json",
+      "scale_report_sha256": "3cd72cfec63b18f5c9aa493182e4511e91d4f3567aad330b07dcf9c5d2877fe6"
+    }
+  },
+  "FoundationPose": {
+    "url": "https://github.com/NVlabs/FoundationPose",
+    "api_inspected_commit": "a1b694b83e633c2cb6115b9063d940a687759392",
+    "checkpoint_sha256": {
+      "2023-10-28-18-33-37/model_best.pth": "774700586ddc435d408fc01c9809c43e151232936369dfbea0f0f964ba471d60",
+      "2024-01-11-20-02-45/model_best.pth": "81924d384bf5c26c646ee4783104982ae3d1e049c181c36641b6a7aeae494c26"
+    },
+    "local_patch": null,
+    "license": "NVIDIA Source Code License; non-commercial research/evaluation only",
+    "status": "Official RGB-D smoke, four-frame real-can interface check, and all 12 generated-can initialization episodes executed. The generated-mesh candidate had 582 registered poses. After refinement the baseline-mesh control passed 27 of 50 development frames versus 34 for the original source estimate.",
+    "gpu_smoke": {
+      "job_id": "job-m7w4ghsl8qon",
+      "status": "Succeeded",
+      "torch": "2.14.1+cu130",
+      "cuda": "13.0",
+      "capability": [
+        12,
+        0
+      ],
+      "result_path": "maintenance/model-convergence-20261209/receipts/foundationpose-smoke-01/result.json",
+      "result_sha256": "42c7207e252af8564b3d82ede564fe4388fecf9fe5a80aed3fb7f3defd833920",
+      "official_sample_projection_iou": 0.9236111111111112,
+      "scene_quality_evaluated": false
+    },
+    "real_can_interface": {
+      "job_id": "job-w219hy7hz6df",
+      "registered_frames": 4,
+      "mesh": "frozen baseline mesh; generated mesh not yet evaluated",
+      "scope": "stationary fit-frame initialization diagnostic",
+      "report": "maintenance/model-convergence-20261209/can-pose-integration-02/projection-check.json",
+      "report_sha256": "4ebaa79f9ba50d3dd51eb57f002a30bc69dd33388b4f4059ab4f03c0c0cec6d0"
+    },
+    "generated_can_initialization": {
+      "job_id": "job-r3i20wbi905c",
+      "status": "Succeeded",
+      "episodes": 12,
+      "depth_samples": 845,
+      "registered": 582,
+      "held_out": 196,
+      "no_visible_target_depth": 67,
+      "poses": {
+        "path": "maintenance/model-convergence-20261209/can-candidate-dense-01/poses/poses.json",
+        "sha256": "cb8c3f5e7bb455daaebce5caf1b6474c5eeeb010eaeb61eac272cad3a05fadc9"
+      },
+      "verification": {
+        "path": "maintenance/model-convergence-20261209/can-candidate-dense-01/pose-output-verification.json",
+        "sha256": "ea51d89235d0a591e94b48f7f8e2ec8a2770e7751c360c9cddb6006b1bac77cf"
+      },
+      "scope": "Execution and coordinate/hash verification; raw initialization quality is not accepted."
+    }
   }
 }

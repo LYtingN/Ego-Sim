@@ -1,0 +1,395 @@
+{
+  "image_size": [
+    1280,
+    720
+  ],
+  "image_sha256": [
+    "9ac9c99b09ac7bf7c7f7b3fd9975c6f9e135b294f15ccfe9aca4f472245591ab",
+    "d20e2a31fb50db1c19e134faa743e78f8bfcd8c902f0e1e2c1dc220769cf9966",
+    "00c30c58700986cb33db167978bbbddc78ee7c85f5f5128baeb25be276881f2e",
+    "2188f5dbde2c2472cade92b8d10e3f36b39909169a615ba85719044827d7765a",
+    "22715ab12b0ec09244c7d99cf51178f3ff2d7d64404aa0567688315e1610f2cd",
+    "36a3554303c68027c15600d41c87bb16e5255a092aa894298611419c4bc1aed5",
+    "c12e5c104fb431139509ea01b830f61d1475e5d837cceb987387ca66155702fb"
+  ],
+  "views": [
+    {
+      "instances": [
+        {
+          "id": "0-left",
+          "label": "person",
+          "box": [
+            100,
+            488,
+            326,
+            720
+          ]
+        },
+        {
+          "id": "0-right",
+          "label": "person",
+          "box": [
+            1040,
+            487,
+            1270,
+            720
+          ]
+        },
+        {
+          "id": "0-fridge",
+          "label": "refrigerator",
+          "box": [
+            520,
+            37,
+            1065,
+            720
+          ],
+          "exclude_polygon": [
+            [
+              520,
+              38
+            ],
+            [
+              1065,
+              37
+            ],
+            [
+              1056,
+              183
+            ],
+            [
+              870,
+              720
+            ],
+            [
+              600,
+              720
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "1-left",
+          "label": "person",
+          "box": [
+            70,
+            419,
+            305,
+            720
+          ]
+        },
+        {
+          "id": "1-right",
+          "label": "person",
+          "box": [
+            1080,
+            439,
+            1280,
+            720
+          ]
+        },
+        {
+          "id": "1-fridge",
+          "label": "refrigerator",
+          "box": [
+            404,
+            0,
+            1191,
+            720
+          ],
+          "exclude_polygon": [
+            [
+              404,
+              0
+            ],
+            [
+              1191,
+              0
+            ],
+            [
+              1169,
+              180
+            ],
+            [
+              935,
+              720
+            ],
+            [
+              560,
+              720
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "2-left",
+          "label": "person",
+          "box": [
+            0,
+            257,
+            176,
+            720
+          ]
+        },
+        {
+          "id": "2-right",
+          "label": "person",
+          "box": [
+            1038,
+            448,
+            1280,
+            720
+          ]
+        },
+        {
+          "id": "2-fridge",
+          "label": "refrigerator",
+          "box": [
+            118,
+            0,
+            1108,
+            720
+          ],
+          "exclude_polygon": [
+            [
+              118,
+              0
+            ],
+            [
+              1108,
+              0
+            ],
+            [
+              815,
+              661
+            ],
+            [
+              486,
+              720
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "3-left",
+          "label": "person",
+          "box": [
+            0,
+            115,
+            221,
+            720
+          ]
+        },
+        {
+          "id": "3-right",
+          "label": "person",
+          "box": [
+            988,
+            410,
+            1264,
+            720
+          ]
+        },
+        {
+          "id": "3-fridge",
+          "label": "refrigerator",
+          "box": [
+            159,
+            0,
+            1094,
+            680
+          ],
+          "exclude_polygon": [
+            [
+              159,
+              0
+            ],
+            [
+              1094,
+              0
+            ],
+            [
+              756,
+              631
+            ],
+            [
+              480,
+              680
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "4-left",
+          "label": "person",
+          "box": [
+            0,
+            194,
+            290,
+            720
+          ]
+        },
+        {
+          "id": "4-right",
+          "label": "person",
+          "box": [
+            981,
+            417,
+            1253,
+            720
+          ]
+        },
+        {
+          "id": "4-fridge",
+          "label": "refrigerator",
+          "box": [
+            175,
+            0,
+            1002,
+            702
+          ],
+          "exclude_polygon": [
+            [
+              175,
+              0
+            ],
+            [
+              1002,
+              0
+            ],
+            [
+              761,
+              618
+            ],
+            [
+              497,
+              702
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "5-left",
+          "label": "person",
+          "box": [
+            147,
+            429,
+            509,
+            720
+          ]
+        },
+        {
+          "id": "5-right",
+          "label": "person",
+          "box": [
+            976,
+            422,
+            1243,
+            720
+          ]
+        },
+        {
+          "id": "5-fridge",
+          "label": "refrigerator",
+          "box": [
+            306,
+            0,
+            844,
+            720
+          ],
+          "exclude_polygon": [
+            [
+              306,
+              0
+            ],
+            [
+              844,
+              0
+            ],
+            [
+              745,
+              720
+            ],
+            [
+              499,
+              720
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "6-left",
+          "label": "person",
+          "box": [
+            105,
+            397,
+            351,
+            720
+          ]
+        },
+        {
+          "id": "6-right",
+          "label": "person",
+          "box": [
+            1035,
+            394,
+            1280,
+            720
+          ]
+        },
+        {
+          "id": "6-fridge",
+          "label": "refrigerator",
+          "box": [
+            626,
+            0,
+            1024,
+            720
+          ],
+          "exclude_polygon": [
+            [
+              626,
+              0
+            ],
+            [
+              1024,
+              0
+            ],
+            [
+              886,
+              720
+            ],
+            [
+              748,
+              720
+            ],
+            [
+              634,
+              539
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "manual_corrections": true,
+  "method": "Inspected source frames; separate human foreground and refrigerator replacement silhouette including moving reflective door"
+}

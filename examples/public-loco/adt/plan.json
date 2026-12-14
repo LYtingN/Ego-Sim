@@ -1,0 +1,53 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "adt-left-mug",
+  "endpoint": "contact",
+  "mode": "candidate",
+  "episodes": [
+    "tabletop"
+  ],
+  "scope": "Calibrated ADT annotation-assisted candidate; same candidate 3 motion, task assets, left-hand contact repair and G1 center reference. Not RGB-only reconstruction or walking dynamics.",
+  "stages": [
+    {
+      "id": "assembly",
+      "pipeline": "assembly",
+      "request": "assembly.json",
+      "run": "../../../runs/public-adt/assembly",
+      "depends": [],
+      "episodes": [
+        "tabletop"
+      ],
+      "preserve_episodes": [
+        "tabletop"
+      ],
+      "required_claim": "task_scene_assembly"
+    },
+    {
+      "id": "contact",
+      "pipeline": "surface_contact",
+      "request": "contact.json",
+      "run": "../../../runs/public-adt/contact-current",
+      "depends": [
+        "assembly"
+      ],
+      "episodes": [
+        "tabletop"
+      ],
+      "preserve_episodes": [
+        "tabletop"
+      ],
+      "required_claim": "full_hand_surface_contact"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/public-adt/contact-current-preview",
+    "bundle": "../../../runs/public-adt/contact-current-demo",
+    "render": {
+      "width": 512,
+      "fps": 12
+    },
+    "g1": {
+      "output": "../../../runs/public-adt/contact-current-g1"
+    }
+  }
+}

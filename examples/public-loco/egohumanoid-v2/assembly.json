@@ -1,0 +1,569 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-v2-fridge",
+  "photo_reference": "../../../runs/public-egohumanoid-v2/photo/scene",
+  "videos": [
+    {
+      "id": "open-fridge",
+      "path": "../../../data/public-loco/egohumanoid-v2/videos/open_fridge.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid-V2:open_fridge",
+      "interval_s": [
+        0,
+        19.72
+      ]
+    }
+  ],
+  "runtimes": "../egohumanoid/runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "mode": "candidate",
+  "investigation": {
+    "id": "egohumanoid-v2-fridge",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "pipeline": "assembly",
+  "assembly": {
+    "backend": "preview",
+    "assets": [
+      {
+        "id": "fridge-cabinet",
+        "kind": "compound",
+        "parts": [
+          {
+            "name": "left",
+            "shape": "box",
+            "position": [
+              -0.3475,
+              0,
+              0.6
+            ],
+            "size": [
+              0.025,
+              0.6,
+              1.2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.12,
+              0.12,
+              0.13
+            ],
+            "collision": true
+          },
+          {
+            "name": "right",
+            "shape": "box",
+            "position": [
+              0.3475,
+              0,
+              0.6
+            ],
+            "size": [
+              0.025,
+              0.6,
+              1.2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.12,
+              0.12,
+              0.13
+            ],
+            "collision": true
+          },
+          {
+            "name": "top",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              1.1875
+            ],
+            "size": [
+              0.72,
+              0.6,
+              0.025
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.06,
+              0.06,
+              0.065
+            ],
+            "collision": true
+          },
+          {
+            "name": "bottom",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              0.0125
+            ],
+            "size": [
+              0.72,
+              0.6,
+              0.025
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.82,
+              0.82,
+              0.8
+            ],
+            "collision": true
+          },
+          {
+            "name": "back",
+            "shape": "box",
+            "position": [
+              0,
+              0.2875,
+              0.6
+            ],
+            "size": [
+              0.72,
+              0.025,
+              1.2
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.82,
+              0.82,
+              0.8
+            ],
+            "collision": true
+          },
+          {
+            "name": "shelf-0",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              0.2
+            ],
+            "size": [
+              0.6699999999999999,
+              0.5499999999999999,
+              0.012
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.67,
+              0.68,
+              0.68
+            ],
+            "collision": true
+          },
+          {
+            "name": "shelf-1",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              0.43
+            ],
+            "size": [
+              0.6699999999999999,
+              0.5499999999999999,
+              0.012
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.67,
+              0.68,
+              0.68
+            ],
+            "collision": true
+          },
+          {
+            "name": "shelf-2",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              0.66
+            ],
+            "size": [
+              0.6699999999999999,
+              0.5499999999999999,
+              0.012
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.67,
+              0.68,
+              0.68
+            ],
+            "collision": true
+          },
+          {
+            "name": "shelf-3",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              0.89
+            ],
+            "size": [
+              0.6699999999999999,
+              0.5499999999999999,
+              0.012
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.67,
+              0.68,
+              0.68
+            ],
+            "collision": true
+          }
+        ],
+        "provenance": "completion_prior",
+        "evidence": "Visible rectangular cabinet, shelves and right-hinged door in source RGB. Dimensions, wall/door thickness, shelf depths, hidden surfaces, hinge pivot, time-angle keys, mass and friction are explicit unmeasured priors. Cabinet pose is fitted to reviewed top corners with fixed cameras.",
+        "mass_kg": 20.0,
+        "friction": 0.6
+      },
+      {
+        "id": "fridge-door",
+        "kind": "compound",
+        "parts": [
+          {
+            "name": "panel",
+            "shape": "box",
+            "position": [
+              0,
+              0,
+              0.6
+            ],
+            "size": [
+              0.71,
+              0.04,
+              1.19
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.2,
+              0.21,
+              0.23
+            ],
+            "collision": true
+          },
+          {
+            "name": "lining",
+            "shape": "box",
+            "position": [
+              0,
+              0.023,
+              0.6
+            ],
+            "size": [
+              0.6849999999999999,
+              0.01,
+              1.165
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.83,
+              0.83,
+              0.81
+            ],
+            "collision": true
+          },
+          {
+            "name": "handle",
+            "shape": "box",
+            "position": [
+              0,
+              -0.03,
+              1.165
+            ],
+            "size": [
+              0.6624,
+              0.03,
+              0.055
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.025,
+              0.025,
+              0.028
+            ],
+            "collision": true
+          }
+        ],
+        "provenance": "completion_prior",
+        "evidence": "Visible rectangular cabinet, shelves and right-hinged door in source RGB. Dimensions, wall/door thickness, shelf depths, hidden surfaces, hinge pivot, time-angle keys, mass and friction are explicit unmeasured priors. Cabinet pose is fitted to reviewed top corners with fixed cameras.",
+        "mass_kg": 4.0,
+        "friction": 0.6
+      }
+    ],
+    "episodes": {
+      "open-fridge": {
+        "static": [
+          {
+            "name": "cabinet",
+            "asset": "fridge-cabinet",
+            "pose_landmarks": [
+              {
+                "frame": 0,
+                "points_local": [
+                  [
+                    -0.36,
+                    -0.3,
+                    1.2
+                  ],
+                  [
+                    0.36,
+                    -0.3,
+                    1.2
+                  ],
+                  [
+                    0.36,
+                    0.3,
+                    1.2
+                  ],
+                  [
+                    -0.36,
+                    0.3,
+                    1.2
+                  ]
+                ],
+                "pixels": [
+                  [
+                    318,
+                    65
+                  ],
+                  [
+                    627,
+                    69
+                  ],
+                  [
+                    546,
+                    34
+                  ],
+                  [
+                    353,
+                    34
+                  ]
+                ]
+              },
+              {
+                "frame": 15,
+                "points_local": [
+                  [
+                    -0.36,
+                    -0.3,
+                    1.2
+                  ],
+                  [
+                    0.36,
+                    -0.3,
+                    1.2
+                  ],
+                  [
+                    0.36,
+                    0.3,
+                    1.2
+                  ],
+                  [
+                    -0.36,
+                    0.3,
+                    1.2
+                  ]
+                ],
+                "pixels": [
+                  [
+                    320,
+                    66
+                  ],
+                  [
+                    626,
+                    69
+                  ],
+                  [
+                    550,
+                    34
+                  ],
+                  [
+                    354,
+                    34
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "moving": [
+          {
+            "name": "door",
+            "asset": "fridge-door",
+            "hinge": {
+              "parent": "cabinet",
+              "rest_pose": [
+                [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1,
+                  0,
+                  -0.32
+                ],
+                [
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                [
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              ],
+              "pivot": [
+                0.36,
+                -0.32,
+                0
+              ],
+              "axis": [
+                0,
+                0,
+                1
+              ],
+              "range_rad": [
+                0,
+                1.6
+              ],
+              "keyframes": [
+                {
+                  "time_s": 0,
+                  "angle_rad": 0
+                },
+                {
+                  "time_s": 14.5,
+                  "angle_rad": 0
+                },
+                {
+                  "time_s": 16.5,
+                  "angle_rad": 0.6
+                },
+                {
+                  "time_s": 19.5,
+                  "angle_rad": 1.2
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "observations": [
+      {
+        "episode": "open-fridge",
+        "instance": "cabinet",
+        "frame": 0,
+        "mask": "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-000.png",
+        "ignore_mask": [
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-002.png",
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-003.png",
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-001.png"
+        ],
+        "min_iou": 0.8
+      },
+      {
+        "episode": "open-fridge",
+        "instance": "door",
+        "frame": 0,
+        "mask": "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-001.png",
+        "ignore_mask": [
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-002.png",
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000000-003.png"
+        ],
+        "min_iou": 0.8
+      },
+      {
+        "episode": "open-fridge",
+        "instance": "cabinet",
+        "frame": 585,
+        "mask": "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-000.png",
+        "ignore_mask": [
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-002.png",
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-003.png",
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-001.png"
+        ],
+        "min_iou": 0.8
+      },
+      {
+        "episode": "open-fridge",
+        "instance": "door",
+        "frame": 585,
+        "mask": "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-001.png",
+        "ignore_mask": [
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-002.png",
+          "../../../runs/public-egohumanoid-v2/assembly-masks/masks/000001-003.png"
+        ],
+        "min_iou": 0.8
+      }
+    ],
+    "show_observed_background": true
+  }
+}

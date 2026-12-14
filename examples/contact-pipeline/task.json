@@ -1,0 +1,71 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "example-contact",
+  "baseline_scene": null,
+  "videos": [
+    {
+      "id": "pick-place-a",
+      "path": "../../data/example-contact/video/pick-place-a.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "pick-place-b",
+      "path": "../../data/example-contact/video/pick-place-b.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "pick-place-validation",
+      "path": "../../data/example-contact/video/pick-place-validation.mp4",
+      "split": "validation"
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "pipeline": "task_trajectory",
+  "task_trajectory": {
+    "episodes": [
+      "pick-place-a",
+      "pick-place-b",
+      "pick-place-validation"
+    ],
+    "events": "../../data/example-contact/events.json",
+    "grasp_center_joints": [
+      4,
+      8
+    ],
+    "rate_hz": 30,
+    "path_sample_hz": 60,
+    "max_gap_s": 0.65,
+    "hand_smooth_window": 5,
+    "timing": {
+      "linear_speed_m_s": 0.8,
+      "angular_speed_rad_s": 3.0,
+      "sampling_margin": 1.02
+    },
+    "collision_geom_prefixes": [
+      "table/"
+    ],
+    "view": {
+      "lookat": [
+        0,
+        0,
+        0
+      ],
+      "distance": 1.5,
+      "elevation": -35,
+      "azimuth": 100
+    },
+    "gates": {
+      "coverage": 0.95,
+      "contact_position_m": 0.005,
+      "contact_rotation_rad": 0.1,
+      "penetration_m": 0.003,
+      "linear_speed_m_s": 0.8,
+      "angular_speed_rad_s": 3.0
+    }
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-human-sample",
+  "videos": [
+    {
+      "id": "carton-carry",
+      "path": "../../../data/public-loco/egohumanoid/example/human/videos/chunk-000/observation.images.left/episode_000000.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid:human/episode_000000",
+      "interval_s": [
+        48.0,
+        68.0
+      ]
+    }
+  ],
+  "runtimes": "runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "photo_reference": "../../../runs/public-egohumanoid/photo/scene",
+  "mode": "candidate",
+  "pipeline": "surface_contact",
+  "baseline_scene": null,
+  "surface_contact": {
+    "episodes": [
+      "carton-carry"
+    ],
+    "events": "events.json",
+    "mano": "../../../models/mano/MANO_RIGHT.pkl",
+    "dexagent_root": "../../../third_party/DexAgent",
+    "contactopt_provenance": "../../../licenses/ContactOpt/INTEGRATION.json",
+    "contactopt_license": "../../../licenses/ContactOpt/LICENSE",
+    "sample_hz": 20,
+    "control_hz": 4,
+    "sdf_resolution": 80,
+    "heldout_every": 5,
+    "heldout_offset": 2,
+    "device": "cpu",
+    "threads": 2,
+    "iterations": 160,
+    "learning_rate": 0.025,
+    "patch_vertices": 12,
+    "initialization": "task",
+    "grasp_center_joints": [
+      4,
+      8
+    ],
+    "max_wrist_shift_m": 0.12,
+    "max_root_angle_rad": 0.6,
+    "max_finger_angle_rad": 0.9,
+    "max_object_shift_m": 0.08,
+    "contact_sigma_m": 0.008,
+    "penetration_sigma_m": 0.002,
+    "penetration_slack_m": 0.0005,
+    "penetration_weight": 6.0,
+    "capsule_weight": 0.1,
+    "image_weight": 0.5,
+    "image_sigma_px": 10.0,
+    "acceleration_sigma_m_s2": 3.0,
+    "slip_sigma_m_s": 0.08,
+    "angle_prior_rad": 0.6,
+    "wrist_prior_m": 0.08,
+    "object_prior_m": 0.03,
+    "correspondence_refresh": 20,
+    "collision_geom_prefixes": [
+      "bin/"
+    ],
+    "gates": {
+      "contact_gap_p90_m": 0.015,
+      "penetration_m": 0.003,
+      "skin_speed_m_s": 1.5,
+      "slip_p90_m_s": 0.06,
+      "heldout_image_median_px": 20.0,
+      "contact_normal_opposition_p10": 0.2,
+      "heldout_object_iou_median": 0.65,
+      "object_iou_regression": 0.02
+    },
+    "time_budget_s": 180,
+    "orientation_prior": "video",
+    "joint_fit": {
+      "contact_axis_local": [
+        0,
+        0,
+        1
+      ],
+      "max_object_angle_rad": 0.5,
+      "object_angle_prior_rad": 0.3,
+      "anchor_sigma_m": 0.015,
+      "anchor_weight": 2.0,
+      "opposition_margin": 0.3,
+      "opposition_weight": 4.0,
+      "silhouette_resolution": 48,
+      "silhouette_softness_px": 1.0,
+      "silhouette_weight": 10.0,
+      "pose_prior_weight": 0.3
+    },
+    "fit_workers": 1
+  },
+  "investigation": {
+    "id": "public-loco-carton-contact",
+    "candidate": 2,
+    "max_candidates": 3
+  }
+}

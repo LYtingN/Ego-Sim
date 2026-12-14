@@ -1,0 +1,158 @@
+{
+  "image_size": [
+    768,
+    432
+  ],
+  "image_sha256": [
+    "f5fac00ddf33a7f57f813c289a3d73bdec1b7d6032d5dc5047e040fcfdc4c50e",
+    "2a9db6a40e94be30354440c01d1a7b1e78b4a5b298b4be75a74bd705e7a3778b",
+    "766e5fed962bda3f8dcffa3e8b50d1ab2abe2c9f093dc72c228a70aeebd6f311"
+  ],
+  "views": [
+    {
+      "view": 0,
+      "instances": [
+        {
+          "id": "bin",
+          "label": "bin",
+          "box": [
+            45,
+            53,
+            288,
+            250
+          ],
+          "points": [
+            [
+              173,
+              200
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            74,
+            58,
+            239,
+            154
+          ],
+          "points": [
+            [
+              145,
+              101
+            ],
+            [
+              173,
+              200
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 1,
+      "instances": [
+        {
+          "id": "bin",
+          "label": "bin",
+          "box": [
+            318,
+            72,
+            523,
+            299
+          ],
+          "points": [
+            [
+              388,
+              250
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            317,
+            74,
+            523,
+            238
+          ],
+          "points": [
+            [
+              420,
+              155
+            ],
+            [
+              388,
+              250
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "view": 2,
+      "instances": [
+        {
+          "id": "bin",
+          "label": "bin",
+          "box": [
+            263,
+            155,
+            493,
+            373
+          ],
+          "points": [
+            [
+              354,
+              333
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "lid",
+          "label": "lid",
+          "box": [
+            263,
+            155,
+            493,
+            355
+          ],
+          "points": [
+            [
+              369,
+              250
+            ],
+            [
+              354,
+              333
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "exclusion_dilation_px": 0
+}

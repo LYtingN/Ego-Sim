@@ -1,0 +1,211 @@
+{
+  "image_size": [
+    768,
+    768
+  ],
+  "image_sha256": [
+    "5082ab62aaf486401a605a812c3bddf80ca97d41210a76653b17ce012018bafb",
+    "f9cb2ff44c15aa34a3a8ba0996eab44aa233ffaf87bb8416b218fa20cc8e823c",
+    "a261dfd6c5f4b22ae151e743b99f355f8d02d911e3b1205d67106a9fe90defe8",
+    "3c86d59ce32009d0f074acd4a4979cefc7790c8261748b9444b4feaecbc912a9",
+    "2959bb107f45dc148ea3d67055821e4e4d81a7662d2c43d40248cc26a2d1b31a",
+    "459051b60dd5a11ed1effcb07b39779e67a2bbca68f83ec99ec65dd91f63f2e8"
+  ],
+  "views": [
+    {
+      "instances": [
+        {
+          "id": "arm-0",
+          "label": "person",
+          "box": [
+            0,
+            554,
+            300,
+            768
+          ],
+          "points": [
+            [
+              150,
+              693
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "arm-0",
+          "label": "person",
+          "box": [
+            177,
+            683,
+            275,
+            768
+          ],
+          "points": [
+            [
+              226,
+              736
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "arm-1",
+          "label": "person",
+          "box": [
+            382,
+            696,
+            491,
+            768
+          ],
+          "points": [
+            [
+              426,
+              744
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "instances": []
+    },
+    {
+      "instances": [
+        {
+          "id": "arm-0",
+          "label": "person",
+          "box": [
+            286,
+            716,
+            355,
+            768
+          ],
+          "points": [
+            [
+              325,
+              747
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "arm-1",
+          "label": "person",
+          "box": [
+            503,
+            718,
+            610,
+            768
+          ],
+          "points": [
+            [
+              555,
+              749
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "arm-0",
+          "label": "person",
+          "box": [
+            0,
+            442,
+            370,
+            768
+          ],
+          "points": [
+            [
+              190,
+              617
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "arm-1",
+          "label": "person",
+          "box": [
+            520,
+            225,
+            768,
+            390
+          ],
+          "points": [
+            [
+              643,
+              290
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "arm-0",
+          "label": "person",
+          "box": [
+            250,
+            692,
+            365,
+            768
+          ],
+          "points": [
+            [
+              306,
+              735
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        },
+        {
+          "id": "arm-1",
+          "label": "person",
+          "box": [
+            567,
+            690,
+            675,
+            768
+          ],
+          "points": [
+            [
+              618,
+              737
+            ]
+          ],
+          "labels": [
+            1
+          ]
+        }
+      ]
+    }
+  ],
+  "manual_corrections": true
+}

@@ -1,0 +1,42 @@
+{
+  "threads": 4,
+  "segmentation": {
+    "labels": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth"
+    ],
+    "registration_exclude": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth"
+    ],
+    "fusion_exclude": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth"
+    ],
+    "hard_exclude": [
+      "hand",
+      "arm",
+      "person",
+      "shoe",
+      "yellow carton",
+      "purple cloth"
+    ],
+    "fusion_keep": [],
+    "threshold": 0.25,
+    "dilation_px": 4,
+    "checkpoint": "../../../models/sam2/sam2.1_hiera_tiny.pt",
+    "prompts": "photo-prompts.json"
+  }
+}

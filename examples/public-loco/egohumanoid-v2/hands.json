@@ -1,0 +1,37 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-v2-fridge",
+  "photo_reference": "../../../runs/public-egohumanoid-v2/photo/scene",
+  "videos": [
+    {
+      "id": "open-fridge",
+      "path": "../../../data/public-loco/egohumanoid-v2/videos/open_fridge.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid-V2:open_fridge",
+      "interval_s": [
+        0,
+        19.72
+      ]
+    }
+  ],
+  "runtimes": "../egohumanoid/runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "mode": "candidate",
+  "investigation": {
+    "id": "egohumanoid-v2-fridge",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "pipeline": "full_hand",
+  "hand_motion": {
+    "mano": "../../../models/mano/MANO_RIGHT.pkl",
+    "max_gap_s": 0.65,
+    "rotation_smoothing_sigma_s": 0.06,
+    "min_projection_fraction": 0.65,
+    "threads": 4
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "example-contact",
+  "endpoint": "contact",
+  "mode": "candidate",
+  "episodes": [
+    "pick-place-a",
+    "pick-place-b",
+    "pick-place-validation"
+  ],
+  "scope": "Raw photos/video to scene, observed motion, repaired contact and an independent reference demo; no robot dynamics.",
+  "stages": [
+    {
+      "id": "background",
+      "pipeline": "background",
+      "request": "../../runs/example-contact/bootstrap/fusion-request.json",
+      "run": "../../runs/example-contact/bootstrap/workflow",
+      "episodes": [
+        "photo-inspection"
+      ],
+      "preserve_episodes": [
+        "photo-inspection"
+      ],
+      "required_claim": "background_fusion",
+      "depends": []
+    },
+    {
+      "id": "motion",
+      "pipeline": "three_point",
+      "request": "motion.json",
+      "run": "../../runs/example-contact/motion",
+      "depends": [
+        "background"
+      ],
+      "input_bindings": [
+        {
+          "stage": "background",
+          "request_field": "baseline_scene"
+        }
+      ],
+      "episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "preserve_episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "required_claim": "three_point_trajectories"
+    },
+    {
+      "id": "assembly",
+      "pipeline": "assembly",
+      "request": "assembly.json",
+      "run": "../../runs/example-contact/assembly",
+      "depends": [
+        "motion"
+      ],
+      "input_bindings": [
+        {
+          "stage": "motion",
+          "request_field": "baseline_scene"
+        }
+      ],
+      "episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "preserve_episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "required_claim": "task_scene_assembly"
+    },
+    {
+      "id": "hands",
+      "pipeline": "full_hand",
+      "request": "hands.json",
+      "run": "../../runs/example-contact/hands",
+      "depends": [
+        "assembly",
+        "motion"
+      ],
+      "input_bindings": [
+        {
+          "stage": "assembly",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.*.hand_geometry",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/{episode}/geometry"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.*.hand_decoded",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/{episode}/hands"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.*.hand_registration",
+          "kind": "operation",
+          "operation": "motion.register",
+          "path": "{episode}"
+        }
+      ],
+      "episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "preserve_episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "required_claim": "full_hand_trajectories"
+    },
+    {
+      "id": "object",
+      "pipeline": "rigid_motion",
+      "request": "object.json",
+      "run": "../../runs/example-contact/object",
+      "depends": [
+        "hands",
+        "motion"
+      ],
+      "input_bindings": [
+        {
+          "stage": "hands",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "rigid_motion.registration",
+          "kind": "operation",
+          "operation": "motion.register",
+          "path": "."
+        },
+        {
+          "stage": "motion",
+          "request_field": "rigid_motion.inference",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data"
+        }
+      ],
+      "episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "preserve_episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "required_claim": "rigid_motion_trajectories"
+    },
+    {
+      "id": "task",
+      "pipeline": "task_trajectory",
+      "request": "task.json",
+      "run": "../../runs/example-contact/task",
+      "depends": [
+        "object"
+      ],
+      "input_bindings": [
+        {
+          "stage": "object",
+          "request_field": "baseline_scene"
+        }
+      ],
+      "episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "preserve_episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "required_claim": "task_space_trajectory"
+    },
+    {
+      "id": "contact",
+      "pipeline": "surface_contact",
+      "request": "contact.json",
+      "run": "../../runs/example-contact/contact",
+      "depends": [
+        "task",
+        "motion",
+        "object"
+      ],
+      "input_bindings": [
+        {
+          "stage": "task",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.*.hand_geometry",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/{episode}/geometry"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.*.hand_decoded",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/{episode}/hands"
+        },
+        {
+          "stage": "object",
+          "request_field": "videos.*.object_observations",
+          "kind": "operation",
+          "operation": "rigid.observe",
+          "path": "data/{episode}"
+        }
+      ],
+      "episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "preserve_episodes": [
+        "pick-place-a",
+        "pick-place-b",
+        "pick-place-validation"
+      ],
+      "required_claim": "full_hand_surface_contact"
+    }
+  ],
+  "delivery": {
+    "g1": {
+      "output": "../../runs/example-contact/g1-references"
+    },
+    "preview": "../../runs/example-contact/preview",
+    "bundle": "../../runs/example-contact/demo",
+    "render": {
+      "width": 640,
+      "fps": 12
+    }
+  }
+}

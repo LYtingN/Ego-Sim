@@ -1,0 +1,45 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "xperience2-house-scan",
+  "pipeline": "scan_registration",
+  "mode": "candidate",
+  "baseline_scene": "../../../runs/public-xperience2/capture/scene",
+  "videos": [
+    {
+      "id": "clip",
+      "path": "../../../runs/public-xperience2/capture/scene/source.mp4",
+      "split": "fit",
+      "source_sequence": "ropedia-ai/Ropedia-Xperience-2:201b1baf-7ba3-514f-9107-d77bbb16fe6b"
+    }
+  ],
+  "runtimes": {
+    "vision_python": "../../../.venv-map/bin/python",
+    "sim_python": "../../../.venv-interaction-cpu/bin/python",
+    "appearance_python": "../../../.venv-splat/bin/python"
+  },
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "investigation": {
+    "id": "xperience2-scan-registration",
+    "candidate": 3,
+    "max_candidates": 3
+  },
+  "scan_registration": {
+    "mesh": "../../../data/public-loco/xperience2/scenes/2096841806256492545/3d_scanning/mesh.obj",
+    "point_cloud": "../../../data/public-loco/xperience2/scenes/2096841806256492545/mapping/201b1baf-7ba3-514f-9107-d77bbb16fe6b/point_cloud.ply",
+    "gaussians": "../../../data/public-loco/xperience2/scenes/2096841806256492545/3d_scanning/gaussian_splat.ply",
+    "voxel_m": 0.1,
+    "max_distance_m": 0.08,
+    "min_inlier_fraction": 0.7,
+    "max_rmse_m": 0.04,
+    "max_visual_triangles": 200000,
+    "seed": 0,
+    "render": {
+      "width": 640,
+      "fps": 6
+    }
+  }
+}

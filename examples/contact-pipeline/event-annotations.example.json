@@ -1,0 +1,134 @@
+{
+  "observations_sha256": "REPLACE_AFTER_INSPECTING_EVENT_OBSERVATIONS",
+  "episodes": [
+    {
+      "id": "pick-place-a",
+      "acting_hand": "right",
+      "sheet_sha256": "REPLACE_WITH_INSPECTED_SHEET_SHA256",
+      "reviewer": "REPLACE",
+      "observations": [
+        "REPLACE_WITH_SOURCE_OBSERVATIONS"
+      ],
+      "events": {
+        "first_contact": {
+          "source_indices": [
+            10,
+            11
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "lift_off": {
+          "source_indices": [
+            12,
+            13
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "set_down": {
+          "source_indices": [
+            35,
+            36
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "release": {
+          "source_indices": [
+            38,
+            39
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        }
+      }
+    },
+    {
+      "id": "pick-place-b",
+      "acting_hand": "right",
+      "sheet_sha256": "REPLACE_WITH_INSPECTED_SHEET_SHA256",
+      "reviewer": "REPLACE",
+      "observations": [
+        "REPLACE_WITH_SOURCE_OBSERVATIONS"
+      ],
+      "events": {
+        "first_contact": {
+          "source_indices": [
+            10,
+            11
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "lift_off": {
+          "source_indices": [
+            12,
+            13
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "set_down": {
+          "source_indices": [
+            35,
+            36
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "release": {
+          "source_indices": [
+            38,
+            39
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        }
+      }
+    },
+    {
+      "id": "pick-place-validation",
+      "acting_hand": "right",
+      "sheet_sha256": "REPLACE_WITH_INSPECTED_SHEET_SHA256",
+      "reviewer": "REPLACE",
+      "observations": [
+        "REPLACE_WITH_SOURCE_OBSERVATIONS"
+      ],
+      "events": {
+        "first_contact": {
+          "source_indices": [
+            10,
+            11
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "lift_off": {
+          "source_indices": [
+            12,
+            13
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "set_down": {
+          "source_indices": [
+            35,
+            36
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        },
+        "release": {
+          "source_indices": [
+            38,
+            39
+          ],
+          "confidence": "high",
+          "observation": "REPLACE"
+        }
+      }
+    }
+  ]
+}

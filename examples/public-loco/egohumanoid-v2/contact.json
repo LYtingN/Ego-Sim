@@ -1,0 +1,89 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "scene_id": "egohumanoid-v2-fridge-contact-input",
+  "videos": [
+    {
+      "id": "open-fridge",
+      "path": "../../../data/public-loco/egohumanoid-v2/videos/open_fridge.mp4",
+      "split": "fit",
+      "source_sequence": "OpenDriveLab/EgoHumanoid-V2:open_fridge",
+      "optimization_interval_s": [
+        15.0,
+        17.0
+      ],
+      "contact_target": "door"
+    }
+  ],
+  "runtimes": "../egohumanoid/runtimes.json",
+  "limits": {
+    "max_candidate_attempts": 3,
+    "metric_scale_measured": false,
+    "dynamic_grasp_required": false
+  },
+  "mode": "candidate",
+  "pipeline": "surface_contact",
+  "surface_contact": {
+    "episodes": [
+      "open-fridge"
+    ],
+    "events": "events.json",
+    "mano": "../../../models/mano/MANO_RIGHT.pkl",
+    "dexagent_root": "../../../third_party/DexAgent",
+    "contactopt_provenance": "../../../licenses/ContactOpt/INTEGRATION.json",
+    "contactopt_license": "../../../licenses/ContactOpt/LICENSE",
+    "sample_hz": 20,
+    "control_hz": 4,
+    "sdf_resolution": 80,
+    "heldout_every": 5,
+    "heldout_offset": 2,
+    "device": "cpu",
+    "threads": 2,
+    "iterations": 160,
+    "learning_rate": 0.025,
+    "patch_vertices": 12,
+    "initialization": "source",
+    "grasp_center_joints": [
+      4,
+      8
+    ],
+    "max_wrist_shift_m": 0.0,
+    "max_root_angle_rad": 0.2,
+    "max_finger_angle_rad": 0.3,
+    "max_object_shift_m": 0.0,
+    "contact_sigma_m": 0.008,
+    "penetration_sigma_m": 0.002,
+    "penetration_slack_m": 0.0005,
+    "penetration_weight": 6.0,
+    "capsule_weight": 0.1,
+    "image_weight": 0.5,
+    "image_sigma_px": 10.0,
+    "acceleration_sigma_m_s2": 3.0,
+    "slip_sigma_m_s": 0.08,
+    "angle_prior_rad": 0.6,
+    "wrist_prior_m": 0.08,
+    "object_prior_m": 0.03,
+    "correspondence_refresh": 20,
+    "gates": {
+      "contact_gap_p90_m": 0.015,
+      "penetration_m": 0.003,
+      "skin_speed_m_s": 1.5,
+      "slip_p90_m_s": 0.06,
+      "heldout_image_median_px": 20.0,
+      "contact_normal_opposition_p10": 0.2,
+      "heldout_object_iou_median": 0.65,
+      "object_iou_regression": 0.02,
+      "grasp_center_error_m": 0.0001
+    },
+    "time_budget_s": 180,
+    "orientation_prior": "video",
+    "fit_workers": 1,
+    "hand_evidence": "cached_full_hand",
+    "contact_prior": "nearest_surface",
+    "preserve_grasp_center": true
+  },
+  "investigation": {
+    "id": "egohumanoid-v2-fridge",
+    "candidate": 3,
+    "max_candidates": 3
+  }
+}

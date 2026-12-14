@@ -1,0 +1,105 @@
+{
+  "schema": "ego_sim.end_to_end.v1",
+  "scene_id": "egohumanoid-v2-fridge",
+  "endpoint": "contact",
+  "mode": "candidate",
+  "episodes": [
+    "open-fridge"
+  ],
+  "scope": "RGB to articulated scene, fixed-door contact diagnostic and G1 reference; rejected geometry and source-center alignment remain explicit failures.",
+  "stages": [
+    {
+      "id": "motion",
+      "pipeline": "three_point",
+      "run": "../../../runs/public-egohumanoid-v2/motion",
+      "request": "motion.json",
+      "episodes": [
+        "open-fridge"
+      ],
+      "required_claim": "three_point_trajectories"
+    },
+    {
+      "id": "hands",
+      "pipeline": "full_hand",
+      "request": "hands.json",
+      "run": "../../../runs/public-egohumanoid-v2/hands",
+      "depends": [
+        "motion"
+      ],
+      "episodes": [
+        "open-fridge"
+      ],
+      "input_bindings": [
+        {
+          "stage": "motion",
+          "request_field": "baseline_scene"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_geometry",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/open-fridge/geometry"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_decoded",
+          "kind": "operation",
+          "operation": "motion.infer",
+          "path": "data/open-fridge/hands"
+        },
+        {
+          "stage": "motion",
+          "request_field": "videos.0.hand_registration",
+          "kind": "operation",
+          "operation": "motion.register",
+          "path": "open-fridge"
+        }
+      ],
+      "required_claim": "full_hand_trajectories"
+    },
+    {
+      "id": "assembly",
+      "pipeline": "assembly",
+      "request": "assembly.json",
+      "run": "../../../runs/public-egohumanoid-v2/assembly",
+      "depends": [
+        "hands"
+      ],
+      "episodes": [
+        "open-fridge"
+      ],
+      "input_bindings": [
+        {
+          "stage": "hands",
+          "request_field": "baseline_scene"
+        }
+      ],
+      "required_claim": "task_scene_assembly"
+    },
+    {
+      "id": "contact",
+      "pipeline": "surface_contact",
+      "request": "contact.json",
+      "run": "../../../runs/public-egohumanoid-v2/contact",
+      "depends": [
+        "assembly"
+      ],
+      "episodes": [
+        "open-fridge"
+      ],
+      "required_claim": "full_hand_surface_contact"
+    }
+  ],
+  "delivery": {
+    "preview": "../../../runs/public-egohumanoid-v2/contact-preview",
+    "bundle": "../../../runs/public-egohumanoid-v2/contact-demo",
+    "render": {
+      "width": 640,
+      "fps": 10
+    },
+    "g1": {
+      "output": "../../../runs/public-egohumanoid-v2/g1-references"
+    }
+  }
+}

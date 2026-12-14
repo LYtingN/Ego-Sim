@@ -1,0 +1,20 @@
+{
+  "reference": "../runs/my-g1-reference",
+  "scene": "../runs/my-final-demo/episodes/task-01/mjlab/scene.json",
+  "dex3_xml": "../assets/dex3/g1_29dof_with_hand_rev_1_0.xml",
+  "floor_height_m": 0.0,
+  "width": 1440,
+  "height": 900,
+  "fps": 24,
+  "overview": {
+    "lookat": [0.0, 0.0, 0.8],
+    "distance": 3.4,
+    "azimuth": 135,
+    "elevation": -26
+  },
+  "closeup": {
+    "distance": 0.62,
+    "azimuth": 135,
+    "elevation": -24
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "schema": "ego_sim.scene_workflow.v1",
+  "pipeline": "assembly",
+  "scene_id": "my-task-scene",
+  "photo_reference": "../runs/my-photo-reference",
+  "baseline_scene": "../runs/my-task/motion/operations/motion.export/000",
+  "videos": [
+    {
+      "id": "task-01",
+      "path": "../video/task-01.mp4",
+      "split": "fit"
+    },
+    {
+      "id": "validation-01",
+      "path": "../video/validation-01.mp4",
+      "split": "validation"
+    }
+  ],
+  "runtimes": {
+    "vision_python": "../.venv-map/bin/python",
+    "sim_python": "../.venv-sim/bin/python"
+  },
+  "assembly": {
+    "assets": [
+      {
+        "id": "support",
+        "kind": "compound",
+        "parameters": {},
+        "provenance": "completion_prior",
+        "evidence": "Illustration only: replace the dimensions and pose with your task-scene evidence.",
+        "parts": [
+          {
+            "name": "top",
+            "shape": "box",
+            "size": [
+              0.8,
+              0.6,
+              0.04
+            ],
+            "position": [
+              0,
+              0,
+              -0.02
+            ],
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "color": [
+              0.65,
+              0.55,
+              0.35
+            ],
+            "collision": true
+          }
+        ]
+      }
+    ],
+    "episodes": {
+      "task-01": {
+        "static": [
+          {
+            "name": "table",
+            "asset": "support",
+            "pose": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "validation-01": {
+        "static": [
+          {
+            "name": "table",
+            "asset": "support",
+            "pose": [
+              [
+                1,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                0,
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "show_observed_background": true,
+    "viewer": {
+      "lookat": [
+        0,
+        0,
+        0
+      ],
+      "distance": 1.5,
+      "elevation": -35,
+      "azimuth": 100
+    },
+    "render": {
+      "width": 640,
+      "fps": 12
+    },
+    "backend": "preview",
+    "observations": [
+      {
+        "episode": "task-01",
+        "instance": "table",
+        "frame": 0,
+        "mask": "../data/task-01-table-000.png",
+        "min_iou": 0.8
+      },
+      {
+        "episode": "validation-01",
+        "instance": "table",
+        "frame": 0,
+        "mask": "../data/validation-01-table-000.png",
+        "min_iou": 0.8
+      }
+    ]
+  },
+  "limits": {
+    "max_candidate_attempts": 3
+  }
+}

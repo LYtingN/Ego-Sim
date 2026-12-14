@@ -1,0 +1,78 @@
+{
+  "anchors": [
+    {
+      "phase": "pick",
+      "source_position": [
+        0.4,
+        0.0,
+        0.2
+      ],
+      "source_quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position": [
+        0.4,
+        0.0,
+        0.101
+      ],
+      "quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "support_geom": "table",
+      "source_samples": 3,
+      "interpolated_boundary_samples": 0,
+      "translation_correction_m": 0.099
+    },
+    {
+      "phase": "place",
+      "source_position": [
+        0.4,
+        0.0,
+        0.2
+      ],
+      "source_quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position": [
+        0.4,
+        0.0,
+        0.101
+      ],
+      "quaternion": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "support_geom": "table",
+      "source_samples": 3,
+      "interpolated_boundary_samples": 0,
+      "translation_correction_m": 0.099
+    }
+  ],
+  "object_projection_budget_passed": true,
+  "task_projection_budget_passed": true,
+  "max_object_lift_m": 0.0,
+  "max_task_lift_m": 0.0,
+  "object_projection_failed_frames": [],
+  "task_projection_failed_frames": [],
+  "source_observations_modified": false,
+  "upright_carry_prior": false,
+  "planning_priors": [
+    "object stationary before lift and after set-down",
+    "upright object on declared horizontal support",
+    "positive object clearance during labelled airborne interval",
+    "idle task poses held or connected through unobserved hand intervals",
+    "smoothed upward geometric clearance correction"
+  ],
+  "dynamics_steps": 0
+}

@@ -1,0 +1,25 @@
+{
+  "threads": 4,
+  "segmentation": {
+    "labels": [
+      "person",
+      "refrigerator"
+    ],
+    "registration_exclude": [
+      "person",
+      "refrigerator"
+    ],
+    "fusion_exclude": [
+      "person",
+      "refrigerator"
+    ],
+    "hard_exclude": [
+      "person",
+      "refrigerator"
+    ],
+    "fusion_keep": [],
+    "dilation_px": 4,
+    "checkpoint": "../../../models/sam2/sam2.1_hiera_tiny.pt",
+    "prompts": "photo-prompts.json"
+  }
+}

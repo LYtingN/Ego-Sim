@@ -1,14 +1,2 @@
-# Supplemental hand-inference dependencies, not a standalone environment lock.
-# Install in an isolated environment after the pinned EgoHSI3R upstream requirements.
-# See docs/installation.md; do not upgrade a shared mjlab runtime in place.
-numpy==1.26.4
-pandas==2.2.3
-roma==1.6.1
-ultralytics==8.1.34
-thop==0.1.1.post2209072238
-ipdb==0.13.13
-natsort==8.4.0
-pytz==2026.6
-seaborn==0.13.2
-py-cpuinfo==9.0.0
-dill==0.4.1
+# From the repository root, after matching Torch/TorchVision; see docs/installation.md.
+-e .[motion]

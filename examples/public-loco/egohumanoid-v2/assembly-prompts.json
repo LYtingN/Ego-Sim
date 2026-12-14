@@ -1,0 +1,171 @@
+{
+  "image_size": [
+    768,
+    432
+  ],
+  "image_sha256": [
+    "ca7e6d9bba517f22c392eba21b736415d258498f8b40f095a4783036d1ef8981",
+    "7813ca76ca2d62de7e5dfb94e3a1204589a62bf8bb35cbb4932691832d80a0f5"
+  ],
+  "views": [
+    {
+      "instances": [
+        {
+          "id": "cabinet",
+          "box": [
+            314,
+            29,
+            631,
+            71
+          ],
+          "points": [
+            [
+              440,
+              48
+            ],
+            [
+              440,
+              200
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ],
+          "clip_box": [
+            310,
+            26,
+            635,
+            71
+          ]
+        },
+        {
+          "id": "door",
+          "box": [
+            314,
+            65,
+            631,
+            432
+          ],
+          "points": [
+            [
+              450,
+              200
+            ],
+            [
+              450,
+              45
+            ]
+          ],
+          "labels": [
+            1,
+            0
+          ]
+        },
+        {
+          "id": "left-hand",
+          "box": [
+            60,
+            291,
+            195,
+            432
+          ]
+        },
+        {
+          "id": "right-hand",
+          "box": [
+            630,
+            280,
+            768,
+            432
+          ]
+        }
+      ]
+    },
+    {
+      "instances": [
+        {
+          "id": "cabinet",
+          "box": [
+            380,
+            0,
+            616,
+            334
+          ],
+          "points": [
+            [
+              410,
+              150
+            ],
+            [
+              420,
+              305
+            ],
+            [
+              525,
+              31
+            ],
+            [
+              530,
+              210
+            ]
+          ],
+          "labels": [
+            1,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "door",
+          "box": [
+            451,
+            15,
+            617,
+            432
+          ],
+          "points": [
+            [
+              530,
+              180
+            ],
+            [
+              498,
+              310
+            ],
+            [
+              434,
+              175
+            ]
+          ],
+          "labels": [
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "left-hand",
+          "box": [
+            62,
+            241,
+            208,
+            432
+          ]
+        },
+        {
+          "id": "right-hand",
+          "box": [
+            620,
+            240,
+            768,
+            432
+          ]
+        }
+      ]
+    }
+  ],
+  "manual_corrections": true,
+  "method": "Reviewed exact source samples at 0 and 19.5 s; cabinet and door separated, with hand occlusion masks."
+}

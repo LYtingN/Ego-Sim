@@ -10,26 +10,48 @@ before changing reconstruction behavior.
    Preserve raw estimates, coordinate/time conventions and missing-data masks.
 3. Do not overwrite frozen runs, source snapshots or accepted evidence. Fork a
    new request and bind review feedback to the actual image and metric hashes.
-4. Test the changed contracts. Numerical or contact changes need geometric
+4. Verify the changed contracts. Numerical or contact changes need geometric
    evidence; CLI/docs changes do not require rerunning every neural model.
 5. Keep captures, checkpoints, environments, run logs and account configuration
-   out of commits. Include only redistributable synthetic fixtures in tests.
+   out of commits. Share only evidence you are authorized to distribute.
+6. Prefer direct code and shared implementations. Keep comments for non-obvious
+   geometry, invariants and provenance; put workflow explanations in docs.
 
 ## Checks
 
-The small public CI suite needs no GPU, checkpoints or private recordings:
+Run from a clean checkout in a fresh Python 3.11 environment. CI checks the
+unpacked source distribution, including test fixtures, without checkpoints,
+private recordings or a GPU. Verbose output identifies optional tests
+that need a separate runtime.
 
 ```bash
-python -m pip install -e '.[test]'
-python -m pytest -q tests/test_repository_contract.py tests/test_end_to_end.py
+work=$(mktemp -d)
+python -m pip install build
+python -m build --sdist --outdir "$work/dist"
+mkdir "$work/source"
+tar -xzf "$work"/dist/ego_sim-*.tar.gz --strip-components=1 -C "$work/source"
+diff -r --exclude=__pycache__ tests "$work/source/tests"
+cd "$work/source"
+python -m pip install -e '.[geometry,captures,robot]'
+python -m pip check
+python -m compileall -q ego_sim scripts
+python -m unittest discover -s tests -p 'test_*.py' -v
+ego-sim --help
+python -m ego_sim --help
+python -m ego_sim plan --help
+python -m ego_sim demo --help
+python -m ego_sim retarget --help
+python -m ego_sim workflow catalog
+python -m ego_sim workflow catalog --pipeline surface_contact
+python -m ego_sim workflow catalog --pipeline assembly
 ```
 
-The complete suite additionally needs the geometry/simulation/hand dependencies
-described in [installation](docs/installation.md). MANO-specific tests skip when
-the licensed asset is absent. Run it in a prepared environment:
+For geometry/simulation changes, use a prepared environment as described in
+[installation](docs/installation.md). Verify an existing bundle without editing
+its files, and compare native renders before and after the change:
 
 ```bash
-EGO_SIM_TEST_PYTHON=/path/to/prepared/bin/python bash scripts/test.sh
+python -m ego_sim demo status /path/to/demo
 ```
 
 For a reconstruction change, attach the scoped request, numeric checks and native

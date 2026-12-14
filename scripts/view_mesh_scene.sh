@@ -17,9 +17,9 @@ scene_python="${MJLAB_PYTHON:-}"
 if [[ -z "$scene_python" ]]; then
   if [[ -x "$scene_repo_root/.venv-sim/bin/python" ]]; then
     scene_python="$scene_repo_root/.venv-sim/bin/python"
-  elif [[ -x "$scene_repo_root/../Ego-Humanoid/.venv/bin/python" ]]; then
+  elif [[ -x "$scene_repo_root/../Ego-Joint-QGF/.venv/bin/python" ]]; then
     # Compatibility for existing local installations; never required in a clone.
-    scene_python="$scene_repo_root/../Ego-Humanoid/.venv/bin/python"
+    scene_python="$scene_repo_root/../Ego-Joint-QGF/.venv/bin/python"
   else
     scene_python=python3
   fi
@@ -29,7 +29,7 @@ export MPLCONFIGDIR=/tmp/ego-mpl WARP_CACHE_PATH=/tmp/ego-warp
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 if [[ -f "$scene_run/gallery.json" ]]; then
   "$scene_python" -c 'import socket; s=socket.socket(); s.close()'
-  scene_args=("$scene_python" -m ego_sim.reference_gallery serve "$scene_run" --port "$scene_port")
+  scene_args=("$scene_python" -m ego_sim.viewer.gallery serve "$scene_run" --port "$scene_port")
   if [[ -n "$scene_episode" ]]; then scene_args+=(--episode "$scene_episode"); fi
   exec "${scene_args[@]}"
 fi
@@ -49,4 +49,4 @@ PY
 fi
 # Fail before loading the model if this terminal cannot create local sockets.
 "$scene_python" -c 'import socket; s=socket.socket(); s.close()'
-exec "$scene_python" -m ego_sim.replay "$scene_run" --port "$scene_port" --paused --open
+exec "$scene_python" -m ego_sim.viewer.replay "$scene_run" --port "$scene_port" --paused --open
