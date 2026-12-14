@@ -49,7 +49,7 @@ def score(root):
         ]:
             metrics[stage] = dict(zip(["median", "p90"], np.percentile(values, [50, 90], axis=0).tolist(), strict=True))
         result["episodes"][name] = dict(**metrics, frames=len(truth), sha256=sha256(prediction))
-        print(name, metrics)
+        print(name, "[translation mm, rotation degrees]", metrics)
     write_json(root / "errors.json", dict(result, units=["mm", "degrees"]))
     print("Scoped acceptance:", result["accepted"], "Replay:", root / "demo/index.html")
 
