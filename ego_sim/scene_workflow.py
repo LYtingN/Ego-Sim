@@ -1,24 +1,26 @@
 """Versioned scene operations with frozen evidence, dependencies and scoped review."""
 
 import argparse
-from contextlib import contextmanager
-from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
 
 from ego_sim.io import (
     EPISODE_REFERENCES,
     clone_episode,
-    write_json_atomic as write_json,
     read_json,
     sha256,
     validate_video_splits,
+)
+from ego_sim.io import (
+    write_json_atomic as write_json,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -167,13 +169,19 @@ HAND_CATALOG = {
         "depends": ["hand.reconstruct"],
         "runtime": "vision_python",
         "settings": ["baseline_scene"],
-        "purpose": "Export named full-hand joints, local rotations and world quaternions without replacing scene or object motion.",
+        "purpose": (
+            "Export named full-hand joints, local rotations and "
+            "world quaternions without replacing scene or object "
+            "motion."
+        ),
     },
     "hand.review": {
         "depends": ["hand.reconstruct", "hand.export"],
         "runtime": "sim_python",
         "settings": ["hand_motion"],
-        "purpose": "Inspect native hand rendering and video projection; verify rotations, wrist and scene preservation.",
+        "purpose": (
+            "Inspect native hand rendering and video projection; verify rotations, wrist and scene preservation."
+        ),
     },
 }
 INTERACTION_CATALOG = {
@@ -181,7 +189,9 @@ INTERACTION_CATALOG = {
         "depends": [],
         "runtime": "sim_python",
         "settings": ["baseline_scene", "videos", "contact_audit"],
-        "purpose": "Measure source-reviewed hand/object contact on compiled geometry; no trajectory edits or grasp acceptance.",
+        "purpose": (
+            "Measure source-reviewed hand/object contact on compiled geometry; no trajectory edits or grasp acceptance."
+        ),
     },
 }
 EVENT_CATALOG = {
@@ -203,13 +213,18 @@ SURFACE_CONTACT_CATALOG = {
         "depends": ["surface_contact.prepare"],
         "runtime": "hand_python",
         "settings": ["surface_contact", "baseline_scene"],
-        "purpose": "Optimize complete hand meshes and bounded object motion on a dense temporal grid; retain raw observations.",
+        "purpose": (
+            "Optimize complete hand meshes and bounded object motion on a dense temporal grid; retain raw observations."
+        ),
     },
     "surface_contact.review": {
         "depends": ["surface_contact.prepare", "surface_contact.fit"],
         "runtime": "hand_python",
         "settings": ["surface_contact"],
-        "purpose": "Independently inspect dense mesh contact, penetration, slip and held-out image evidence with native renders.",
+        "purpose": (
+            "Independently inspect dense mesh contact, penetration,"
+            " slip and held-out image evidence with native renders."
+        ),
     },
 }
 CAMERA_AUDIT_CATALOG = {
@@ -225,7 +240,9 @@ SUPPORT_AUDIT_CATALOG = {
         "depends": [],
         "runtime": "sim_python",
         "settings": ["baseline_scene", "videos", "support_audit"],
-        "purpose": "Audit exact initial reference poses under free gravity and declared static supports; no pose edits.",
+        "purpose": (
+            "Audit exact initial reference poses under free gravity and declared static supports; no pose edits."
+        ),
     },
 }
 DIAGNOSTIC_PIPELINES = {
@@ -241,7 +258,9 @@ TRAJECTORY_CATALOG = {
         "depends": [],
         "runtime": "vision_python",
         "settings": ["task_trajectory", "baseline_scene"],
-        "purpose": "Build smooth task-space grasp trajectories, preserving source hands/can and missing support; no robot.",
+        "purpose": (
+            "Build smooth task-space grasp trajectories, preserving source hands/can and missing support; no robot."
+        ),
     },
     "trajectory.review": {
         "depends": ["trajectory.fit"],
@@ -255,7 +274,11 @@ TRAJECTORY_AUDIT_CATALOG = {
         "depends": [],
         "runtime": "sim_python",
         "settings": ["trajectory_audit", "baseline_scene"],
-        "purpose": "Audit derived wrist motion against native scene geometry and speed limits without modifying or accepting a scene.",
+        "purpose": (
+            "Audit derived wrist motion against native scene "
+            "geometry and speed limits without modifying or "
+            "accepting a scene."
+        ),
     },
 }
 ASSEMBLY_CATALOG = {
@@ -263,13 +286,21 @@ ASSEMBLY_CATALOG = {
         "depends": [],
         "runtime": "vision_python",
         "settings": ["assembly", "baseline_scene", "videos"],
-        "purpose": "Build local assets from parts, meshes or multiview silhouettes and texture, with separate convex colliders.",
+        "purpose": (
+            "Build local assets from parts, meshes or multiview "
+            "silhouettes and texture, with separate convex "
+            "colliders."
+        ),
     },
     "scene.assemble": {
         "depends": ["assets.build"],
         "runtime": "vision_python",
         "settings": ["assembly", "baseline_scene", "videos"],
-        "purpose": "Assemble explicit task assets; retain observed geometry and trajectories separately from completion priors.",
+        "purpose": (
+            "Assemble explicit task assets; retain observed "
+            "geometry and trajectories separately from completion "
+            "priors."
+        ),
     },
     "assembly.review": {
         "depends": ["scene.assemble"],
@@ -297,7 +328,9 @@ SCAN_CATALOG = {
         "depends": [],
         "runtime": "vision_python",
         "settings": ["scan_registration", "baseline_scene"],
-        "purpose": "Fit a rigid scan-to-recording transform from observed points; keep references and collisions unchanged.",
+        "purpose": (
+            "Fit a rigid scan-to-recording transform from observed points; keep references and collisions unchanged."
+        ),
     },
     "scan.review": {
         "depends": ["scan.register"],
@@ -366,7 +399,7 @@ def catalog_for(state):
 
 
 def now():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def digest(value):
@@ -438,7 +471,9 @@ def normalize_request(path, cfg=None):
     cfg = read_json(path) if cfg is None else cfg
     if cfg.get("retired"):
         raise ValueError(
-            "Historical request retired. Create a fresh request with available inputs; use the replacement demo for playback."
+            "Historical request retired. Create a fresh request "
+            "with available inputs; use the replacement demo for "
+            "playback."
         )
     if cfg.get("schema") != "ego_sim.scene_workflow.v1":
         raise ValueError("Expected ego_sim.scene_workflow.v1")
@@ -643,7 +678,9 @@ def normalize_request(path, cfg=None):
                 or set(guidance.get("evaluation_source_frames", {})) != set(names)
             ):
                 raise ValueError(
-                    "Visual guidance requires untouched anchors, preprocessing, silhouette gate and evaluation frame IDs"
+                    "Visual guidance requires untouched anchors, "
+                    "preprocessing, silhouette gate and evaluation frame "
+                    "IDs"
                 )
             if guidance.get("support_fit", "untouched") not in ("untouched", "static_interval"):
                 raise ValueError("Unknown support fitting interval")
@@ -695,7 +732,7 @@ def normalize_request(path, cfg=None):
             raise ValueError("Cached full hands require an explicit geometric contact prior")
         if settings.get("preserve_grasp_center") or settings.get("initialization") == "source":
             ids = settings["grasp_center_joints"]
-            if len(ids) < 2 or len(ids) != len(set(ids)) or any(type(i) != int or not 0 <= i < 21 for i in ids):
+            if len(ids) < 2 or len(ids) != len(set(ids)) or any(type(i) is not int or not 0 <= i < 21 for i in ids):
                 raise ValueError("Declare distinct grasp-centre joint indices")
             if settings.get("preserve_grasp_center") and not 0 < settings["gates"]["grasp_center_error_m"] <= 0.001:
                 raise ValueError("Grasp-centre preservation requires a submillimetre gate")
@@ -725,7 +762,9 @@ def normalize_request(path, cfg=None):
         cfg["object_refinement"]["evidence_run"] = resolve(cfg["object_refinement"]["evidence_run"])
     if not cfg.get("baseline_scene") or (photo_required and not cfg.get("photo_reference")):
         raise ValueError(
-            "This fusion recipe requires an initial photo reference and an exported baseline; run the photo workflow first"
+            "This fusion recipe requires an initial photo "
+            "reference and an exported baseline; run the photo "
+            "workflow first"
         )
     labels = set(cfg.get("segmentation", {}).get("labels", []))
     for name in ["registration_exclude", "fusion_exclude", "fusion_keep", "hard_exclude"]:
@@ -879,7 +918,7 @@ def source_inputs(cfg):
         settings = cfg["rigid_motion"]
         cached = settings.get("cached_observations")
         if settings.get("pose_fitter") == "foundationpose":
-            from ego_sim.motion.pose_initialization import support_files, foundationpose_binding
+            from ego_sim.motion.pose_initialization import foundationpose_binding, support_files
 
             paths.update(support_files(cfg))
             paths.add(Path(settings["depth"]["checkpoint"]))
@@ -1327,7 +1366,11 @@ def inspect(run, check_hashes=True, owns_lock=False):
                     evidence=str(evidence),
                     evidence_sha256=sha256(evidence),
                     episodes=[dict(id=r["id"], reason=r.get("reason", "registration_failed")) for r in episodes],
-                    action="Inspect camera and scale diagnostics; retain localized observations and fork with sufficient motion evidence.",
+                    action=(
+                        "Inspect camera and scale diagnostics; retain "
+                        "localized observations and fork with sufficient "
+                        "motion evidence."
+                    ),
                 )
             )
             ready = [op for op in ready if op != "motion.export"]
@@ -1729,7 +1772,11 @@ def diagnose(run):
                                     rms_px=view["rms_px"],
                                     evidence=str(scene),
                                     evidence_sha256=sha256(scene),
-                                    action="Inspect source-pixel residuals and native images. Check camera, geometry and hinge constraints; do not relax limits to conceal a mismatch.",
+                                    action=(
+                                        "Inspect source-pixel residuals and native images. "
+                                        "Check camera, geometry and hinge constraints; do not "
+                                        "relax limits to conceal a mismatch."
+                                    ),
                                 )
                             )
         last = list(catalog_for(state))[-1]
@@ -1742,7 +1789,10 @@ def diagnose(run):
             issues.append(
                 dict(
                     code="independent_validation_missing",
-                    action="Continue candidate stages; obtain a separate source recording before accepting the reconstruction.",
+                    action=(
+                        "Continue candidate stages; obtain a separate source "
+                        "recording before accepting the reconstruction."
+                    ),
                 )
             )
         for item in (evidence or {}).get("observation_coverage", {}).get("missing", []):
@@ -1750,7 +1800,11 @@ def diagnose(run):
                 dict(
                     code="instance_unchecked",
                     **item,
-                    action="Inspect this participant in the source frames, add its observation mask, then fit and render the asset in a fork.",
+                    action=(
+                        "Inspect this participant in the source frames, add "
+                        "its observation mask, then fit and render the asset "
+                        "in a fork."
+                    ),
                 )
             )
         for item in (evidence or {}).get("instance_comparisons", []):
@@ -1765,7 +1819,10 @@ def diagnose(run):
                         min_iou=item["min_iou"],
                         evidence=str(run / record["output"] / item["comparison"]),
                         comparison_sha256=item["comparison_sha256"],
-                        action="Inspect source-camera shape, placement and occlusion; revise the responsible asset or reference in a fork.",
+                        action=(
+                            "Inspect source-camera shape, placement and occlusion; "
+                            "revise the responsible asset or reference in a fork."
+                        ),
                     )
                 )
         return dict(
@@ -1796,7 +1853,11 @@ def diagnose(run):
                     code="undetected_labels",
                     labels=absent,
                     evidence="masks.segment/masks.json",
-                    action="Inspect source crops and masks. A missing detection is not proof an object is absent; revise labels or use a closer observation.",
+                    action=(
+                        "Inspect source crops and masks. A missing detection "
+                        "is not proof an object is absent; revise labels or "
+                        "use a closer observation."
+                    ),
                 )
             )
         overlap = sum(masks.get("retained_overlap_pixels", []))
@@ -1806,7 +1867,11 @@ def diagnose(run):
                     code="nested_mask_overlap",
                     pixels=overlap,
                     evidence="masks.segment/masks.json",
-                    action="Review fusion_keep versus hard_exclude against raw images; retained static instances currently override furniture masks.",
+                    action=(
+                        "Review fusion_keep versus hard_exclude against raw "
+                        "images; retained static instances currently override "
+                        "furniture masks."
+                    ),
                 )
             )
     cameras = result("camera.register", "registration.json")
@@ -1818,7 +1883,11 @@ def diagnose(run):
                     code="unregistered_views",
                     samples=rejected,
                     evidence="camera.register/registration.json",
-                    action="Inspect static feature overlap, dynamic masks, camera model and timestamps; add overlapping views if evidence is insufficient.",
+                    action=(
+                        "Inspect static feature overlap, dynamic masks, camera "
+                        "model and timestamps; add overlapping views if "
+                        "evidence is insufficient."
+                    ),
                 )
             )
     review = result("scene.review", "review.json")
@@ -1830,7 +1899,11 @@ def diagnose(run):
             dict(
                 code="independent_validation_missing",
                 evidence="scene.review/review.json",
-                action="Inspect the candidate; acceptance requires two fitting recordings and a separate validation recording.",
+                action=(
+                    "Inspect the candidate; acceptance requires two "
+                    "fitting recordings and a separate validation "
+                    "recording."
+                ),
             )
         )
     if review and review.get("validation_views", 0) and not review["automatic_gates_passed"]:
@@ -1838,7 +1911,11 @@ def diagnose(run):
             dict(
                 code="native_regression",
                 evidence="scene.review/review.json",
-                action="Keep the baseline. Inspect failed held-out views and revise mask/registration/fusion settings in a fork; do not loosen gates to conceal a regression.",
+                action=(
+                    "Keep the baseline. Inspect failed held-out views and "
+                    "revise mask/registration/fusion settings in a fork; "
+                    "do not loosen gates to conceal a regression."
+                ),
             )
         )
     unresolved = [name for name, achieved in state["delivery_claims"].items() if not achieved]

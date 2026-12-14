@@ -1,17 +1,17 @@
 """Versioned, resumable per-video camera/MANO inference and wrist decoding."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import fcntl
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
-
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 
 from ego_sim import ROOT
+from ego_sim.io import read_json, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def infer(request, output):

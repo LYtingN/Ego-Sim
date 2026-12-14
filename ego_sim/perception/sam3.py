@@ -6,7 +6,8 @@ import numpy as np
 from PIL import Image
 from scipy.optimize import linear_sum_assignment
 
-from ego_sim.io import read_npz, sha256, write_json_atomic as write_json
+from ego_sim.io import read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def numpy(value):
@@ -23,8 +24,8 @@ class ImagePredictor:
     """Keep source-pixel SAM point/box semantics for existing occlusion callers."""
 
     def __init__(self, checkpoint, device, threshold=0.25):
-        from sam3.model_builder import build_sam3_image_model
         from sam3.model.sam3_image_processor import Sam3Processor
+        from sam3.model_builder import build_sam3_image_model
 
         if not Path(checkpoint).is_file():
             raise FileNotFoundError("SAM 3 requires a local checkpoint; download it before inference")
@@ -88,8 +89,8 @@ def detect(folder, output, labels, threshold, checkpoint, device):
                 b = np.array([(np.array(v["box"][:2]) + v["box"][2:]) / 2 for _, v in old])
                 cost = np.linalg.norm((a[:, None] - b[None]) / image.size, axis=-1)
                 rows, cols = linear_sum_assignment(cost)
-                assignments = {int(r): old[c][0] for r, c in zip(rows, cols) if cost[r, c] < 0.6}
-            for j, (mask, box, score) in enumerate(zip(found, boxes, scores)):
+                assignments = {int(r): old[c][0] for r, c in zip(rows, cols, strict=False) if cost[r, c] < 0.6}
+            for j, (mask, box, score) in enumerate(zip(found, boxes, scores, strict=False)):
                 identity = assignments.get(j)
                 if identity is None:
                     identity = f"{label}_{serial}"

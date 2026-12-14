@@ -50,7 +50,7 @@ def object_track(rows, times, radius, height, max_gap):
         state,
         {
             "source_keyframes": len(key),
-            "state_counts": {str(k): int(v) for k, v in zip(*np.unique(state, return_counts=True))},
+            "state_counts": {str(k): int(v) for k, v in zip(*np.unique(state, return_counts=True), strict=False)},
             "maximum_interpolation_gap_s": max_gap,
             "maximum_nonpenetration_lift": float(lifts.max(initial=0)),
             "stationary_inference_is_observation": False,
@@ -69,7 +69,7 @@ def filter_positions(times, positions, query, max_gap=0.65, sigma=0.1, max_speed
     valid = np.isfinite(raw).all(-1)
     rejected = np.zeros(len(times), bool)
     ids = np.flatnonzero(valid)
-    for left, middle, right in zip(ids[:-2], ids[1:-1], ids[2:]):
+    for left, middle, right in zip(ids[:-2], ids[1:-1], ids[2:], strict=False):
         if times[right] - times[left] > 2 * max_gap:
             continue
         speeds = [

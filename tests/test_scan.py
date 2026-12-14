@@ -1,7 +1,7 @@
 import importlib.util
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -94,7 +94,7 @@ class ScanTests(unittest.TestCase):
             )
 
     def test_capture_pixels_are_frozen_workflow_inputs(self):
-        from ego_sim.scene_workflow import source_inputs, normalize_request
+        from ego_sim.scene_workflow import normalize_request, source_inputs
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

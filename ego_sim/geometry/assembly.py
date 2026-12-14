@@ -9,7 +9,7 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 from ego_sim.geometry.parametric import build
-from ego_sim.io import clone_episode, replace_episode, read_json, read_npz, sha256, write_json
+from ego_sim.io import clone_episode, read_json, read_npz, replace_episode, sha256, write_json
 from ego_sim.motion.filtering import pose_interpolation
 
 
@@ -58,7 +58,7 @@ def landmark_views(landmarks, folder, episode, model, registered=None):
         if "view" in row:
             index = row["view"]
             view = (registered or {}).get(index)
-            if type(index) != int or view is None or not view["accepted"] or view["split"] != "fit":
+            if type(index) is not int or view is None or not view["accepted"] or view["split"] != "fit":
                 raise ValueError("Pose fitting requires an accepted fitting view from assembly.camera_run")
             image = view["image"]
             K = camera_matrix(view["K"])
@@ -164,12 +164,17 @@ def fit_pose(landmarks, folder, episode, model, registered=None):
         views=rows,
         dimensions_optimized=False,
         cameras_changed=False,
-        scope="Fit residuals in source pixels; declared dimensions and unseen surfaces remain priors; no independent acceptance",
+        scope=(
+            "Fit residuals in source pixels; declared dimensions "
+            "and unseen surfaces remain priors; no independent "
+            "acceptance"
+        ),
     )
 
 
 def fit_hinge(landmarks, hinge, folder, episode, model):
     from scipy.optimize import least_squares
+
     from ego_sim.motion.playback import hinge_poses
 
     rows = []
@@ -179,13 +184,13 @@ def fit_hinge(landmarks, hinge, folder, episode, model):
         if np.max(np.linalg.norm(np.cross(o["points"] - hinge["pivot"], hinge["axis"]), axis=1)) < 1e-6:
             raise ValueError("Hinge landmarks must include points away from the axis")
 
-        def project(angle):
+        def project(angle, *, o=o):
             T = hinge_poses(hinge, angle)[0]
             xyz = o["points"] @ T[:3, :3].T + T[:3, 3]
             q = (xyz - o["C"][:3, 3]) @ o["C"][:3, :3] @ o["K"].T
             return q[:, :2] / np.maximum(q[:, 2:], 1e-6), q[:, 2]
 
-        def residual(angle):
+        def residual(angle, *, o=o):
             return (project(angle)[0] - o["pixels"]).ravel()
 
         seeds = [a for a in np.linspace(*limits, 33) if np.all(project(a)[1] > 1e-6)]
@@ -359,7 +364,7 @@ def assemble(request, output, asset_build=None):
         data = read_npz(src / "episode.npz")
         layout = settings["episodes"][identity]
 
-        def placed(item):
+        def placed(item, *, data=data, identity=identity, layout=layout, model=model, src=src):
             asset = definitions[item["asset"]]
             if item.get("pose_landmarks"):
                 if any(k in item for k in ["pose", "image_placement", "keyframes"]):
@@ -569,7 +574,11 @@ def review(request, assembled, output):
             instance_comparisons=comparisons,
             visual_review_required=True,
             unavailable_episodes=read_json(scene / "parameters.json").get("unavailable_episodes", []),
-            scope="Native reference rendering and declared instance-mask checks; unobserved geometry and grasp dynamics are not validated.",
+            scope=(
+                "Native reference rendering and declared instance-mask "
+                "checks; unobserved geometry and grasp dynamics are "
+                "not validated."
+            ),
             delivery_claims=dict(task_scene_assembly=True, metric_scale=False, dynamic_grasp=False),
         ),
     )

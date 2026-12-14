@@ -72,11 +72,15 @@ def colored_surface(vertices, faces, colors):
 def gaussian_asset(path, transform):
     from plyfile import PlyData
     from scipy.special import expit
+
     from ego_sim.viewer.splats import validate_asset
 
     v = PlyData.read(str(path))["vertex"]
     transform = rigid(transform)
-    column = lambda names: np.column_stack([v[name] for name in names])
+
+    def column(names):
+        return np.column_stack([v[name] for name in names])
+
     if any(k.startswith("f_rest_") for k in v.data.dtype.names):
         raise ValueError("View-dependent scan SH import is not implemented")
     q = column([f"rot_{i}" for i in range(4)])
@@ -218,7 +222,11 @@ def register(request, output):
             params,
             episodes=episodes,
             geometry_available=True,
-            scope="Rigidly registered scan appearance and supplied camera/hand observations; no object or contact reconstruction",
+            scope=(
+                "Rigidly registered scan appearance and supplied "
+                "camera/hand observations; no object or contact "
+                "reconstruction"
+            ),
         ),
     )
     report = dict(
@@ -236,7 +244,11 @@ def register(request, output):
         reference_trajectories_changed=False,
         collision_geometry_changed=False,
         source_sha256={s[k]: sha256(s[k]) for k in ["mesh", "point_cloud", "gaussians"] if s.get(k)},
-        scope="Rigid geometric alignment; spatial holdout is not an independent recording; decimated visual mesh is not collision geometry",
+        scope=(
+            "Rigid geometric alignment; spatial holdout is not an "
+            "independent recording; decimated visual mesh is not "
+            "collision geometry"
+        ),
     )
     write_json(output / "registration.json", report)
     print(metrics, flush=True)
@@ -299,7 +311,10 @@ def review(request, registered, output):
                         metric=metric,
                         value=value,
                         bound=limit,
-                        action="Inspect geometric overlap and source-camera comparisons; do not relax limits to hide mismatch.",
+                        action=(
+                            "Inspect geometric overlap and source-camera "
+                            "comparisons; do not relax limits to hide mismatch."
+                        ),
                     )
                 )
     write_json(

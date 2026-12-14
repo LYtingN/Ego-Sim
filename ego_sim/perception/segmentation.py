@@ -3,12 +3,11 @@
 import argparse
 import json
 from pathlib import Path
-import numpy as np
-from PIL import Image
-from scipy.optimize import linear_sum_assignment
-import cv2
-from PIL import ImageDraw
 
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.optimize import linear_sum_assignment
 
 DEFAULT_LABELS = ("cup", "bottle", "plate", "bowl", "box", "tool", "hand", "arm", "person")
 BACKENDS = ("grounded_sam2", "sam3")
@@ -78,8 +77,8 @@ def detect(
     if backend != "grounded_sam2":
         raise ValueError("Unknown segmentation backend: " + str(backend))
     import torch
-    from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection
     from torchvision.ops import batched_nms
+    from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
 
     torch.set_num_threads(8)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -122,7 +121,7 @@ def detect(
                 )[0]
                 names = result.get("text_labels", result.get("labels", []))
                 detections = []
-                for name, box, score in zip(names, result["boxes"], result["scores"]):
+                for name, box, score in zip(names, result["boxes"], result["scores"], strict=False):
                     category = grounded_category(name, labels)
                     if category is not None:
                         detections.append(
@@ -150,7 +149,7 @@ def detect(
                     b = np.array([(np.array(v["box"][:2]) + v["box"][2:]) / 2 for _, v in old])
                     cost = np.linalg.norm((a[:, None] - b[None]) / np.array(image.size), axis=-1)
                     rows, cols = linear_sum_assignment(cost)
-                    assignments = {int(r): old[c][0] for r, c in zip(rows, cols) if cost[r, c] < 0.6}
+                    assignments = {int(r): old[c][0] for r, c in zip(rows, cols, strict=False) if cost[r, c] < 0.6}
                 for j, detection in enumerate(objects):
                     identity = assignments.get(j)
                     if identity is None:
@@ -312,7 +311,7 @@ def segment(folder, prompts, checkpoint, threads=8, *, backend="grounded_sam2", 
     np.savez_compressed(folder / "instance_masks.npz", masks=np.stack(instance_masks), ids=np.asarray(instance_ids))
     mask_files = []
     (folder / "masks").mkdir(exist_ok=True)
-    for path, row in zip(paths, instance_masks):
+    for path, row in zip(paths, instance_masks, strict=False):
         files = {}
         for j, identity in enumerate(instance_ids):
             target = folder / "masks" / f"{path.stem}-{j:03d}.png"

@@ -1,7 +1,7 @@
 """Fit camera SE(3) and optional shared focal length with fixed geometry and independent holdouts."""
 
-from pathlib import Path
 import time
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares
@@ -9,7 +9,7 @@ from scipy.sparse import lil_matrix
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import read_json, sha256, read_npz
+from ego_sim.io import read_json, read_npz, sha256
 
 
 def photo_sources(settings):
@@ -98,9 +98,9 @@ def poses(seed, free, x):
 
 def fit(seed, anchor_valid, pairs, photos, settings, table_terms, intrinsics=None):
     from ego_sim.geometry.camera_consistency import signed_errors, support_visibility
-    from ego_sim.validation.camera import fundamental
+    from ego_sim.geometry.camera_model import feasible_pose_scale, observation_intrinsics, shared_intrinsics
     from ego_sim.geometry.support_registration import static_residual
-    from ego_sim.geometry.camera_model import shared_intrinsics, observation_intrinsics, feasible_pose_scale
+    from ego_sim.validation.camera import fundamental
 
     shared = settings.get("shared_focal")
     calibrating = bool(shared)

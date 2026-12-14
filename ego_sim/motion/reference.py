@@ -7,8 +7,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ego_sim.io import read_json, read_npz, sha256
-from ego_sim.motion.playback import SurfaceContactPlayback, TaskPlayback, linear_at, target_actor, fixed_target
-
+from ego_sim.motion.playback import SurfaceContactPlayback, TaskPlayback, fixed_target, linear_at, target_actor
 
 ROLES = {"task_trajectory": "task-trajectory.npz", "surface_contact": "hand-object-trajectory.npz"}
 CONVENTION = dict(schema="ego_sim.reference.v1", coordinate_frame="scene_world", units="m", time_axis="source_seconds")

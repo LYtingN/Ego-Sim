@@ -1,14 +1,14 @@
 import importlib.util
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
-from ego_sim.geometry.appearance import surface_gaussians, supported_gaussians, depth_gaussians, reconstructs
-from ego_sim.io import write_json, clone_config
-from ego_sim.viewer.splats import validate_asset, SceneAppearance
+from ego_sim.geometry.appearance import depth_gaussians, reconstructs, supported_gaussians, surface_gaussians
+from ego_sim.io import clone_config, write_json
+from ego_sim.viewer.splats import SceneAppearance, validate_asset
 
 
 class AppearanceTests(unittest.TestCase):
@@ -70,7 +70,9 @@ class AppearanceTests(unittest.TestCase):
         self.assertTrue(np.isfinite(history[-1]["loss"]))
 
     def test_importable_cpu_runtime_cannot_claim_gaussian_readiness(self):
-        import json, subprocess
+        import json
+        import subprocess
+
         from ego_sim.workflow.runtime import probe
 
         reply = "EGO_RUNTIME_JSON=" + json.dumps(dict(imports={"gsplat": dict(ok=True)}, cuda_available=False))
@@ -125,7 +127,7 @@ class AppearanceTests(unittest.TestCase):
             )
 
     def test_single_recording_cannot_accept_appearance_despite_a_forged_pass(self):
-        from ego_sim.scene_workflow import normalize_request, submit_component_review, APPEARANCE_CATALOG
+        from ego_sim.scene_workflow import APPEARANCE_CATALOG, normalize_request, submit_component_review
 
         cfg = dict(
             schema="ego_sim.scene_workflow.v1",
@@ -172,6 +174,7 @@ class AppearanceTests(unittest.TestCase):
         if not torch.cuda.is_available():
             self.skipTest("CUDA Gaussian runtime required")
         import mujoco
+
         from ego_sim.viewer.splats import GaussianAppearance
 
         spec = mujoco.MjSpec()

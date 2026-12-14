@@ -2,17 +2,17 @@
 
 import argparse
 import json
-from pathlib import Path
 import shutil
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import read_json, write_json, write_json_atomic, sha256, read_npz
-from ego_sim.motion.playback import linear_at, rotations_at, target_actor, actor_poses, fixed_target, fixed_target_poses
+from ego_sim.io import read_json, read_npz, sha256, write_json, write_json_atomic
+from ego_sim.motion.playback import actor_poses, fixed_target, fixed_target_poses, linear_at, rotations_at, target_actor
 
 
 def source_files(cfg):
@@ -62,7 +62,7 @@ def compatible_review_cache(previous, current):
 
 def reuse_for_review(cfg, operation, output):
     """Recheck the exact frozen candidate; this does not run the new fitter."""
-    from ego_sim.scene_workflow import inspect, current_step, file_hashes
+    from ego_sim.scene_workflow import current_step, file_hashes, inspect
 
     root = Path(cfg["surface_contact"]["review_existing_run"])
     if not compatible_review_cache(read_json(root / "request.json"), cfg):
@@ -109,7 +109,10 @@ def contact_times(begin, end, rate, source_times=None):
     if source_times is not None:
         source_times = np.asarray(source_times)
         anchors = np.unique(np.r_[begin, source_times[(source_times > begin) & (source_times < end)], end])
-    segments = [np.linspace(a, b, int(np.ceil((b - a) * rate)) + 1)[:-1] for a, b in zip(anchors[:-1], anchors[1:])]
+    segments = [
+        np.linspace(a, b, int(np.ceil((b - a) * rate)) + 1)[:-1]
+        for a, b in zip(anchors[:-1], anchors[1:], strict=False)
+    ]
     return np.r_[np.concatenate(segments), end]
 
 
@@ -169,7 +172,9 @@ def initial_reference(folder, data, hand, event, video, settings):
         groups = np.split(missing, np.flatnonzero(np.diff(missing) > 1) + 1)
         gaps = [(float(t[g[0]]), float(t[g[-1]])) for g in groups]
         raise ValueError(
-            f"Contact initialization lacks hand/object pose support at source intervals {gaps}; repair upstream coverage"
+            "Contact initialization lacks hand/object "
+            f"pose support at source intervals {gaps};"
+            " repair upstream coverage"
         )
     return t, task
 
@@ -196,7 +201,10 @@ def check_inputs(cfg):
                     dict(
                         episode=identity,
                         code="missing_contact_object",
-                        action="Recover the task object geometry and motion; a parked viewer body is not a contact surface.",
+                        action=(
+                            "Recover the task object geometry and motion; a parked "
+                            "viewer body is not a contact surface."
+                        ),
                     )
                 )
             data = read_npz(folder / "episode.npz")
@@ -213,7 +221,11 @@ def check_inputs(cfg):
                     dict(
                         episode=identity,
                         code="contact_interval_unobserved",
-                        action="Review synchronized source frames and declare a certain contact interval overlapping the requested repair window.",
+                        action=(
+                            "Review synchronized source frames and declare a "
+                            "certain contact interval overlapping the requested "
+                            "repair window."
+                        ),
                     )
                 )
             hand_scale(hand, ["left", "right"].index(event["acting_hand"]))
@@ -231,13 +243,17 @@ def check_inputs(cfg):
         ready=bool(rows) and not issues,
         episodes=rows,
         issues=issues,
-        scope="Geometry declaration and initialization coverage only; native collision and contact quality remain unchecked",
+        scope=(
+            "Geometry declaration and initialization coverage only;"
+            " native collision and contact quality remain unchecked"
+        ),
     )
 
 
 def native_geometry(folder, prefixes, dexagent_root, target="object"):
     import mujoco
     from scipy.spatial import ConvexHull
+
     from ego_sim.viewer.simulation import RigidEpisode
 
     sys.path.insert(0, str(dexagent_root))
@@ -330,7 +346,11 @@ def native_geometry(folder, prefixes, dexagent_root, target="object"):
 
 def cached_hand_source(data, hand):
     capture = dict(
-        zip(data.get("source_capture_index", np.arange(len(data["t"]))), data.get("source_capture_t", data["t"]))
+        zip(
+            data.get("source_capture_index", np.arange(len(data["t"]))),
+            data.get("source_capture_t", data["t"]),
+            strict=False,
+        )
     )
     if any(i not in capture or abs(capture[i] - stamp) > 1e-6 for i, stamp in enumerate(hand["source_t"])):
         raise ValueError("Cached hand timestamps do not match captured RGB")
@@ -352,6 +372,7 @@ def cached_hand_source(data, hand):
 
 def prepare(request, output):
     from PIL import Image, ImageDraw
+
     from ego_sim.contact.events import source_evidence
 
     cfg = read_json(request)
@@ -407,8 +428,9 @@ def prepare(request, output):
         if s.get("orientation_prior", "planned") == "planned":
             rotations[:, 0] = task_r @ palm.swapaxes(-1, -2) @ rotations[:, 0]
         elif s["orientation_prior"] == "video":
-            import torch
             import smplx
+            import torch
+
             from ego_sim.contact.geometry import mano_world
 
             torch.set_num_threads(s["threads"])
@@ -455,6 +477,7 @@ def prepare(request, output):
         for i in range(len(obs_t)):
             if cached:
                 import cv2
+
                 from ego_sim.perception.texture import source_camera_transform
 
                 path = folder.parent / "capture/images" / f"{i:06d}.jpg"
@@ -564,21 +587,28 @@ def prepare(request, output):
 
 
 def optimize(prepared, settings):
-    import torch
     import smplx
-    from ego_sim.contact.geometry import mano_world, rotation_matrix, anchor_grasp
-    from ego_sim.contact.geometry import finger_regions
-    from ego_sim.contact.geometry import TriangleSurface, mesh_sdf, scene_penetration
-    from ego_sim.contact.geometry import capsule_contact
-    from ego_sim.motion.playback import collision_samples
+    import torch
+
+    from ego_sim.contact.geometry import (
+        TriangleSurface,
+        anchor_grasp,
+        capsule_contact,
+        finger_regions,
+        mano_world,
+        mesh_sdf,
+        rotation_matrix,
+        scene_penetration,
+    )
     from ego_sim.contact.objective import (
-        anatomical_patches,
-        opposed_anchors,
         SilhouetteObjective,
-        project,
+        anatomical_patches,
         object_image_observations,
+        opposed_anchors,
+        project,
         temporal_penalties,
     )
+    from ego_sim.motion.playback import collision_samples
 
     torch.set_num_threads(settings["threads"])
     inp = read_npz(prepared / "input.npz")
@@ -603,7 +633,10 @@ def optimize(prepared, settings):
     )
     visual_sdf = visual_surface.grid(settings["sdf_resolution"]) if visual_surface is not None else None
     device = settings.get("device", "cpu")
-    tensor = lambda x: torch.as_tensor(np.asarray(x).copy(), dtype=torch.float32, device=device)
+
+    def tensor(x):
+        return torch.as_tensor(np.asarray(x).copy(), dtype=torch.float32, device=device)
+
     layer = smplx.MANOLayer(str(Path(settings["mano"]).parent), is_rhand=True, use_pca=False).to(device).eval()
     t = inp["t"]
     n = len(t)
@@ -890,7 +923,9 @@ def optimize(prepared, settings):
         + "; not a continuous proof",
         target_instance=str(inp.get("target_instance", "object")),
         target_motion_fixed=target_path is not None,
-        contact_backend="adapted ContactOpt DiffContact capsules + exact mesh distance near contact; far-field SDF grid",
+        contact_backend=(
+            "adapted ContactOpt DiffContact capsules + exact mesh distance near contact; far-field SDF grid"
+        ),
         deepcontact_loaded=False,
         silhouette_geometry="visual mesh convex hull",
         grasp_anchors="first mesh intersections along observed thumb/finger direction",

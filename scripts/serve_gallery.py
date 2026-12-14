@@ -1,10 +1,10 @@
 """Serve a local results directory with MP4 byte-range seeking."""
 
 import argparse
+import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-import re
 
 
 class VideoHandler(SimpleHTTPRequestHandler):

@@ -41,7 +41,7 @@ def support_outline(assets, grid=0.002, bridge=0.018):
 
 def clip_near(poly, near=0.02):
     result = []
-    for a, b in zip(poly, np.roll(poly, -1, axis=0)):
+    for a, b in zip(poly, np.roll(poly, -1, axis=0), strict=False):
         if a[2] >= near:
             result.append(a)
         if (a[2] >= near) != (b[2] >= near):
@@ -231,7 +231,7 @@ def register_sequence(cameras, frames, times, assets, profile=None, protected=No
     protected = np.zeros(len(cameras), bool) if protected is None else np.asarray(protected, bool)
     if protected.shape != (len(cameras),):
         raise ValueError("Photo-anchor mask must match the camera sequence")
-    for i, (C, frame) in enumerate(zip(cameras, frames)):
+    for i, (C, frame) in enumerate(zip(cameras, frames, strict=False)):
         e = table_evidence(frame["rgb"], frame.get("pts3d_camera"), profile)
         evidence.append(e)
         K = frame["intrinsics"]

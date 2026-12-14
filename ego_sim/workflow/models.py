@@ -1,9 +1,10 @@
 """Inspect default and optional model files without importing inference libraries."""
 
-from ego_sim import ROOT
 import argparse
 import json
 from pathlib import Path
+
+from ego_sim import ROOT
 
 
 def status(config):
@@ -47,7 +48,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report = status(args.config)
     if args.runtimes:
-        from ego_sim.workflow.runtime import resolve_runtimes, probe
+        from ego_sim.workflow.runtime import probe, resolve_runtimes
 
         cfg = {"runtimes": str(args.runtimes.resolve())}
         report["runtime_check"] = probe(

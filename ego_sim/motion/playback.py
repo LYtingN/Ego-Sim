@@ -1,8 +1,10 @@
 """Prepare a common-world replay without extending unobserved object motion."""
 
 import json
+
 import numpy as np
 from scipy.spatial.transform import Rotation, Slerp
+
 from ego_sim.motion.task import PoseCurve
 
 
@@ -152,15 +154,16 @@ def extend_tracks(episode, hand, geometry, hand_scale=1.0):
     """Use saved world cameras for the full hand clip; missing box poses stay NaN."""
     times = hand["t"]
     camera = camera_at_times(geometry["t"], geometry["camera_poses"], times)
-    to_world = lambda points: (
-        np.einsum("tij,thkj->thki", camera[:, :3, :3], points * hand_scale) + camera[:, None, None, :3, 3]
-    )
+
+    def to_world(points):
+        return np.einsum("tij,thkj->thki", camera[:, :3, :3], points * hand_scale) + camera[:, None, None, :3, 3]
+
     valid = hand["valid"].astype(bool)
     hands, vertices = to_world(hand["hands_camera"]), to_world(hand["vertices_camera"])
     hands[~valid], vertices[~valid] = np.nan, np.nan
     objects = np.full((len(times), 4, 4), np.nan)
     # Match timestamps, never copy an observed prop beyond its tracked interval.
-    for t, pose in zip(episode["t"], episode["object"]):
+    for t, pose in zip(episode["t"], episode["object"], strict=False):
         i = int(np.argmin(np.abs(times - t)))
         if abs(times[i] - t) > 1e-4:
             raise ValueError("Object and hand timestamps do not match")

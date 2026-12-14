@@ -2,9 +2,9 @@
 
 import copy
 import json
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-import unittest
 
 import numpy as np
 from scipy.spatial.transform import Rotation
@@ -12,14 +12,14 @@ from scipy.spatial.transform import Rotation
 from ego_sim.motion.planning import (
     NativeClearance,
     SupportPatch,
-    anchor_samples,
     anchor_provenance,
+    anchor_samples,
     bearing_anchor,
     plan,
     project_anchor_samples,
     ray_chord_grasp,
 )
-from ego_sim.motion.task import TaskCurve, PoseCurve, event_schedule
+from ego_sim.motion.task import PoseCurve, TaskCurve, event_schedule
 
 
 def fixture():
@@ -129,7 +129,7 @@ class PlannerAnchorTests(unittest.TestCase):
         ref["camera_pos"][:] = p + rot.apply([0.025, 0, 1])
         ref["human_joints"][:] = (p + rot.apply([0.025, 0, 0.4]))[:, None, None, :]
         ids = np.flatnonzero(ref["contact_certain"])
-        for index, local in zip(ids, [[0.3, 0, 0.4], [0.025, 0, 1.5], [0.025, 0, 1.0]]):
+        for index, local in zip(ids, [[0.3, 0, 0.4], [0.025, 0, 1.5], [0.025, 0, 1.0]], strict=False):
             ref["human_joints"][index] = p[index] + rot.apply(local)
         ref["camera_valid"][ids[3]] = False
         offset, report = ray_chord_grasp(TaskCurve(ref, event, cfg), ref, cfg, geo)

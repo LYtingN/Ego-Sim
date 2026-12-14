@@ -1,9 +1,9 @@
 """Decode calibrated ADT RGB/depth/poses without inventing MANO or scene geometry."""
 
 import argparse
+import os
 from fractions import Fraction
 from importlib.metadata import version
-import os
 from pathlib import Path
 
 import numpy as np
@@ -39,16 +39,20 @@ def object_tracks(frames, objects, world, times):
 
 def object_scene(request, output):
     import trimesh
+
     from ego_sim import io
     from ego_sim.geometry import mesh
-    from ego_sim.io import clone_episode, replace_episode, EPISODE_REFERENCES
+    from ego_sim.io import EPISODE_REFERENCES, clone_episode, replace_episode
     from ego_sim.motion import filtering
     from ego_sim.perception import calibrated
-    from ego_sim.validation.hot3d import snapshot_code
     from ego_sim.validation.assembly import ignore_masks
+    from ego_sim.validation.hot3d import snapshot_code
 
     cfg = read_json(request)
-    resolve = lambda p: (request.resolve().parent / p).resolve()
+
+    def resolve(p):
+        return (request.resolve().parent / p).resolve()
+
     capture = resolve(cfg["capture"])
     base = resolve(cfg["baseline_scene"])
     identity = cfg["episode"]
@@ -99,7 +103,7 @@ def object_scene(request, output):
     if (
         len(selected) < 2
         or len(set(selected)) != len(selected)
-        or any(type(i) != int or not 0 <= i < len(frames) for i in selected)
+        or any(type(i) is not int or not 0 <= i < len(frames) for i in selected)
     ):
         raise ValueError("Select distinct supported object fitting frames")
     masks = []
@@ -193,7 +197,11 @@ def object_scene(request, output):
         dict(
             objects=rows,
             source_sha256=hashes,
-            scope="Publisher depth/pose annotations; observed surfaces only. Collision completion is a separate assembly step.",
+            scope=(
+                "Publisher depth/pose annotations; observed surfaces "
+                "only. Collision completion is a separate assembly "
+                "step."
+            ),
             reconstruction_accepted=False,
         ),
     )
@@ -210,7 +218,7 @@ def photo_selection(request, output):
     if (
         len(indices) < 2
         or len(set(indices)) != len(indices)
-        or any(type(i) != int or not 0 <= i < len(report["rows"]) for i in indices)
+        or any(type(i) is not int or not 0 <= i < len(report["rows"]) for i in indices)
     ):
         raise ValueError("Select at least two distinct available capture frames")
     excluded = cfg.get("exclude_instance_ids", [])
@@ -265,8 +273,9 @@ def decode(request, output):
         AriaDigitalTwinDataProvider,
         AriaDigitalTwinSkeletonProvider,
     )
-    from ego_sim.validation.hot3d import snapshot_code
+
     from ego_sim import io
+    from ego_sim.validation.hot3d import snapshot_code
 
     cfg = read_json(request)
     if cfg.get("schema") != "ego_sim.adt_capture.v1":

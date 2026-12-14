@@ -6,7 +6,6 @@ from scipy.spatial.transform import Rotation
 
 from ego_sim.io import read_npz, replace_episode, sha256, write_json_atomic
 
-
 STATIC_KEYS = {"intrinsics", "image_size", "top_rgb", "static_box_textures", "hand_faces"}
 
 

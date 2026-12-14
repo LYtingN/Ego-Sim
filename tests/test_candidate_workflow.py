@@ -10,9 +10,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from ego_sim.io import read_json, read_npz, write_json, sha256
-from ego_sim.motion.three_point import register, registered_videos, smooth, export
-from ego_sim.workflow.plan import input_lineage, advance, verify_delivery_request, deliver, bound_request, status
+from ego_sim.io import read_json, read_npz, sha256, write_json
+from ego_sim.motion.three_point import export, register, registered_videos, smooth
+from ego_sim.workflow.plan import advance, bound_request, deliver, input_lineage, status, verify_delivery_request
 
 
 class CandidateWorkflowTests(unittest.TestCase):
@@ -282,7 +282,7 @@ class CandidateWorkflowTests(unittest.TestCase):
                         camera_to_world=drifting,
                     )
 
-                def match_with_boundary(rgb, *args):
+                def match_with_boundary(rgb, *args, missing_start=missing_start):
                     if missing_start and int(rgb[0, 0, 0]) == 0:
                         return (
                             points[:0],
@@ -746,7 +746,7 @@ class CandidateWorkflowTests(unittest.TestCase):
         )
 
     def test_single_recording_contact_candidate_keeps_independent_acceptance_gate(self):
-        from ego_sim.scene_workflow import normalize_request, submit_component_review, SURFACE_CONTACT_CATALOG
+        from ego_sim.scene_workflow import SURFACE_CONTACT_CATALOG, normalize_request, submit_component_review
 
         root = Path(__file__).resolve().parents[1] / "examples/contact-pipeline"
         for name, pipeline in [("task.json", "task_trajectory"), ("contact.json", "surface_contact")]:
@@ -835,7 +835,7 @@ class CandidateWorkflowTests(unittest.TestCase):
                 )
 
     def test_scene_reference_is_inherited_and_conflicting_world_fails_before_initialization(self):
-        from ego_sim.scene_workflow import normalize_request, handle, scene_photo_reference, source_inputs
+        from ego_sim.scene_workflow import handle, normalize_request, scene_photo_reference, source_inputs
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

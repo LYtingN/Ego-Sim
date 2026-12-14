@@ -2,15 +2,16 @@
 
 import argparse
 from pathlib import Path
+
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
+
 from ego_sim.geometry.fusion_registration import reference_map
-from ego_sim.perception.texture import padded_transform
-from ego_sim.motion.playback import camera_at_times
-from ego_sim.io import read_json, write_json, sha256, read_npz
 from ego_sim.geometry.registration import RegistrationConfig, match_map
-from ego_sim.perception.texture import resize_transform
+from ego_sim.io import read_json, read_npz, sha256, write_json
+from ego_sim.motion.playback import camera_at_times
+from ego_sim.perception.texture import padded_transform, resize_transform
 
 
 def reprojection(points, pixels, camera, K, limit):
@@ -125,7 +126,7 @@ def audit(request, output):
             inverse = np.linalg.inv(A)
             K = inverse @ frame["intrinsics"]
             exclude = np.zeros(rgb.shape[:2], np.uint8)
-            for box, visible in zip(frame["bbox"], frame["hand_mask"]):
+            for box, visible in zip(frame["bbox"], frame["hand_mask"], strict=False):
                 if visible:
                     xy = (np.array([[box[0], box[1], 1], [box[2], box[3], 1]]) @ inverse.T)[:, :2].round().astype(int)
                     cv2.rectangle(exclude, tuple(xy[0]), tuple(xy[1]), 1, -1)
@@ -192,7 +193,7 @@ def audit(request, output):
             held = np.arange(len(points)) % 5 == 0
             for name, color in [("photo_anchor", (30, 220, 60)), ("exported", (250, 40, 40))]:
                 uv = projections[name]
-                for a, b in zip(pixels[held], uv[held]):
+                for a, b in zip(pixels[held], uv[held], strict=False):
                     if np.isfinite(b).all() and abs(b).max() < 10000:
                         cv2.line(tile, tuple(np.rint(a).astype(int)), tuple(np.rint(b).astype(int)), color, 1)
                         cv2.circle(tile, tuple(np.rint(b).astype(int)), 2, color, -1)
@@ -201,7 +202,7 @@ def audit(request, output):
             canvas = Image.new("RGB", (512, 330), "#18222b")
             canvas.paste(picture, (0, 0))
 
-            def display(name):
+            def display(name, *, metrics=metrics):
                 v = metrics[name].get("held_median_px")
                 return "n/a" if v is None else f"{v:.1f}px"
 
@@ -344,7 +345,7 @@ def source_video_tracks(images, exclude_a, exclude_b, settings):
     current = initial.copy()
     ids = np.arange(len(initial))
     count = len(ids)
-    for a, b in zip(gray, gray[1:]):
+    for a, b in zip(gray, gray[1:], strict=False):
         if not len(ids):
             break
         forward, ok_a, _ = cv2.calcOpticalFlowPyrLK(a, b, current[:, None], None, winSize=(21, 21), maxLevel=3)
@@ -361,7 +362,10 @@ def source_video_tracks(images, exclude_a, exclude_b, settings):
     # Report pixels in the original capture grid so gates remain identical when
     # decode resolution changes. Keep pixel centers, including the half offset.
     inverse = np.linalg.inv(resize_transform(old_size, size))
-    convert = lambda p: (np.c_[p, np.ones(len(p))] @ inverse.T)[:, :2]
+
+    def convert(p):
+        return (np.c_[p, np.ones(len(p))] @ inverse.T)[:, :2]
+
     return (
         convert(initial[ids]),
         convert(current),
@@ -426,7 +430,7 @@ def audit_temporal(request, output):
             exclude = (masks["masks"][i] | masks["human"][i]).astype("uint8")
             if exclude.shape != rgb.shape[:2]:
                 raise ValueError("Source masks and source RGB grid differ")
-            for box, valid in zip(frame["bbox"], frame["hand_mask"]):
+            for box, valid in zip(frame["bbox"], frame["hand_mask"], strict=False):
                 if valid:
                     xy = (np.array([[box[0], box[1], 1], [box[2], box[3], 1]]) @ inverse.T)[:, :2].round().astype(int)
                     cv2.rectangle(exclude, tuple(xy[0]), tuple(xy[1]), 1, -1)
@@ -494,7 +498,7 @@ def audit_temporal(request, output):
             left[a["exclude"]] = (left[a["exclude"]] * 0.25).astype("uint8")
             right[b["exclude"]] = (right[b["exclude"]] * 0.25).astype("uint8")
             canvas = np.concatenate([left, right], axis=1)
-            for k, (x, y) in enumerate(zip(pa, pb)):
+            for k, (x, y) in enumerate(zip(pa, pb, strict=False)):
                 color = (40, 230, 70) if errors["exported"][k] <= settings["epipolar_px"] else (255, 60, 40)
                 cv2.line(
                     canvas, tuple(np.rint(x).astype(int)), tuple(np.rint(y + [left.shape[1], 0]).astype(int)), color, 1
@@ -505,7 +509,11 @@ def audit_temporal(request, output):
             tile.paste(picture)
             ImageDraw.Draw(tile).text(
                 (4, 291),
-                f"{identity} {ia}->{ib} static tracks={len(pa)} | green: epipolar residual within {settings['epipolar_px']}px | no fitting",
+                (
+                    f"{identity} {ia}->{ib} static tracks={len(pa)} "
+                    f"| green: epipolar residual within {settings['epipolar_px']}px "
+                    "| no fitting"
+                ),
                 fill="white",
             )
             tile.save(dest / (name + ".jpg"), quality=94)
@@ -558,7 +566,11 @@ def audit_temporal(request, output):
                 if not r["metrics"]["exported"]["consistent"]
             ],
             limitations=[
-                "Epipolar consistency cannot certify metric scale, depth, translation magnitude or absolute camera accuracy.",
+                (
+                    "Epipolar consistency cannot certify metric scale, "
+                    "depth, translation magnitude or absolute camera "
+                    "accuracy."
+                ),
                 "Matching can fail on repeated textures, changing lighting or unmasked motion; inspect source matches.",
                 "Neither camera estimation nor a new contact-fitting candidate was executed.",
             ],

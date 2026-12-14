@@ -1,13 +1,14 @@
 """Remove unreferenced generated runs using dependency closure and hash-bound plans."""
 
 import argparse
-from collections import deque
 import json
-from pathlib import Path
 import os
 import shutil
+from collections import deque
+from pathlib import Path
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256
+from ego_sim.io import read_json, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def strings(value):

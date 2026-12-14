@@ -2,17 +2,18 @@
 
 import argparse
 import importlib
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image
 
-from ego_sim.io import read_json, read_npz, sha256, write_json_atomic as write_json
-from ego_sim.perception.texture import source_camera_transform
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 from ego_sim.motion.playback import camera_at_times
+from ego_sim.perception.texture import source_camera_transform
 
 
 def rigid_matrix(value):
@@ -154,9 +155,9 @@ def source_frames(path, indices):
 
 def depth(request, observations, output):
     """Reuse MoGe-3 inference; align each frame independently, without rendering."""
-    from ego_sim.perception.depth import infer
+    from ego_sim.geometry.support_plane import project, regions
     from ego_sim.motion import frozen_sources
-    from ego_sim.geometry.support_plane import regions, project
+    from ego_sim.perception.depth import infer
 
     cfg = read_json(request)
     settings = cfg["rigid_motion"]
@@ -229,7 +230,10 @@ def depth(request, observations, output):
             )
             K = np.linalg.solve(A, K)
             mask_transform = source_camera_transform(old_shape[::-1], (w, h))
-            warp = lambda m: cv2.warpPerspective(m.astype("uint8"), mask_transform, (w, h), flags=cv2.INTER_NEAREST) > 0
+
+            def warp(m, h=h, mask_transform=mask_transform, w=w):
+                return cv2.warpPerspective(m.astype("uint8"), mask_transform, (w, h), flags=cv2.INTER_NEAREST) > 0
+
             target, human = warp(masks["masks"][i]), warp(masks["human"][i])
             support = project((h, w), K, cameras[i], options["support_plane"], support_regions)
             support_source = (

@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import isolated_output, read_json, sha256, write_json, read_npz
+from ego_sim.io import isolated_output, read_json, read_npz, sha256, write_json
 from ego_sim.motion.playback import TaskPlayback
 
 
@@ -61,8 +61,9 @@ def source_files(cfg):
 
 def audit(request, output):
     import mujoco
-    from ego_sim.viewer.simulation import RigidEpisode
+
     from ego_sim.validation.support import render_options
+    from ego_sim.viewer.simulation import RigidEpisode
 
     cfg = read_json(request)
     settings = cfg["trajectory_audit"]
@@ -121,7 +122,7 @@ def audit(request, output):
             depths = np.full((len(t), 2), np.nan)
             worst = [None, None]
 
-            def set_pose(i):
+            def set_pose(i, *, bundle=bundle, data=data, mid=mid, model=model, oq=oq, valid=valid):
                 data.mocap_pos[mid] = bundle["wrist_position"][i] if valid[i] else [0, 0, 10]
                 data.qpos[oq : oq + 7] = (
                     np.r_[bundle["object_position"][i], bundle["object_quat_wxyz"][i]]

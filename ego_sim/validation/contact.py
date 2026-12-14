@@ -4,12 +4,13 @@ import argparse
 import json
 from dataclasses import replace
 from pathlib import Path
+
 import numpy as np
 from PIL import Image, ImageDraw
-from ego_sim.io import read_json, write_json, sha256, read_npz, validate_video_splits
+
+from ego_sim.contact.geometry import TriangleSurface, mesh_sdf, sample_sdf
+from ego_sim.io import read_json, read_npz, sha256, validate_video_splits, write_json
 from ego_sim.motion.playback import SurfaceContactPlayback
-from ego_sim.contact.geometry import TriangleSurface
-from ego_sim.contact.geometry import sample_sdf, mesh_sdf
 
 
 def convex_penetration(points, planes, bounds=None):
@@ -190,7 +191,8 @@ def source_rgb(folder, video, inp, obs, index, settings):
             raise ValueError("Native review source timestamp mismatch")
         return source["rgb"]
     import cv2
-    from ego_sim.perception.texture import source_camera_transform, padded_transform
+
+    from ego_sim.perception.texture import padded_transform, source_camera_transform
 
     if len(matching):
         data = read_npz(folder / "episode.npz")
@@ -209,12 +211,11 @@ def source_rgb(folder, video, inp, obs, index, settings):
 
 def render(folder, video, bundle, inp, output, settings):
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.simulation import RigidEpisode
-    from ego_sim.viewer.rendering import update_hand_meshes
-    from ego_sim.viewer.rendering import update_camera
+
+    from ego_sim.motion.playback import comparison_states, linear_at
+    from ego_sim.viewer.rendering import update_camera, update_hand_meshes
     from ego_sim.viewer.scene import pose_vector
-    from ego_sim.motion.playback import linear_at
-    from ego_sim.motion.playback import comparison_states
+    from ego_sim.viewer.simulation import RigidEpisode
 
     demo = RigidEpisode(folder)
     renderer = None
@@ -478,9 +479,21 @@ def audit(bundle, inp, geometry, settings):
         unsupported_valid_hand_observation_indices=np.flatnonzero(~supported & inp["obs_valid"]).tolist(),
         unsupported_valid_object_observation_indices=object_unsupported,
         scopes=[
-            "The final saved state is compared; old optimization logs were sampled before Adam updates and subtract penetration slack.",
-            "Grid-only and mesh-corrected distances are reported separately; consult the fit manifest for the backend that produced the trajectory.",
-            "Exact knot and midpoint distances are separate; an interpolation failure is not automatically an SDF error.",
+            (
+                "The final saved state is compared; old optimization "
+                "logs were sampled before Adam updates and subtract "
+                "penetration slack."
+            ),
+            (
+                "Grid-only and mesh-corrected distances are reported "
+                "separately; consult the fit manifest for the backend "
+                "that produced the trajectory."
+            ),
+            (
+                "Exact knot and midpoint distances are separate; an "
+                "interpolation failure is not automatically an SDF "
+                "error."
+            ),
             "Collision and visual IoUs share the same rigid pose, source timestamp, camera and masks.",
             "A low grid approximation error does not establish correct scene, hand or object reconstruction.",
         ],

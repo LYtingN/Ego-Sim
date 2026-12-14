@@ -63,6 +63,7 @@ def pinch(t, size):
 
 def rollout(env, pads, position, quat, target=None):
     import mujoco
+
     from ego_sim.viewer.environment import TIP_NAMES
 
     model = env.sim.mj_model

@@ -5,8 +5,9 @@ blueprint is emitted by ego_sim.geometry.parametric; all paths are explicit.
 """
 
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import bpy
 import numpy as np
 from mathutils import Matrix
@@ -127,12 +128,12 @@ def main(blueprint, output):
         root["evidence"] = asset["evidence"]
         children = [create_part(p, root) for p in asset["parts"]]
         bpy.context.view_layer.update()
-        meshes = [evaluated_mesh(obj, part) for obj, part in zip(children, asset["parts"])]
+        meshes = [evaluated_mesh(obj, part) for obj, part in zip(children, asset["parts"], strict=False)]
         arrays = pack_asset(asset["parts"], meshes)
         np.savez_compressed(output / (asset["id"] + ".npz"), **arrays)
         bpy.ops.object.select_all(action="DESELECT")
         root.select_set(True)
-        for obj, p in zip(children, asset["parts"]):
+        for obj, p in zip(children, asset["parts"], strict=False):
             if p.get("visible", True):
                 obj.select_set(True)
         bpy.context.view_layer.objects.active = root

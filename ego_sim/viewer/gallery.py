@@ -1,24 +1,24 @@
 """Render reference galleries in isolated folders using forward kinematics."""
 
-from ego_sim import ROOT
 import argparse
-from dataclasses import replace
 import json
 import os
 import shlex
 import signal
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 
-from ego_sim.io import read_json, write_json, sha256
+from ego_sim import ROOT
+from ego_sim.io import read_json, sha256, write_json
 from ego_sim.motion.reference import ReferenceState
 
 
 def resolve_source(request, cfg=None):
     cfg = read_json(request) if cfg is None else cfg
     if cfg.get("workflow_run"):
-        from ego_sim.scene_workflow import inspect, current_step
+        from ego_sim.scene_workflow import current_step, inspect
 
         run = (request.resolve().parent / cfg["workflow_run"]).resolve()
         report = inspect(run)
@@ -221,12 +221,12 @@ def verify(row, base=None):
 
 def render_episode(row, settings, output):
     import imageio_ffmpeg
-    from PIL import Image, ImageDraw
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.simulation import RigidEpisode
+    from PIL import Image, ImageDraw
+
+    from ego_sim.viewer.rendering import update_camera, update_hand_meshes
     from ego_sim.viewer.scene import PARK, pose_vector
-    from ego_sim.viewer.rendering import update_hand_meshes
-    from ego_sim.viewer.rendering import update_camera
+    from ego_sim.viewer.simulation import RigidEpisode
 
     verify(row, output)
     folder = output / row["scene"]
@@ -341,6 +341,7 @@ def render_episode(row, settings, output):
             canvas = Image.new("RGB", (width * 3, height + 44), "#17212c")
             if rgb_path.exists():
                 import cv2
+
                 from ego_sim.perception.texture import source_camera_transform
 
                 with Image.open(rgb_path) as rgb:
@@ -432,27 +433,64 @@ def write_page(output):
                 else:
                     iou = m.get("heldout_object_iou_median")
                     details = (
-                        f"接触间隙 P90 {m['contact_gap_p90_m'] * 1000:.2f} mm · 最大穿透 {m['max_skin_penetration_m'] * 1000:.2f} mm · 物体图像 IoU "
-                        + (f"{iou:.3f}" if iou is not None else "无留出证据")
-                    )
+                        f"接触间隙 P90 {m['contact_gap_p90_m'] * 1000:.2f} "
+                        f"mm · 最大穿透 {m['max_skin_penetration_m'] * 1000:.2f} "
+                        "mm · 物体图像 IoU "
+                    ) + (f"{iou:.3f}" if iou is not None else "无留出证据")
                 details += " · " + (
                     "自动检查通过，仍须视觉验收" if review["automatic_checks_passed"] else "仍有验收项未通过"
                 )
             rows.append(dict(id=row["id"], label=row["label"], details=details, comparison=row.get("comparison")))
     payload = json.dumps(rows, ensure_ascii=False).replace("<", "\\u003c")
-    page = """<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>mjlab · 逐段 Reference</title><style>body{background:#111a24;color:#e7edf3;font:16px system-ui;margin:24px auto;max-width:1200px;padding:0 16px}video{width:100%;background:#000}button,select{font:inherit;padding:8px;margin:5px;background:#26394c;color:white;border:1px solid #567}p{color:#b4c4d3}.links a{color:#8fc8ff;margin:10px;display:inline-block}</style>
-<h2>mjlab · 逐段 Reference</h2><p>左：原视频最近观测帧　中：mjlab 第一视角　右：mjlab 场景视角。均为参考回放，不是动力学执行。</p>
-<button id="prev">上一段</button><select id="episode"></select><button id="next">下一段</button>
-<select id="speed"><option value="0.25">0.25 倍</option><option value="0.5">0.5 倍</option><option value="1" selected>1 倍</option></select>
-<p id="label"></p><p id="metrics"></p><a id="comparison" style="color:#8fc8ff" target="_blank">查看原生验收对照</a><video id="movie" controls preload="metadata"></video><div class="links" id="links"></div>
-<p>各片段的重建阶段和验收状态见标签。视频按源时间播放；缺失观测保留，不代表连续跟踪成功。交互 3D 回放使用本目录 launch.sh。</p>
-<script>const rows=PAYLOAD;const select=document.getElementById('episode'),movie=document.getElementById('movie');
-rows.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r.id+' · '+r.label;select.append(o);const a=document.createElement('a');a.href='movies/'+r.id+'.mp4';a.textContent=r.id;document.getElementById('links').append(a)});
-function show(i){if(!rows.length)return;i=Math.max(0,Math.min(rows.length-1,i));select.value=i;let r=rows[i];movie.src='movies/'+r.id+'.mp4';movie.poster='movies/'+r.id+'.jpg';document.getElementById('label').textContent=r.label;document.getElementById('metrics').textContent=r.details;let c=document.getElementById('comparison');c.hidden=!r.comparison;c.href=r.comparison||'#';movie.load()}
-select.onchange=()=>show(+select.value);document.getElementById('prev').onclick=()=>show(+select.value-1);document.getElementById('next').onclick=()=>show(+select.value+1);
-document.getElementById('speed').onchange=e=>movie.playbackRate=+e.target.value;movie.onloadedmetadata=()=>movie.playbackRate=+document.getElementById('speed').value;
-show(Math.max(0,rows.findIndex(r=>r.id===DEFAULT)));</script></html>"""
+    page = (
+        '<!doctype html><html lang="zh"><meta charset="utf-8"><meta '
+        'name="viewport" content="width=device-width,initial-scale=1">\n'
+        "<title>mjlab · 逐段 Reference</title><style>body{background:#111a24;"
+        "color:#e7edf3;font:16px system-ui;margin:24px auto;"
+        "max-width:1200px;padding:0 16px}video{width:100%;"
+        "background:#000}button,select{font:inherit;padding:8px;margin:5px;"
+        "background:#26394c;color:white;border:1px solid "
+        "#567}p{color:#b4c4d3}.links a{color:#8fc8ff;margin:10px;"
+        "display:inline-block}</style>\n"
+        "<h2>mjlab · 逐段 Reference</h2><p>左：原视频最近观测帧\u3000中：mjlab 第一视角\u3000右：mjlab "
+        "场景视角。均为参考回放，不是动力学执行。</p>\n"
+        '<button id="prev">上一段</button><select id="episode"></select>'
+        '<button id="next">下一段</button>\n'
+        '<select id="speed"><option value="0.25">0.25 倍</option><option '
+        'value="0.5">0.5 倍</option><option value="1" selected>1 倍</option>'
+        "</select>\n"
+        '<p id="label"></p><p id="metrics"></p><a id="comparison" '
+        'style="color:#8fc8ff" target="_blank">查看原生验收对照</a><video '
+        'id="movie" controls preload="metadata"></video><div class="links" '
+        'id="links"></div>\n'
+        "<p>各片段的重建阶段和验收状态见标签。视频按源时间播放；缺失观测保留，"
+        "不代表连续跟踪成功。交互 3D 回放使用本目录 "
+        "launch.sh。</p>\n"
+        "<script>const rows=PAYLOAD;const "
+        "select=document.getElementById('episode'),"
+        "movie=document.getElementById('movie');\n"
+        "rows.forEach((r,i)=>{const o=document.createElement('option');"
+        "o.value=i;o.textContent=r.id+' · '+r.label;select.append(o);const "
+        "a=document.createElement('a');a.href='movies/'+r.id+'.mp4';"
+        "a.textContent=r.id;document.getElementById('links').append(a)});\n"
+        "function show(i){if(!rows.length)return;i=Math.max(0,"
+        "Math.min(rows.length-1,i));select.value=i;let r=rows[i];"
+        "movie.src='movies/'+r.id+'.mp4';"
+        "movie.poster='movies/'+r.id+'.jpg';"
+        "document.getElementById('label').textContent=r.label;"
+        "document.getElementById('metrics').textContent=r.details;let "
+        "c=document.getElementById('comparison');c.hidden=!r.comparison;"
+        "c.href=r.comparison||'#';movie.load()}\n"
+        "select.onchange=()=>show(+select.value);"
+        "document.getElementById('prev').onclick=()=>show(+select.value-1);"
+        "document.getElementById('next').onclick=()=>show(+select.value+1);"
+        "\n"
+        "document.getElementById('speed').onchange=e=>"
+        "movie.playbackRate=+e.target.value;movie.onloadedmetadata=()=>"
+        "movie.playbackRate=+document.getElementById('speed').value;\n"
+        "show(Math.max(0,rows.findIndex(r=>r.id===DEFAULT)));</script>"
+        "</html>"
+    )
     page = page.replace("PAYLOAD", payload).replace("DEFAULT", json.dumps(cfg["default_episode"]))
     temporary = output / f".index-{os.getpid()}.tmp"
     temporary.write_text(page)
@@ -538,7 +576,7 @@ def serve(output, episode=None, port=8788):
         viewer.play.value = False
         add_navigation(viewer, rows, index)
         for signum in (signal.SIGINT, signal.SIGTERM):
-            signal.signal(signum, lambda *_: setattr(viewer, "stopped", True))
+            signal.signal(signum, lambda *_, viewer=viewer: setattr(viewer, "stopped", True))
         viewer.serve(open_browser=first)
         first = False
         if viewer.next_episode is None:
@@ -577,7 +615,8 @@ def main():
                 render_episode(row, cfg["render"], a.output)
                 write_page(a.output)
         else:
-            import subprocess, sys
+            import subprocess
+            import sys
             from concurrent.futures import ThreadPoolExecutor
 
             (a.output / "logs").mkdir(exist_ok=True)

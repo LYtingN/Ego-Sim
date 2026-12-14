@@ -1,11 +1,11 @@
 """Freeze local and external code; bind shared non-code assets by hash."""
 
 import copy
-from pathlib import Path
 import shutil
+from pathlib import Path
 
-from ego_sim.io import sha256, write_json
 from ego_sim import ROOT
+from ego_sim.io import sha256, write_json
 
 
 def snapshot(output):

@@ -8,12 +8,12 @@ from unittest.mock import patch
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import read_json, read_npz, write_json, sha256
-from ego_sim.motion.reference import ReferenceState, bind_reference, palm_frames
-from ego_sim.motion.retarget import export, DEX3_GRIP_OFFSET
-from ego_sim.motion.task import fit as task_fit
 from ego_sim.contact.fit import fit as contact_fit
 from ego_sim.geometry.assembly import assemble
+from ego_sim.io import read_json, read_npz, sha256, write_json
+from ego_sim.motion.reference import ReferenceState, bind_reference, palm_frames
+from ego_sim.motion.retarget import DEX3_GRIP_OFFSET, export
+from ego_sim.motion.task import fit as task_fit
 from ego_sim.viewer.gallery import prepare
 
 
@@ -137,7 +137,7 @@ class ReferenceFlowTests(unittest.TestCase):
                             (source / name).rename(frozen / name)
                             (source / name).symlink_to(frozen / name)
 
-                    def snapshot():
+                    def snapshot(*, root=root):
                         return {
                             str(p): (sha256(p), p.stat().st_mtime_ns, p.stat().st_ino)
                             for p in root.rglob("*")
@@ -180,8 +180,8 @@ class ReferenceFlowTests(unittest.TestCase):
                 self.assertFalse((root / "failed/scene/clip/mjlab" / name).is_symlink())
 
     def test_hinged_contact_target_preserves_primary_motion_and_reaches_g1(self):
-        from ego_sim.motion.playback import actor_poses, fixed_target, SurfaceContactPlayback
         from ego_sim.contact.fit import initial_reference
+        from ego_sim.motion.playback import SurfaceContactPlayback, actor_poses, fixed_target
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -310,7 +310,8 @@ class ReferenceFlowTests(unittest.TestCase):
 
     def test_root_delivery_exports_every_repaired_episode_and_verifies_reuse(self):
         import shutil
-        from ego_sim.workflow.plan import g1_delivery, continuation
+
+        from ego_sim.workflow.plan import continuation, g1_delivery
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -427,8 +428,8 @@ class ReferenceFlowTests(unittest.TestCase):
             self.assertFalse((root / "robot").exists())
 
     def test_contact_endpoint_checks_actual_reference_even_when_stage_reports_success(self):
-        from ego_sim.workflow.plan import status
         from ego_sim.scene_workflow import SURFACE_CONTACT_CATALOG
+        from ego_sim.workflow.plan import status
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

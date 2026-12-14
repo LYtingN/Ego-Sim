@@ -6,14 +6,14 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
-from ego_sim.perception.texture import input_transforms
-from ego_sim.geometry.registration import depth_scale, RegistrationConfig, build_map, match_map, solve_camera
-from ego_sim.perception.texture import prediction_masks
+from ego_sim.geometry.registration import RegistrationConfig, build_map, depth_scale, match_map, solve_camera
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
+from ego_sim.perception.texture import input_transforms, prediction_masks
 
 
 def registered_inputs(cfg, root, *, require_depth=False):
-    from ego_sim.scene_workflow import inspect, current_step
+    from ego_sim.scene_workflow import current_step, inspect
 
     root = Path(root)
     state = read_json(root / "workflow.json")
@@ -126,7 +126,11 @@ def register(request, views, depth_folder, output, mask_folder=None):
         rows.append(row)
         write_json(output / "progress.json", {"rows": rows})
         print(
-            f"{i}: {sample['episode']} {sample['split']} accepted={row['accepted']} matches={quality['matches']} reason={quality['reason']}",
+            (
+                f"{i}: {sample['episode']} {sample['split']} "
+                f"accepted={row['accepted']} matches={quality['matches']} "
+                f"reason={quality['reason']}"
+            ),
             flush=True,
         )
     np.savez_compressed(

@@ -5,11 +5,11 @@ import hashlib
 import importlib.metadata
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 
 import numpy as np
 
@@ -81,7 +81,7 @@ def export_frames(outputs, output_dir, source_fps, source_timestamps=None):
     }
     if len(outputs["pred"]) != len(outputs["views"]):
         raise ValueError("Prediction and input counts differ")
-    for prediction, view in zip(outputs["pred"], outputs["views"]):
+    for prediction, view in zip(outputs["pred"], outputs["views"], strict=False):
         if skip_overlap:
             skip_overlap = False
             continue

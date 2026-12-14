@@ -1,14 +1,15 @@
 """Object-relative grasp-centre paths during contact, observed thumb/index centres otherwise."""
 
 import argparse
-from pathlib import Path
 import shutil
+from pathlib import Path
+
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 from scipy.signal import savgol_filter
-from scipy.spatial.transform import Rotation, RotationSpline
-from ego_sim.io import read_json, write_json, sha256, read_npz
-from scipy.spatial.transform import Slerp
+from scipy.spatial.transform import Rotation, RotationSpline, Slerp
+
+from ego_sim.io import read_json, read_npz, sha256, write_json
 
 
 class PoseCurve:
@@ -242,8 +243,9 @@ def fit(request, output):
         planning_report = None
         if settings.get("planning"):
             import mujoco
-            from ego_sim.viewer.simulation import RigidEpisode
+
             from ego_sim.motion.planning import NativeClearance, plan
+            from ego_sim.viewer.simulation import RigidEpisode
 
             demo = RigidEpisode(dest / "mjlab")
             try:

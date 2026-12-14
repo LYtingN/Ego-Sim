@@ -8,10 +8,10 @@ import numpy as np
 import torch
 from mjlab.envs import ManagerBasedRlEnv
 
-from ego_sim.viewer.environment import environment_cfg
-from ego_sim.viewer.scene import FINGERTIPS, PARK, pose_vector
 from ego_sim.io import scene_assets
 from ego_sim.motion.playback import actor_poses
+from ego_sim.viewer.environment import environment_cfg
+from ego_sim.viewer.scene import FINGERTIPS, PARK, pose_vector
 
 
 class RigidEpisode:
@@ -77,10 +77,10 @@ class RigidEpisode:
             self.move_marker("head", PARK)
         if not self.cfg.get("hand_tracking", True):
             if self.cfg.get("three_point_tracking"):
-                for side, joints in zip(("left", "right"), self.episode["hands"][i]):
+                for side, joints in zip(("left", "right"), self.episode["hands"][i], strict=False):
                     self.move_marker(f"{side}_0", joints[0] if np.isfinite(joints[0]).all() else PARK)
             return
-        for side, joints in zip(("left", "right"), self.episode["hands"][i]):
+        for side, joints in zip(("left", "right"), self.episode["hands"][i], strict=False):
             for j, xyz in enumerate(joints):
                 position = xyz if np.isfinite(xyz).all() else PARK
                 name = f"{side}_{j}"

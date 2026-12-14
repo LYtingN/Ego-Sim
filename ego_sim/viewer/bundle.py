@@ -4,13 +4,15 @@ import argparse
 import io
 import json
 import os
-from pathlib import Path
+import re
 import shutil
 import tarfile
+from pathlib import Path
+
 import numpy as np
-from ego_sim.io import read_json, sha256, write_json, scene_assets
+
+from ego_sim.io import read_json, scene_assets, sha256, write_json
 from ego_sim.viewer import gallery as reference_gallery
-import re
 
 
 def local(root, value):
@@ -170,7 +172,9 @@ def export(source, output):
             schema="ego_sim.demo_bundle.v1",
             reference_only=True,
             reconstruction_accepted=False,
-            scope="Playback release; upstream fitting caches retired separately. Original captures/models are external.",
+            scope=(
+                "Playback release; upstream fitting caches retired separately. Original captures/models are external."
+            ),
             files_sha256={str(p.relative_to(output)): sha256(p) for p in sorted(output.rglob("*")) if p.is_file()},
         ),
     )

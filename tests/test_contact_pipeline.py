@@ -1,12 +1,13 @@
 import unittest
+
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ego_sim.motion.task import TaskCurve, event_schedule
-from ego_sim.motion.playback import TaskPlayback
 from ego_sim.geometry.assembly import resolve_pose
-from ego_sim.motion.rigid import mesh_mask, fit_mesh, mask_contour
 from ego_sim.geometry.registration import flow_matches
+from ego_sim.motion.playback import TaskPlayback
+from ego_sim.motion.rigid import fit_mesh, mask_contour, mesh_mask
+from ego_sim.motion.task import TaskCurve, event_schedule
 from ego_sim.workflow.plan import continuation
 
 
@@ -17,6 +18,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not importlib.util.find_spec("torch"):
             self.skipTest("Optional contact runtime")
         import torch
+
         from ego_sim.contact.objective import temporal_penalties
 
         t = torch.tensor([0.0, 0.5, 2.0, 3.0], dtype=torch.float64)
@@ -33,7 +35,7 @@ class ContactPipelineTests(unittest.TestCase):
         self.assertAlmostEqual(slow[0].item(), smooth.item() / 16)
         self.assertAlmostEqual(slow[1].item(), slip.item() / 4)
         shifted = temporal_penalties(vertices, patch, contact, torch.diff(t + 1000000))
-        for a, b in zip((smooth, slip), shifted):
+        for a, b in zip((smooth, slip), shifted, strict=False):
             torch.testing.assert_close(a, b, rtol=0, atol=0)
         (smooth + slip).backward()
         self.assertTrue(torch.isfinite(vertices.grad).all())
@@ -74,8 +76,9 @@ class ContactPipelineTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         from unittest.mock import patch
-        from ego_sim.io import write_json, read_json
-        from ego_sim.contact.fit import prepare, check_inputs, initial_reference
+
+        from ego_sim.contact.fit import check_inputs, initial_reference, prepare
+        from ego_sim.io import read_json, write_json
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -156,7 +159,8 @@ class ContactPipelineTests(unittest.TestCase):
         import tempfile
         from pathlib import Path
         from unittest.mock import patch
-        from ego_sim.io import write_json, read_npz, sha256
+
+        from ego_sim.io import read_npz, sha256, write_json
         from ego_sim.motion.rigid import cached_observations
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -210,12 +214,14 @@ class ContactPipelineTests(unittest.TestCase):
         import importlib.util
         import tempfile
         from pathlib import Path
-        from ego_sim.io import write_json, read_json, read_npz
+
+        from ego_sim.io import read_json, read_npz, write_json
 
         root = Path(__file__).resolve().parents[1] / "third_party/DexAgent"
         if not importlib.util.find_spec("mjlab") or not (root / "tool_library/common/meshexport.py").is_file():
             self.skipTest("Optional native geometry runtime")
         import torch
+
         from ego_sim.contact.fit import native_geometry
         from ego_sim.contact.geometry import scene_penetration
 
@@ -279,10 +285,11 @@ class ContactPipelineTests(unittest.TestCase):
             np.testing.assert_allclose(np.ptp(selected["scene_bounds"][0], axis=0), [0.1] * 3, atol=1e-6)
             np.testing.assert_array_equal(selected["scene_motion_poses"][:, 0], data["object"])
 
-            from ego_sim.motion.playback import hinge_poses, actor_poses
-            from ego_sim.contact.geometry import scene_motion_at
-            from ego_sim.viewer.simulation import RigidEpisode
             import mujoco
+
+            from ego_sim.contact.geometry import scene_motion_at
+            from ego_sim.motion.playback import actor_poses, hinge_poses
+            from ego_sim.viewer.simulation import RigidEpisode
 
             h = dict(
                 rest_pose=poses[0].tolist(),
@@ -316,8 +323,9 @@ class ContactPipelineTests(unittest.TestCase):
 
     def test_hinged_obstacle_keeps_pivot_and_off_grid_collision(self):
         import json
-        from ego_sim.motion.playback import hinge_poses
+
         from ego_sim.contact.geometry import scene_motion_at
+        from ego_sim.motion.playback import hinge_poses
         from ego_sim.validation.contact import convex_penetration
 
         h = dict(
@@ -350,6 +358,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not importlib.util.find_spec("torch"):
             self.skipTest("Optional contact runtime")
         import torch
+
         from ego_sim.contact.geometry import scene_motion_at, scene_penetration
 
         poses = np.repeat(np.eye(4)[None], 2, axis=0)
@@ -391,7 +400,9 @@ class ContactPipelineTests(unittest.TestCase):
     def test_cached_contact_review_uses_captured_rgb_without_object_masks(self):
         import tempfile
         from pathlib import Path
+
         from PIL import Image
+
         from ego_sim.io import write_json
         from ego_sim.validation.contact import source_rgb
 
@@ -413,9 +424,11 @@ class ContactPipelineTests(unittest.TestCase):
     def test_reviewed_occlusion_prompts_bind_source_and_preserve_target(self):
         import tempfile
         from pathlib import Path
+
         from PIL import Image
-        from ego_sim.io import write_json, sha256
-        from ego_sim.motion.occlusion import reviewed_prompts, choose_mask
+
+        from ego_sim.io import sha256, write_json
+        from ego_sim.motion.occlusion import choose_mask, reviewed_prompts
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -486,8 +499,9 @@ class ContactPipelineTests(unittest.TestCase):
     def test_fit_resume_requires_matching_inputs_code_and_artifacts(self):
         import tempfile
         from pathlib import Path
+
         from ego_sim.contact.fit import fit_binding, resume_episode
-        from ego_sim.io import write_json, sha256
+        from ego_sim.io import sha256, write_json
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -541,6 +555,7 @@ class ContactPipelineTests(unittest.TestCase):
     def test_contact_playback_keeps_source_before_and_after_repair(self):
         import tempfile
         from pathlib import Path
+
         from ego_sim.viewer.gallery import ReferenceState
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -571,7 +586,7 @@ class ContactPipelineTests(unittest.TestCase):
             np.testing.assert_equal(data["hands"], 0)
 
     def test_prior_sampling_preserves_rotation_and_missing_linear_values(self):
-        from ego_sim.motion.playback import linear_at, rotations_at, camera_at_times
+        from ego_sim.motion.playback import camera_at_times, linear_at, rotations_at
 
         t = np.array([0.0, 1.0, 2.0])
         angles = np.array([[0.0], [0.5], [1.0]])
@@ -772,6 +787,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not all(importlib.util.find_spec(name) for name in ["open3d", "manifold3d"]):
             self.skipTest("Optional contact geometry runtime")
         import trimesh
+
         from ego_sim.contact.geometry import TriangleSurface
 
         a = trimesh.creation.box([2, 2, 2])
@@ -788,6 +804,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not importlib.util.find_spec("open3d"):
             self.skipTest("Optional contact geometry runtime")
         import trimesh
+
         from ego_sim.contact.geometry import TriangleSurface
         from ego_sim.validation.contact import evaluate
 
@@ -855,6 +872,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not all(importlib.util.find_spec(name) for name in ["open3d", "manifold3d"]):
             self.skipTest("Optional contact geometry runtime")
         import trimesh
+
         from ego_sim.contact.geometry import TriangleSurface
 
         parts = []
@@ -890,6 +908,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not all(importlib.util.find_spec(name) for name in ["open3d", "manifold3d"]):
             self.skipTest("Optional contact geometry runtime")
         import trimesh
+
         from ego_sim.contact.geometry import TriangleSurface
 
         a = trimesh.creation.box([2, 2, 2])
@@ -920,6 +939,7 @@ class ContactPipelineTests(unittest.TestCase):
         if not all(importlib.util.find_spec(name) for name in ["open3d", "manifold3d"]):
             self.skipTest("Optional contact geometry runtime")
         import trimesh
+
         from ego_sim.contact.geometry import TriangleSurface
         from ego_sim.contact.objective import opposed_anchors
 

@@ -1,16 +1,16 @@
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 from scipy.spatial.transform import Rotation
 
+from ego_sim.geometry.assembly import assemble
 from ego_sim.geometry.object_reconstruction import carve, load_views, source_files
 from ego_sim.geometry.parametric import build
-from ego_sim.geometry.assembly import assemble
-from ego_sim.validation.assembly import render_silhouette
 from ego_sim.io import read_json, read_npz, write_json
+from ego_sim.validation.assembly import render_silhouette
 
 
 class ObjectReconstructionTests(unittest.TestCase):

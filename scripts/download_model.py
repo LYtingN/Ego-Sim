@@ -1,11 +1,11 @@
 """Download a large official checkpoint in resumable, hash-verified chunks."""
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
 import hashlib
-from pathlib import Path
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 
 def download(url, target, size, sha256, workers=4, timeout=120):

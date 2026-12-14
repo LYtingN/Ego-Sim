@@ -73,10 +73,11 @@ def compare_instances(cfg, preview, output):
     observations = cfg["assembly"].get("observations", [])
     if not observations:
         return []
-    import mujoco
     import cv2
-    from ego_sim.perception.texture import source_camera_transform
+    import mujoco
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
+
+    from ego_sim.perception.texture import source_camera_transform
     from ego_sim.viewer.gallery import ReferenceState
     from ego_sim.viewer.rendering import update_camera, update_hand_meshes
     from ego_sim.viewer.scene import PARK, pose_vector
@@ -182,7 +183,11 @@ def compare_instances(cfg, preview, output):
                     sheet.paste(Image.fromarray(rgb), (width * j, 0))
                 ImageDraw.Draw(sheet).text(
                     (6, height + 5),
-                    f"{episode} / {instance} / frame {frame} / {splits[episode]} / IoU {metrics['iou']:.3f} | source / native / mask overlay",
+                    (
+                        f"{episode} / {instance} / frame {frame} / "
+                        f"{splits[episode]} / IoU {metrics['iou']:.3f} "
+                        "| source / native / mask overlay"
+                    ),
                     fill="white",
                 )
                 path = output / f"instance-{number:03d}.jpg"

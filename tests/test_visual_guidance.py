@@ -2,10 +2,11 @@
 
 import unittest
 from unittest.mock import patch
+
 import numpy as np
 
 from ego_sim.motion.task import PoseCurve
-from ego_sim.motion.visual_guidance import training_indices, carry_prior, refine_translation, visible_iou
+from ego_sim.motion.visual_guidance import carry_prior, refine_translation, training_indices, visible_iou
 
 
 class VisualGuidanceTests(unittest.TestCase):
@@ -54,8 +55,9 @@ class VisualGuidanceTests(unittest.TestCase):
 
     def test_planning_cannot_silently_skip_requested_guidance(self):
         from test_planner_anchors import fixture
-        from ego_sim.motion.task import TaskCurve
+
         from ego_sim.motion.planning import plan
+        from ego_sim.motion.task import TaskCurve
 
         ref, event, cfg, geo = fixture()
         cfg["planning"]["visual_guidance"] = {}

@@ -1,17 +1,17 @@
 """Import synchronized capture cameras and hands; room geometry is a separate stage."""
 
 import argparse
-from fractions import Fraction
 import inspect
-from pathlib import Path
 import tarfile
+from fractions import Fraction
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import read_json, sha256, write_json
 from ego_sim.geometry.scan import colored_surface as triangle_surface
+from ego_sim.io import read_json, sha256, write_json
 
 
 def matched_indices(source, query, tolerance_ns=10000):
@@ -92,16 +92,20 @@ def colored_surface(path):
     unused = len(xyz) - len(np.unique(faces))
     if unused:
         raise ValueError(
-            f"Mixed mesh/point-cloud input: {unused}/{len(xyz)} vertices have no surface faces; inspect geometry semantics before importing a room"
+            f"Mixed mesh/point-cloud input: {unused}/{len(xyz)} "
+            "vertices have no surface faces; inspect "
+            "geometry semantics before importing a room"
         )
     return triangle_surface(xyz, faces, colors / 255.0)
 
 
 def import_capture(request, output):
-    import av, h5py
-    from ego_sim.motion.hands import SIDES, JOINT_NAMES, MANO_NAMES, quaternions, palm_frames
-    from ego_sim.workflow.bootstrap import inspection_view
+    import av
+    import h5py
+
+    from ego_sim.motion.hands import JOINT_NAMES, MANO_NAMES, SIDES, palm_frames, quaternions
     from ego_sim.validation.hot3d import snapshot_code
+    from ego_sim.workflow.bootstrap import inspection_view
 
     cfg = read_json(request)
     base = request.resolve().parent
@@ -207,7 +211,7 @@ def import_capture(request, output):
             errors = []
             changes = []
             if matched[i]:
-                for s, (side, key) in enumerate(zip(SIDES, ["L", "R"])):
+                for s, (side, key) in enumerate(zip(SIDES, ["L", "R"], strict=False)):
                     track = h["hands"][key]
                     detections = f["merged/detections_" + side + "_wrt_cam"]
                     stamp = str(hand_stamps[j])
@@ -352,7 +356,7 @@ def import_capture(request, output):
                 continue
             q = camera_joints[i, side] @ K.T
             uv = q[:, :2] / np.maximum(q[:, 2:], 1e-8)
-            for (x, y), z in zip(uv, q[:, 2]):
+            for (x, y), z in zip(uv, q[:, 2], strict=False):
                 if z > 0 and 0 <= x < size[0] and 0 <= y < size[1]:
                     draw.ellipse((x - 4, y - 4, x + 4, y + 4), fill=color)
         image.thumbnail((640, 454))

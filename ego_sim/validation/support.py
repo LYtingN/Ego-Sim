@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from ego_sim.io import read_json, write_json, sha256, read_npz
+from ego_sim.io import read_json, read_npz, sha256, write_json
 
 
 def initial_sample(episode, event):
@@ -215,6 +215,7 @@ def rest_rollout(model, data, body_name, support_names, settings, static_body_pr
 
 def audit(request, output):
     import mujoco
+
     from ego_sim.viewer.scene import pose_vector
     from ego_sim.viewer.simulation import RigidEpisode
 
@@ -305,7 +306,11 @@ def audit(request, output):
                 draw = ImageDraw.Draw(tile)
                 draw.text(
                     (5, 364),
-                    f"{identity} source t={source_time:.3f}s | exact initial pose t={episode['t'][i]:.3f}s | free rest {trace[-1, 0]:.2f}s",
+                    (
+                        f"{identity} source t={source_time:.3f}s | "
+                        f"exact initial pose t={episode['t'][i]:.3f}s "
+                        f"| free rest {trace[-1, 0]:.2f}s"
+                    ),
                     fill="white",
                 )
                 m = row["metrics"]
@@ -342,7 +347,11 @@ def audit(request, output):
             issues=[dict(episode=row["id"], code=code) for row in rows for code in row["issues"]],
             limitations=[
                 "Only the first supported pre-contact reference pose is audited; missing prefixes remain missing.",
-                "This is a collider-consistency diagnostic, not measured geometry, video accuracy or grasp certification.",
+                (
+                    "This is a collider-consistency diagnostic, not "
+                    "measured geometry, video accuracy or grasp "
+                    "certification."
+                ),
                 "Dynamic and mocap proxy colliders are disabled; declared static supports must bear the object.",
                 "No pose, mesh, threshold, accepted scene or source trajectory is repaired by this audit.",
             ],

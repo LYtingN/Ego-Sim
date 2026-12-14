@@ -8,7 +8,8 @@ import cv2
 import numpy as np
 from PIL import Image
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256
+from ego_sim.io import read_json, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def select_rows(rows, intervals, maximum):
@@ -69,7 +70,9 @@ def prepare(request, output):
             )
     if skipped:
         raise ValueError(
-            f"No samples in configured intervals for {skipped}; increase inventory sampling density or correct the intervals"
+            f"No samples in configured intervals for {skipped};"
+            " increase inventory sampling density or "
+            "correct the intervals"
         )
     if len(rows) < 2 or not any(r["split"] == "fit" for r in rows):
         raise ValueError("Need at least two views including a fitting view")
@@ -107,8 +110,7 @@ def exclusions(masks, ids, prompts, labels, dilation):
 
 
 def segment_views(request, folder):
-    from ego_sim.perception.segmentation import detect, settings_for
-    from ego_sim.perception.segmentation import segment
+    from ego_sim.perception.segmentation import detect, segment, settings_for
 
     cfg = read_json(request)
     settings = settings_for(cfg)

@@ -2,19 +2,21 @@
 
 import argparse
 import csv
-from pathlib import Path
-import numpy as np
-from scipy.spatial.transform import Rotation, Slerp
-from ego_sim.perception.hand_decoder import MIRROR, OPENPOSE, TIPS, conjugate_left
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
-from ego_sim.motion.playback import camera_at_times
-from ego_sim.motion.reference import palm_frames
 from dataclasses import replace
 from html import escape
-import cv2
-from PIL import Image, ImageDraw
-from ego_sim.motion.rigid import unchanged_arrays
+from pathlib import Path
 
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy.spatial.transform import Rotation, Slerp
+
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
+from ego_sim.motion.playback import camera_at_times
+from ego_sim.motion.reference import palm_frames
+from ego_sim.motion.rigid import unchanged_arrays
+from ego_sim.perception.hand_decoder import MIRROR, OPENPOSE, TIPS, conjugate_left
 
 SIDES = ["left", "right"]
 
@@ -459,7 +461,8 @@ def export(request, reconstructed, output):
             )
             scene["provenance"]["inherited_component_status"] = cfg.get("inherited_component_status", {})
             scene["replay"]["notice"] = (
-                "双手 21 关节和朝向来自视频 MANO 估计；短缺口插值并平滑，长遮挡缺失。物体参考轨迹及其验收状态沿用原版本；未验证动力学抓握。"
+                "双手 21 关节和朝向来自视频 MANO "
+                "估计；短缺口插值并平滑，长遮挡缺失。物体参考轨迹及其验收状态沿用原版本；未验证动力学抓握。"
             )
             write_json(dst / "mjlab/scene.json", scene)
             for name in ["full-hand.npz", "full-hand.csv"]:
@@ -494,7 +497,11 @@ def export(request, reconstructed, output):
             coordinate_frame="shared mjlab world",
             units="model metres; no metric calibration",
             rotation_convention="active local-to-parent matrices; world wrist = camera rotation times native MANO root",
-            left_hand="mirrored MANO_RIGHT: conjugate each native rotation with diag(-1,1,1) for MANO_RIGHT FK, then mirror positions",
+            left_hand=(
+                "mirrored MANO_RIGHT: conjugate each native rotation "
+                "with diag(-1,1,1) for MANO_RIGHT FK, then mirror "
+                "positions"
+            ),
             palm_axes="x little MCP to index MCP; y wrist to middle MCP orthogonalized against x; z cross(x,y)",
             missing="NaN plus valid/status; wrist position can exist when fingers/orientation are missing",
             source_baseline=str(base),
@@ -524,9 +531,9 @@ def draw_skeleton(rgb, uv, color):
 def review(request, reconstructed, scene, output):
     import mujoco
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.rendering import update_hand_meshes
-    from ego_sim.viewer.rendering import update_camera
-    from ego_sim.viewer.scene import pose_vector, PARK
+
+    from ego_sim.viewer.rendering import update_camera, update_hand_meshes
+    from ego_sim.viewer.scene import PARK, pose_vector
     from ego_sim.viewer.simulation import RigidEpisode
 
     cfg = read_json(request)
@@ -640,13 +647,17 @@ def review(request, reconstructed, scene, output):
                         origin = d["hands"][q, side, 0]
                         points = np.r_[origin[None], origin[None] + r.T * 0.045]
                         axes = project(points, d["camera"][q], projection_K).round().astype(int)
-                        for endpoint, c in zip(axes[1:], [(255, 50, 50), (50, 230, 70), (70, 100, 255)]):
+                        for endpoint, c in zip(axes[1:], [(255, 50, 50), (50, 230, 70), (70, 100, 255)], strict=False):
                             cv2.line(overlay, tuple(axes[0]), tuple(endpoint), c, 2, cv2.LINE_AA)
                 for col, img in enumerate([rgb, native, overlay]):
                     sheet.paste(Image.fromarray(img).resize((384, 224)), (col * 384, j * 250))
                 ImageDraw.Draw(sheet).text(
                     (5, j * 250 + 226),
-                    f"{identity} {hand['source_t'][i]:.3f}s | source / native MANO / raw gray + exported joints & palm axes",
+                    (
+                        f"{identity} {hand['source_t'][i]:.3f}s | "
+                        "source / native MANO / raw gray + exported "
+                        "joints & palm axes"
+                    ),
                     fill="white",
                 )
                 checks.append(
@@ -706,7 +717,8 @@ def review(request, reconstructed, scene, output):
         tiles.append(sheet.crop((0, 250 * thumbnail, 1152, 250 * (thumbnail + 1))))
         sections.append(
             f"<section><h2>{escape(identity)}</h2><p>有效整手帧（左/右）{valid.sum(0).tolist()} / {len(valid)}；"
-            f"手腕与其他轨迹保留：{bool(wrist_preserved and all(preserved.values()))}。灰色：原始预测；蓝/橙：导出关节；红绿蓝短轴：掌心朝向。</p>"
+            f"手腕与其他轨迹保留：{bool(wrist_preserved and all(preserved.values()))}"
+            "。灰色：原始预测；蓝/橙：导出关节；红绿蓝短轴：掌心朝向。</p>"
             f'<img src="{identity}/native-comparison.jpg"><img src="{identity}/native-overview.jpg"></section>'
         )
         print({"id": identity, "passed": passed, "valid": valid.sum(0).tolist()}, flush=True)
@@ -726,15 +738,23 @@ def review(request, reconstructed, scene, output):
             inherited_component_status=cfg.get("inherited_component_status", {}),
             limitations=[
                 "Source predictions and projections are not independent ground truth.",
-                "Root orientation uses video MANO plus estimated world camera; mirrored right MANO supplies the left model.",
+                (
+                    "Root orientation uses video MANO plus estimated world "
+                    "camera; mirrored right MANO supplies the left model."
+                ),
                 "No measured error reduction, robot retargeting, axial object spin or dynamic grasp claim.",
             ],
         ),
     )
     (output / "index.html").write_text(
         '<!doctype html><meta charset="utf-8"><title>Video full-hand export</title>'
-        "<style>body{font:16px/1.7 system-ui;max-width:1200px;margin:auto;background:#f3f6f8;padding:24px}section{background:white;padding:20px;margin:24px 0}img{max-width:100%}</style>"
-        "<h1>视频手指关节与手部朝向</h1><p>真实 mjlab 渲染及源预测投影。此检查验证导出与保留；没有人工姿态真值，不能宣称误差降低了多少。"
+        "<style>body{font:16px/1.7 system-ui;"
+        "max-width:1200px;margin:auto;backgrou"
+        "nd:#f3f6f8;padding:24px}section{backg"
+        "round:white;padding:20px;margin:24px "
+        "0}img{max-width:100%}</style>"
+        "<h1>视频手指关节与手部朝向</h1><p>真实 mjlab 渲染及源预"
+        "测投影。此检查验证导出与保留；没有人工姿态真值，不能宣称误差降低了多少。"
         "头／手腕／物体与场景沿用原版本，继承的组件验收状态保持不变；未验收抓握。</p>" + "".join(sections)
     )
 

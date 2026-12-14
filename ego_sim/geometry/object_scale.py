@@ -11,10 +11,11 @@ from scipy.spatial.transform import Rotation
 
 from ego_sim.geometry.generation import bound_file, geometry_digest, scale_binding
 from ego_sim.geometry.support_plane import basis, regions
-from ego_sim.io import read_json, read_npz, sha256, write_json_atomic as write_json
-from ego_sim.motion.playback import camera_at_times
-from ego_sim.motion.rigid import mesh_iou, mesh_mask, mask_contour, minimum_silhouette_iou
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 from ego_sim.motion.frozen_sources import held_out_frames
+from ego_sim.motion.playback import camera_at_times
+from ego_sim.motion.rigid import mask_contour, mesh_iou, mesh_mask, minimum_silhouette_iou
 from ego_sim.perception.texture import source_camera_transform
 
 
@@ -90,7 +91,7 @@ def fit_uniform_scale(mesh, rows, plane, initial_size, upright, options=None):
         for group in groups.values():
             start = np.mean([centroid_start(r, plane, scale * size[2]) for r in group], axis=0)
 
-            def evaluate_pose(x):
+            def evaluate_pose(x, *, group=group, start=start):
                 xy = start + unit * x[:2]
                 pose = support_pose(vertices, scale, upright, plane, xy, x[2])
                 origin, axes = basis(plane)
@@ -120,7 +121,7 @@ def fit_uniform_scale(mesh, rows, plane, initial_size, upright, options=None):
                     value = evaluate_pose(x)
                     if best is None or value[0] > best[0]:
                         best = value
-            fits.extend((row, best[1], score) for row, score in zip(group, best[2]))
+            fits.extend((row, best[1], score) for row, score in zip(group, best[2], strict=False))
         score = float(np.mean([item[2] for item in fits]))
         cache[key] = (score, scale, fits)
         trials.append(dict(metres_per_unit=scale, mean_iou=score))
@@ -180,7 +181,9 @@ def fit_uniform_scale(mesh, rows, plane, initial_size, upright, options=None):
         scale_at_bound=bool(
             np.isclose(scale, initial * factors[0], rtol=0.005) or np.isclose(scale, initial * factors[1], rtol=0.005)
         ),
-        residual_definition="Symmetric silhouette boundary distance; metres approximate via fitted centre depth / focal length",
+        residual_definition=(
+            "Symmetric silhouette boundary distance; metres approximate via fitted centre depth / focal length"
+        ),
         upright_rotation=upright.tolist(),
         metric_scale_measured=False,
     )

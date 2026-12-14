@@ -1,16 +1,16 @@
 """Read-only native contact diagnostics from reviewed events and acting hands."""
 
 import argparse
-from pathlib import Path
-from html import escape
 import sys
+from html import escape
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
-
 from ego_sim import ROOT
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 TIPS = [4, 8, 12, 16, 20]
 
@@ -69,6 +69,7 @@ def source_files(cfg):
 
 def audit(request, output):
     import mujoco
+
     from ego_sim.viewer.scene import pose_vector
     from ego_sim.viewer.simulation import RigidEpisode
 
@@ -139,7 +140,7 @@ def audit(request, output):
                 row["source_image_sha256"] = sha256(output / image_name)
                 rows.append(row)
 
-                def cm(key):
+                def cm(key, *, row=row):
                     return f"{100 * row[key]:.1f}" if key in row else "missing"
 
                 sections.append(

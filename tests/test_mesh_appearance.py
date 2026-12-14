@@ -92,7 +92,7 @@ class MeshAppearanceTests(unittest.TestCase):
             np.testing.assert_array_equal(received[0]["mesh"].visual.vertex_colors, colored["vertex_colors"])
             np.testing.assert_array_equal(received[1]["mesh"].visual.uv, textured["uv"])
             np.testing.assert_array_equal(np.asarray(received[1]["mesh"].visual.material.image), textured["texture"])
-            for actual, expected in zip(received, [colored, textured]):
+            for actual, expected in zip(received, [colored, textured], strict=False):
                 np.testing.assert_array_equal(actual["model_pts"], expected["vertices"])
                 np.testing.assert_array_equal(actual["mesh"].faces, expected["faces"])
 

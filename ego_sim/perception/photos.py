@@ -1,19 +1,21 @@
 """Photo inference, textured mesh and mjlab export with hash-verified caching."""
 
 import argparse
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import time
+from datetime import UTC, datetime
+from pathlib import Path
+
 import numpy as np
 from PIL import Image, ImageOps
-from ego_sim.io import sha256, write_json_atomic as write_json
-from ego_sim import ROOT
 
+from ego_sim import ROOT
+from ego_sim.io import sha256
+from ego_sim.io import write_json_atomic as write_json
 
 BACKENDS = {
     "pi4": ("Pi4", "ego_sim.perception.pi4", "configs/photo-pi4.json"),
@@ -60,7 +62,7 @@ def reuse_inference(source, target, inputs, backend, profile):
         raise ValueError("Cached inference profile differs from the requested profile")
     if len(inputs) != len(old_inputs):
         raise ValueError("Cached inference has a different number of source photos")
-    for current, old in zip(inputs, old_inputs):
+    for current, old in zip(inputs, old_inputs, strict=False):
         if current["sha256"] != old["sha256"] or current["size"] != old["size"]:
             raise ValueError("Cached input hashes/order differ from the requested photos")
         if Path(old["image"]).name != old["image"]:
@@ -142,7 +144,7 @@ def run(args):
         "schema_version": 1,
         "status": "running",
         "backend": args.backend,
-        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "created_at_utc": datetime.now(UTC).isoformat(),
         "inputs": inputs,
         "profile_sha256": sha256(output / "profile.json"),
         "code_sha256": hashes,
@@ -283,7 +285,7 @@ def run(args):
         state.update(status="failed", error=f"{type(error).__name__}: {error}")
         raise
     finally:
-        state["finished_at_utc"] = datetime.now(timezone.utc).isoformat()
+        state["finished_at_utc"] = datetime.now(UTC).isoformat()
         write_json(output / "pipeline.json", state)
     print(f"Scene: {scene}", flush=True)
     return state
@@ -341,8 +343,8 @@ def prepare(source, output, profile=None):
 
 
 def segment_photos(run, request):
-    from ego_sim.perception.fusion_views import segment_views
     from ego_sim.io import read_json
+    from ego_sim.perception.fusion_views import segment_views
 
     folder = run / "segmentation"
     folder.mkdir(exist_ok=False)
@@ -353,9 +355,10 @@ def segment_photos(run, request):
 
 
 def photo_exclusions(run, predictions, kind="fusion"):
+    import cv2
+
     from ego_sim.io import read_json, read_npz
     from ego_sim.perception.texture import input_transforms
-    import cv2
 
     folder = run / "segmentation"
     if not folder.exists():
@@ -377,7 +380,7 @@ def photo_exclusions(run, predictions, kind="fusion"):
     n, h, w = predictions["mask"].shape[:3]
     if masks.ndim != 3 or len(masks) != n or not np.isin(masks, [0, 1]).all():
         raise ValueError("Photo exclusions require one binary source mask per view")
-    for row, mask in zip(rows, masks):
+    for row, mask in zip(rows, masks, strict=False):
         if list(mask.shape[::-1]) != row["size"]:
             raise ValueError("Photo mask dimensions differ from source images")
         if sha256(run / "images" / row["image"]) != row["prepared_sha256"]:
@@ -387,7 +390,7 @@ def photo_exclusions(run, predictions, kind="fusion"):
             cv2.warpPerspective(mask.astype("uint8"), transform, (w, h), flags=cv2.INTER_NEAREST, borderValue=1).astype(
                 bool
             )
-            for mask, transform in zip(masks, transforms)
+            for mask, transform in zip(masks, transforms, strict=False)
         ]
     )
     return excluded, dict(
@@ -401,6 +404,7 @@ def photo_exclusions(run, predictions, kind="fusion"):
 
 def mesh(run, texture_max_size=0, atlas_max_size=8192, completion_profile=None):
     import trimesh
+
     from ego_sim.geometry.mesh import make_dense_mesh
 
     output = run / "mesh"
@@ -520,7 +524,11 @@ def validate_predictions(pred, expected_views=None):
         "status": "passed",
         "views": rows,
         "image_size": [w, h],
-        "scope": "File and rigid-coordinate validity; pointmap/pinhole residuals reported separately, not ground-truth accuracy",
+        "scope": (
+            "File and rigid-coordinate validity; pointmap/pinhole "
+            "residuals reported separately, not ground-truth "
+            "accuracy"
+        ),
     }
 
 
@@ -552,8 +560,8 @@ def _main_mask():
 
 
 def export(reference, output):
-    from ego_sim.workflow.bootstrap import export_photo_baseline
     from ego_sim.io import read_json
+    from ego_sim.workflow.bootstrap import export_photo_baseline
 
     reference = reference.resolve()
     run = reference.parent

@@ -8,7 +8,7 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 from ego_sim.io import read_json, read_npz, sha256, write_json
-from ego_sim.validation.assembly import source_image, mask_paths, ignore_masks
+from ego_sim.validation.assembly import ignore_masks, mask_paths, source_image
 
 
 def resolve_inputs(asset, resolve):
@@ -37,8 +37,8 @@ def source_files(cfg, asset):
 
 
 def load_views(cfg, asset):
-    from ego_sim.motion.reference import ReferenceState
     from ego_sim.motion.playback import actor_poses
+    from ego_sim.motion.reference import ReferenceState
     from ego_sim.perception.texture import source_camera_transform
     from ego_sim.validation.assembly import validate_observations
 
@@ -130,7 +130,7 @@ def carve(bounds, views, resolution=48):
         bounds.shape != (2, 3)
         or not np.isfinite(bounds).all()
         or np.any(bounds[1] <= bounds[0])
-        or type(resolution) != int
+        or type(resolution) is not int
         or not 16 <= resolution <= 96
     ):
         raise ValueError("Finite ordered local bounds and resolution in [16,96] required")

@@ -1,16 +1,17 @@
 """Inventory source videos and sample display-oriented frames at original PTS."""
 
 import argparse
-from html import escape
 import math
+import struct
+from html import escape
 from pathlib import Path
+
 import av
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
-from ego_sim.io import read_json, sha256, write_json
-import struct
 
+from ego_sim.io import read_json, sha256, write_json
 
 EXTENSIONS = {".mov", ".mp4", ".mkv", ".avi", ".m4v", ".webm"}
 
@@ -207,16 +208,35 @@ def render_index(output):
         summary += "<h2>下一步</h2><ol>" + "".join(f"<li>{escape(x)}</li>" for x in review["next_actions"]) + "</ol>"
         fit_count = sum(ep["split"] == "fit" for ep in roles.values())
         validation_count = sum(ep["split"] == "validation" for ep in roles.values())
-        summary += f'<p>{fit_count} 段新增视频用于后续拟合，{validation_count} 段预留验证；每段保留独立时间轴和物体状态。</p><a href="evidence-review.json">完整审查、素材划分与粗时间窗</a></section>'
+        summary += (
+            f"<p>{fit_count} 段新增视频用于后续拟合，{validation_count} "
+            '段预留验证；每段保留独立时间轴和物体状态。</p><a href="evidence-review.json">'
+            "完整审查、素材划分与粗时间窗</a></section>"
+        )
     sections = []
     for v in state["videos"]:
         role = roles.get(v["file"], {}).get("split", "existing")
         label = {"fit": "拟合候选", "validation": "预留验证", "existing": "已有视频"}.get(role, role)
         sections.append(
-            f'<section><h2>{escape(v["file"])} · {escape(label)}</h2><p>{v["duration_s"]:.2f}s · {v["source_size"]} · 解码 {v["decoded_frames"]} 帧</p><a href="{escape(v["sheet"])}"><img src="{escape(v["sheet"])}"></a></section>'
+            f"<section><h2>{escape(v['file'])} · {escape(label)}</h2>"
+            f"<p>{v['duration_s']:.2f}s · {v['source_size']} "
+            f'· 解码 {v["decoded_frames"]} 帧</p><a href="{escape(v["sheet"])}">'
+            f'<img src="{escape(v["sheet"])}"></a></section>'
         )
     (output / "index.html").write_text(
-        '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>视频证据审查</title><style>body{font:16px/1.7 system-ui;max-width:1400px;margin:32px auto;padding:20px;color:#163044;background:#f6f8fa}img{max-width:100%}section{margin:28px 0;background:white;padding:20px;border:1px solid #dce4eb;border-radius:10px}a{color:#08759b}li{margin:8px 0}</style><h1>视频输入检查</h1><p>原始时间戳抽帧，输入哈希已复核；本页不代表已完成配准或场景融合。</p><p><a href="inventory.json">inventory.json</a></p>'
+        (
+            '<!doctype html><meta charset="utf-8"><meta '
+            'name="viewport" content="width=device-width,'
+            'initial-scale=1"><title>视频证据审查</title><style>'
+            "body{font:16px/1.7 system-ui;max-width:1400px;"
+            "margin:32px auto;padding:20px;color:#163044;"
+            "background:#f6f8fa}img{max-width:100%}section{margin:2"
+            "8px 0;background:white;padding:20px;border:1px solid "
+            "#dce4eb;border-radius:10px}a{color:#08759b}li{margin:8"
+            "px 0}</style><h1>视频输入检查</h1><p>"
+            "原始时间戳抽帧，输入哈希已复核；本页不代表已完成配准或场景融合。</p><p><a "
+            'href="inventory.json">inventory.json</a></p>'
+        )
         + summary
         + "".join(sections)
     )
@@ -346,7 +366,10 @@ def declared_device_check(metadata, declaration):
     models = sorted({row["value"] for row in metadata if row["key"] == PREFIX + "model"})
     if not models:
         return dict(status="metadata_unavailable", metadata_models=[])
-    normalize = lambda value: "".join(str(value).casefold().split())
+
+    def normalize(value):
+        return "".join(str(value).casefold().split())
+
     matches = all(normalize(value) == normalize(expected) for value in models)
     return dict(status="consistent" if matches else "conflict", metadata_models=models)
 
@@ -382,8 +405,16 @@ def audit(request, output):
             metric_scale_measured=False,
             limitations=[
                 "Equivalent focal length alone does not establish the active sensor crop or stabilization transform.",
-                "This reader reports allowlisted static UTF-8 camera metadata; it does not decode proprietary timed sensor records.",
-                "Capture declarations are user statements; matching a device model does not independently verify zoom, stabilization, crop or metric dimensions.",
+                (
+                    "This reader reports allowlisted static UTF-8 camera "
+                    "metadata; it does not decode proprietary timed sensor "
+                    "records."
+                ),
+                (
+                    "Capture declarations are user statements; matching a "
+                    "device model does not independently verify zoom, "
+                    "stabilization, crop or metric dimensions."
+                ),
                 "No camera, hand, object pose, scale or intrinsic matrix was fitted or modified.",
             ],
         ),
@@ -408,6 +439,7 @@ if __name__ == "__main__":
     a = p.parse_args()
     if a.check_capture:
         import json
+
         from ego_sim.workflow.intake import check
 
         if a.output or a.refresh_page or a.known_manifest:

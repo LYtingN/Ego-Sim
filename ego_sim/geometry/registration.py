@@ -337,7 +337,7 @@ def match_map(rgb, K, feature_map, config=None, excluded=None, exclude_reference
             cv2.setRNGSeed(0)
             _, geometric = cv2.findFundamentalMat(reference_pixels, query_pixels, cv2.FM_RANSAC, 2.0, 0.999)
             if geometric is not None:
-                good_matches = [m for m, keep in zip(good_matches, geometric.ravel()) if keep]
+                good_matches = [m for m, keep in zip(good_matches, geometric.ravel(), strict=False) if keep]
         for a in good_matches:
             if a.queryIdx not in best or a.distance < best[a.queryIdx][0]:
                 best[a.queryIdx] = (a.distance, ids[a.trainIdx])
@@ -369,7 +369,10 @@ def flow_matches(rgb, feature_map, allowed=None, excluded_views=()):
     h, w = query.shape
     yy, xx = np.indices((h, w), dtype=np.float32)
     best = {}
-    mean = lambda a: cv2.boxFilter(a, cv2.CV_32F, (9, 9), normalize=True)
+
+    def mean(a):
+        return cv2.boxFilter(a, cv2.CV_32F, (9, 9), normalize=True)
+
     for view in np.unique(feature_map["view_ids"]):
         if view in excluded_views:
             continue

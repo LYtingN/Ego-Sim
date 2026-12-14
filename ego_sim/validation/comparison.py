@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 
 from ego_sim.io import read_json, sha256
-from ego_sim.scene_workflow import inspect, current_step, catalog_for, locked
+from ego_sim.scene_workflow import catalog_for, current_step, inspect, locked
 
 
 def load_review(run):
@@ -52,7 +52,9 @@ def episode_index(review):
 
 
 def metric_change(before, after, direction):
-    finite = lambda v: type(v) in (int, float) and math.isfinite(v)
+    def finite(v):
+        return type(v) in (int, float) and math.isfinite(v)
+
     if not finite(before) or not finite(after):
         return dict(
             baseline=before if finite(before) else None,
@@ -208,6 +210,10 @@ def compare(request):
         outcome=outcome,
         candidate_gates_passed=rb.get("automatic_gates_passed") is True,
         reconstruction_accepted=False,
-        scope="Recorded native metrics only. Code/dependency changes require evaluator inspection; scoped visual review and acceptance remain separate.",
+        scope=(
+            "Recorded native metrics only. Code/dependency changes "
+            "require evaluator inspection; scoped visual review "
+            "and acceptance remain separate."
+        ),
         **result,
     )

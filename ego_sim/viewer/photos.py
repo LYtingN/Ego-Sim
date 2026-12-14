@@ -1,29 +1,29 @@
 """Inspect static photo reconstructions in native mjlab."""
 
 import argparse
-from functools import partial
 import json
 import os
-from pathlib import Path
 import time
+from functools import partial
+from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
 import imageio_ffmpeg
 import mujoco
 import numpy as np
-from PIL import Image, ImageDraw
 import torch
 from mjlab.entity import EntityCfg
 from mjlab.envs import ManagerBasedRlEnv, ManagerBasedRlEnvCfg
 from mjlab.scene import SceneCfg
 from mjlab.viewer.offscreen_renderer import OffscreenRenderer
 from mjlab.viewer.viewer_config import ViewerConfig
+from PIL import Image, ImageDraw
 
+from ego_sim.perception.calibrated import world_transform
 from ego_sim.viewer.rendering import update_camera
 from ego_sim.viewer.scene import background, marker_spec, pose_vector
 from ego_sim.workflow.bootstrap import inspection_view
-from ego_sim.perception.calibrated import world_transform
 
 
 class PhotoScene:
@@ -206,8 +206,9 @@ def render(demo, orbit=True):
 
 def serve(demo, port):
     import viser
-    from scipy.spatial.transform import Rotation
     from mjlab.viewer.viser.scene import MjlabViserScene
+    from scipy.spatial.transform import Rotation
+
     from ego_sim.viewer.rendering import ComparisonView
 
     server = viser.ViserServer(host="127.0.0.1", port=port, label="Ego Sim · photo reconstruction")
@@ -218,7 +219,8 @@ def serve(demo, port):
     scene.site_groups_visible = [False] * 6
     scene._sync_visibilities()
     server.gui.add_markdown(
-        "多照片静态重建 · mjlab\n\n拖动观察表面，切换照片查看同相机渲染。未观测区域保持空缺；没有碰撞模型或人体轨迹，尚不能训练。"
+        "多照片静态重建 · mjlab\n\n拖动观察表面，切换照片查看同相机渲染。未观测区域保持空缺；没有碰撞模型或人"
+        "体轨迹，尚不能训练。"
     )
     if demo.has_inferred_patches:
         server.gui.add_markdown("包含局部推断补孔；证据视图：绿色为多视图支持，橙色为单视图支持，紫色为推断补孔。")

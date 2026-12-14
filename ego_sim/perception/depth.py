@@ -2,13 +2,14 @@
 
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 import cv2
 import numpy as np
 
-from ego_sim.io import write_json_atomic as write_json, sha256
+from ego_sim.io import sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def pixel_intrinsics(normalized, size):

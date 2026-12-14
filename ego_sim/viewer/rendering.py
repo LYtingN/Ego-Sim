@@ -1,16 +1,17 @@
 """Calibrated cameras, visual hand meshes and synchronized real/sim panels."""
 
-import mujoco
-import numpy as np
-from scipy.spatial.transform import Rotation
 import base64
+import json
+import threading
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
-import json
-import threading
-from PIL import Image
+
+import mujoco
+import numpy as np
 from mjlab.viewer.offscreen_renderer import OffscreenRenderer
+from PIL import Image
+from scipy.spatial.transform import Rotation
 
 
 def update_camera(renderer, episode, frame, name="head/ego"):
@@ -31,7 +32,7 @@ def update_camera(renderer, episode, frame, name="head/ego"):
 
 def add_trail(scene, points, color):
     """Native inspection overlay; never adds geometry to the physics model."""
-    for a, b in zip(points[:-1], points[1:]):
+    for a, b in zip(points[:-1], points[1:], strict=False):
         if not np.isfinite([a, b]).all() or np.linalg.norm(np.asarray(b) - a) < 1e-7:
             continue
         if scene.ngeom >= scene.maxgeom:
@@ -78,32 +79,66 @@ def update_hand_meshes(renderer, episode, frame):
         mujoco.mjr_uploadMesh(model, renderer.renderer._mjr_context, mesh_id)
 
 
-PAGE = """<!doctype html><html lang="zh"><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Ego Sim · Real / Sim</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#141414;color:#eee;font:13px system-ui}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-#compare{position:fixed;top:12px;left:12px;width:min(660px,calc(100vw - 350px));z-index:3;
- border:1px solid #53616b;border-radius:8px;background:#20262be8;overflow:hidden;box-shadow:0 3px 16px #0008}
-header{display:flex;justify-content:space-between;padding:7px 10px;color:#dce7ef}
-#panels{display:grid;grid-template-columns:1fr 1fr;gap:3px}.panel{background:#101418;min-width:0}
-.panel span{display:block;padding:5px 9px;font-size:12px}.panel img{width:100%;aspect-ratio:16/9;display:block;object-fit:contain}
-button{border:0;border-radius:3px;background:#46535f;color:white;cursor:pointer}footer{padding:5px 9px;color:#acbcc8;font-size:11px}
-@media(max-width:800px){#compare{width:calc(100vw - 28px);top:6px;left:6px}}
-</style><iframe src="http://127.0.0.1:VIEWER_PORT" title="mjlab scene"></iframe>
-<section id="compare"><header><b>原视频 / Sim 同步对照</b><div><span id="time">连接中…</span> <button id="collapse">收起</button></div></header>
-<div id="panels"><div class="panel"><span>原视频 · RGB</span><img id="real" alt="原视频当前帧"></div>
-<div class="panel"><span>Sim · 同相机第一视角</span><img id="sim" alt="mjlab 当前状态渲染"></div></div>
-<footer id="caption">同帧、同相机对照；参考轨迹与自由物理可在右侧切换。</footer></section>
-<script>
-let last=-1; const nodes=['real','sim'].map(id=>document.getElementById(id));
-document.getElementById('collapse').onclick=()=>{let p=document.getElementById('panels');p.hidden=!p.hidden;p.style.display=p.hidden?'none':'grid';document.getElementById('collapse').textContent=p.hidden?'展开':'收起'};
-async function tick(){try{let r=await fetch('/frame.json',{cache:'no-store'});let f=await r.json();
- if(f.version!==last && f.real){let images=await Promise.all(['real','sim'].map(async k=>{let im=new Image();im.src='data:image/jpeg;base64,'+f[k];await im.decode();return im.src}));
- images.forEach((src,i)=>nodes[i].src=src);document.getElementById('time').textContent=f.input_kind==='photos'?'照片 '+(f.frame+1):f.time.toFixed(2)+' s · 帧 '+f.frame;
- document.getElementById('caption').textContent=f.input_kind==='photos'?'输入照片与预测相机下的实际 mjlab 渲染；右侧切换照片。':f.mode==='自由物理'?'源视频停在当前帧；Sim 已独立推进 '+f.physics_time.toFixed(2)+' s。':f.mode+' · 同帧、同相机渲染；拖动右侧时间轴比较。';last=f.version;}
- }catch(e){document.getElementById('time').textContent='等待渲染…'}setTimeout(tick,100)}tick();
-</script></html>"""
+PAGE = (
+    '<!doctype html><html lang="zh"><meta charset="utf-8">\n'
+    '<meta name="viewport" content="width=device-width,'
+    'initial-scale=1"><title>Ego Sim · Real / Sim</title>\n'
+    "<style>\n"
+    "*{box-sizing:border-box}body{margin:0;background:#141414;"
+    "color:#eee;font:13px system-ui}\n"
+    "iframe{position:fixed;inset:0;width:100%;height:100%;border:0}\n"
+    "#compare{position:fixed;top:12px;left:12px;width:min(660px,"
+    "calc(100vw - 350px));z-index:3;\n"
+    " border:1px solid #53616b;border-radius:8px;background:#20262be8;"
+    "overflow:hidden;box-shadow:0 3px 16px #0008}\n"
+    "header{display:flex;justify-content:space-between;padding:7px "
+    "10px;color:#dce7ef}\n"
+    "#panels{display:grid;grid-template-columns:1fr 1fr;"
+    "gap:3px}.panel{background:#101418;min-width:0}\n"
+    ".panel span{display:block;padding:5px 9px;font-size:12px}.panel "
+    "img{width:100%;aspect-ratio:16/9;display:block;"
+    "object-fit:contain}\n"
+    "button{border:0;border-radius:3px;background:#46535f;color:white;"
+    "cursor:pointer}footer{padding:5px 9px;color:#acbcc8;"
+    "font-size:11px}\n"
+    "@media(max-width:800px){#compare{width:calc(100vw - 28px);top:6px;"
+    "left:6px}}\n"
+    '</style><iframe src="http://127.0.0.1:VIEWER_PORT" title="mjlab '
+    'scene"></iframe>\n'
+    '<section id="compare"><header><b>原视频 / Sim 同步对照</b><div><span '
+    'id="time">连接中…</span> <button id="collapse">收起</button></div>'
+    "</header>\n"
+    '<div id="panels"><div class="panel"><span>原视频 · RGB</span><img '
+    'id="real" alt="原视频当前帧"></div>\n'
+    '<div class="panel"><span>Sim · 同相机第一视角</span><img id="sim" '
+    'alt="mjlab 当前状态渲染"></div></div>\n'
+    '<footer id="caption">同帧、同相机对照；参考轨迹与自由物理可在右侧切换。</footer></section>\n'
+    "<script>\n"
+    "let last=-1; const nodes=['real','sim'].map(id=>"
+    "document.getElementById(id));\n"
+    "document.getElementById('collapse').onclick=()=>{let "
+    "p=document.getElementById('panels');p.hidden=!p.hidden;"
+    "p.style.display=p.hidden?'none':'grid';"
+    "document.getElementById('collapse').textContent=p.hidden?'展开':'收起'"
+    "};\n"
+    "async function tick(){try{let r=await fetch('/frame.json',"
+    "{cache:'no-store'});let f=await r.json();\n"
+    " if(f.version!==last && f.real){let images=await "
+    "Promise.all(['real','sim'].map(async k=>{let im=new Image();"
+    "im.src='data:image/jpeg;base64,'+f[k];await im.decode();return "
+    "im.src}));\n"
+    " images.forEach((src,i)=>nodes[i].src=src);"
+    "document.getElementById('time').textContent=f.input_kind==='photos"
+    "'?'照片 '+(f.frame+1):f.time.toFixed(2)+' s · 帧 '+f.frame;\n"
+    " document.getElementById('caption').textContent=f.input_kind==='ph"
+    "otos'?'输入照片与预测相机下的实际 mjlab "
+    "渲染；右侧切换照片。':f.mode==='自由物理'?'源视频停在当前帧；Sim 已独立推进 "
+    "'+f.physics_time.toFixed(2)+' s。':f.mode+' · 同帧、同相机渲染；拖动右侧时间轴比较。';"
+    "last=f.version;}\n"
+    " }catch(e){document.getElementById('time').textContent='等待渲染…'}set"
+    "Timeout(tick,100)}tick();\n"
+    "</script></html>"
+)
 
 
 class ComparisonView:

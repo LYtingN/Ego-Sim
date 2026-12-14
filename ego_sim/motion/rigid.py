@@ -2,29 +2,32 @@
 
 import argparse
 import csv
+from dataclasses import replace
+from html import escape
 from pathlib import Path
+
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.optimize import least_squares
-from scipy.spatial.transform import Rotation
-from ego_sim.perception.texture import padded_transform
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz, scene_assets
-from ego_sim.motion.playback import camera_at_times
-from ego_sim.motion.filtering import filter_positions, pose_interpolation
 from scipy.ndimage import map_coordinates
+from scipy.optimize import least_squares
 from scipy.spatial import cKDTree
-from dataclasses import replace
-from html import escape
+from scipy.spatial.transform import Rotation
+
+from ego_sim.io import read_json, read_npz, scene_assets, sha256
+from ego_sim.io import write_json_atomic as write_json
+from ego_sim.motion.filtering import filter_positions, pose_interpolation
+from ego_sim.motion.playback import camera_at_times
+from ego_sim.perception.texture import padded_transform
 
 
 def cached_observations(request, output):
     from ego_sim.motion.observations import (
+        SEED_SETTINGS,
         observe,
         source_files,
         verify_image_observation_reuse,
         verify_segmentation_settings,
-        SEED_SETTINGS,
     )
 
     cfg = read_json(request)
@@ -124,7 +127,7 @@ def observation_rows(cfg, identity, observations):
     episode = read_npz(Path(cfg["baseline_scene"]) / identity / "mjlab/episode.npz")
     cameras = camera_at_times(episode["t"], episode["camera"], np.clip(raw["t"], episode["t"][0], episode["t"][-1]))
     rows = []
-    for i, (mask, human, C) in enumerate(zip(masks["masks"], masks["human"], cameras)):
+    for i, (mask, human, C) in enumerate(zip(masks["masks"], masks["human"], cameras, strict=False)):
         if mask.sum() < 20:
             continue
         A = padded_transform(mask.shape[::-1], raw["image_size"])
@@ -322,7 +325,9 @@ def fit_stationary_groups(rows, radius, height, assets, minimum_iou):
         if abs(center[2] - z) > 0.12:
             continue
         fit = least_squares(
-            lambda xy: np.concatenate([residual_shape(rows[i], cylinder(radius, height) + [*xy, z]) for i in ids]),
+            lambda xy, ids=ids, z=z: np.concatenate(
+                [residual_shape(rows[i], cylinder(radius, height) + [*xy, z]) for i in ids]
+            ),
             center[:2],
             loss="soft_l1",
             diff_step=1e-4,
@@ -416,7 +421,10 @@ def persist_stationary_out_of_view(track, states, episode, stationary, rows, rad
         pose = np.asarray(phase["pose"])
         center = pose[:3, 3]
         boundary = phase.get("start", phase["end"]) if initial else phase["end"]
-        beyond = lambda t: t < boundary if initial else t > boundary
+
+        def beyond(t, boundary=boundary, initial=initial):
+            return t < boundary if initial else t > boundary
+
         evidence = [r for r in rows if beyond(r["time"])]
         if any(r["gap"] < 0.15 for r in evidence):
             continue
@@ -628,9 +636,9 @@ def fit(request, observations, output, initializations=None):
                 cv2.polylines(
                     rgb, [np.rint(poly).astype(int)], True, (0, 245, 80) if row["accepted"] else (255, 180, 20), 2
                 )
-            l, t = max(0, x.min() - 60), max(0, y.min() - 60)
+            left, t = max(0, x.min() - 60), max(0, y.min() - 60)
             r, b = min(rgb.shape[1], x.max() + 61), min(rgb.shape[0], y.max() + 61)
-            tile = Image.fromarray(rgb[t:b, l:r])
+            tile = Image.fromarray(rgb[t:b, left:r])
             tile.thumbnail((320, 240))
             cx, cy = cell % 4 * 320, cell // 4 * 268
             sheet.paste(tile, (cx, cy))
@@ -647,6 +655,7 @@ def fit(request, observations, output, initializations=None):
 
 def export(request, fitted, output):
     import shutil
+
     from ego_sim.io import clone_episode, replace_episode
 
     cfg = read_json(request)
@@ -677,7 +686,7 @@ def export(request, fitted, output):
             with (dst / "mjlab/object-motion.csv").open("w") as stream:
                 writer = csv.writer(stream)
                 writer.writerow(["time_s", "x", "y", "z", "qx", "qy", "qz", "qw", "state"])
-                for t, pose, state in zip(motion["t"], motion["object"], motion["object_state"]):
+                for t, pose, state in zip(motion["t"], motion["object"], motion["object_state"], strict=False):
                     quat = (
                         Rotation.from_matrix(pose[:3, :3]).as_quat() if np.isfinite(pose).all() else np.full(4, np.nan)
                     )
@@ -874,7 +883,7 @@ def fit_mesh(row, mesh, seed, previous=None, settings=None, extra_seeds=()):
     initializations.append(image_pose_seed(row, vertices, image_rotation, hull_vertices))
     for initial in initializations:
 
-        def pose(x):
+        def pose(x, *, initial=initial):
             T = np.eye(4)
             T[:3, :3] = Rotation.from_rotvec(x[3:]).as_matrix() @ initial[:3, :3]
             T[:3, 3] = initial[:3, 3] + x[:3]
@@ -928,10 +937,11 @@ def review(request, observations, fitted, scene, output):
     import matplotlib.pyplot as plt
     import mujoco
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.simulation import RigidEpisode
-    from ego_sim.viewer.scene import pose_vector
-    from ego_sim.viewer.rendering import update_camera
+
     from ego_sim.perception.texture import padded_transform
+    from ego_sim.viewer.rendering import update_camera
+    from ego_sim.viewer.scene import pose_vector
+    from ego_sim.viewer.simulation import RigidEpisode
 
     cfg = read_json(request)
     settings = cfg["rigid_motion"]
@@ -1031,7 +1041,11 @@ def review(request, observations, fitted, scene, output):
                     sheet.paste(Image.fromarray(rgb).resize((384, 224)), (x * 384, j * 250))
                 ImageDraw.Draw(sheet).text(
                     (5, j * 250 + 226),
-                    f"{identity} {row['time']:.3f}s | source / native / overlay | held-out IoU {iou:.3f} | valid {valid}",
+                    (
+                        f"{identity} {row['time']:.3f}s | source / "
+                        f"native / overlay | held-out IoU {iou:.3f} "
+                        f"| valid {valid}"
+                    ),
                     fill="white",
                 )
                 checks_out.append(
@@ -1133,8 +1147,13 @@ def review(request, observations, fitted, scene, output):
         tile.paste(Image.fromarray(overview).resize((384, 224)), (384, 0))
         tiles.append((identity, tile))
         sections.append(
-            f"<section><h2>{escape(identity)}</h2><p>覆盖 {summary['coverage']:.1%}；时间留出原生 IoU 中位数 {median:.3f}；"
-            f'未测真实尺度，未验证抓握，轴向自转未观测。缺失区间保持空值。</p><img src="{identity}/native-overview.jpg"><img src="{identity}/native-comparison.jpg">'
+            f"<section><h2>{escape(identity)}</h2>"
+            f"<p>覆盖 {summary['coverage']:.1%}；"
+            f"时间留出原生 IoU 中位数 {median:.3f}；"
+            "未测真实尺度，未验证抓握，轴向自转未观测。缺失区间保持空值。"
+            f'</p><img src="{identity}/native-overv'
+            f'iew.jpg"><img src="{identity}/native-'
+            'comparison.jpg">'
             f'<img src="{identity}/trajectory.png"></section>'
         )
     new = {v["id"] for v in cfg["videos"]}
@@ -1158,16 +1177,25 @@ def review(request, observations, fitted, scene, output):
         scope="video-specific known-shape motion estimates, not metric ground truth or dynamic grasp",
         limitations=[
             "Silhouette segmentation is estimated, not human-labelled ground truth.",
-            "Temporal holdouts validate interpolation; videos remain independently reconstructed, not blind generalization.",
+            (
+                "Temporal holdouts validate interpolation; videos "
+                "remain independently reconstructed, not blind "
+                "generalization."
+            ),
             "Monocular scale, weak camera intervals and axial spin remain uncertain.",
         ],
     )
     write_json(output / "review.json", report)
     (output / "index.html").write_text(
         '<!doctype html><meta charset="utf-8"><title>Can motion reconstruction</title>'
-        "<style>body{font:16px/1.7 system-ui;max-width:1200px;margin:auto;background:#f3f6f8;padding:24px}section{background:white;padding:20px;margin:24px 0}img{max-width:100%}</style>"
-        "<h1>新视频 · can 三维运动重建</h1><p>原图、原生 mjlab、投影覆盖和 XYZ 轨迹。绿色是渲染物体；时间留出帧不参与位姿拟合。头手、背景及交互网格保持原版本。</p>"
-        + "".join(sections)
+        "<style>body{font:16px/1.7 system-ui;"
+        "max-width:1200px;margin:auto;backgrou"
+        "nd:#f3f6f8;padding:24px}section{backg"
+        "round:white;padding:20px;margin:24px "
+        "0}img{max-width:100%}</style>"
+        "<h1>新视频 · can 三维运动重建</h1><p>原图、原生 mjl"
+        "ab、投影覆盖和 XYZ 轨迹。绿色是渲染物体；时间留出帧不参与位姿拟合。"
+        "头手、背景及交互网格保持原版本。</p>" + "".join(sections)
     )
     print({"automatic_gates_passed": report["automatic_gates_passed"], "episodes": len(summaries)}, flush=True)
 

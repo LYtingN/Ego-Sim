@@ -1,7 +1,9 @@
 """Surface distance, differentiable MANO geometry and the ContactOpt capsule kernel."""
 
 import json
+
 import numpy as np
+
 from ego_sim.perception.hand_decoder import OPENPOSE, TIPS
 
 
@@ -133,7 +135,7 @@ class TriangleSurface:
     def grid(self, resolution=80, margin=0.20):
         lo = self.vertices.min(0) - margin
         hi = self.vertices.max(0) + margin
-        axes = [np.linspace(a, b, resolution) for a, b in zip(lo, hi)]
+        axes = [np.linspace(a, b, resolution) for a, b in zip(lo, hi, strict=False)]
         points = np.stack(np.meshgrid(*axes, indexing="ij"), -1).astype(np.float32)
         return dict(sdf=self.distance(points), low=lo, high=hi)
 
@@ -178,7 +180,7 @@ def mesh_sdf(points, surface, grid, low, high):
 
 
 def scene_motion_at(geometry, times):
-    from ego_sim.motion.playback import poses_at, actor_poses
+    from ego_sim.motion.playback import actor_poses, poses_at
 
     poses = geometry.get("scene_motion_poses")
     if poses is None or poses.shape[1] == 0:

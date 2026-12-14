@@ -6,7 +6,6 @@ from pathlib import Path
 
 import numpy as np
 
-
 EPISODE_REFERENCES = (
     "three-point.npz",
     "three-point.csv",

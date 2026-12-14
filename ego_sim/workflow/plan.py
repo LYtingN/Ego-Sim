@@ -2,18 +2,18 @@
 
 import argparse
 import os
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
-from ego_sim.io import read_json, write_json, sha256
+from ego_sim.io import read_json, sha256, write_json
 from ego_sim.scene_workflow import (
     PIPELINES,
-    handle,
     current_step,
-    verify_revision,
-    normalize_request,
     digest,
+    handle,
+    normalize_request,
     scene_photo_reference,
+    verify_revision,
 )
 
 
@@ -141,7 +141,8 @@ def g1_delivery(plan, cfg, delivered, build=False):
     settings = cfg["delivery"].get("g1")
     if settings is None:
         return delivered
-    from ego_sim.motion.retarget import export, status as reference_status
+    from ego_sim.motion.retarget import export
+    from ego_sim.motion.retarget import status as reference_status
 
     if (
         not isinstance(settings, dict)
@@ -231,7 +232,11 @@ def continuation(stages, episodes, delivery, delivery_required):
         missing_episodes=missing,
         delivery_pending=not delivered,
         delivery_coverage=delivery_coverage,
-        instruction="Continue runnable stages, inspect native evidence, then fork repairs for failed checks; stop only at the declared endpoint or a documented evidence limit.",
+        instruction=(
+            "Continue runnable stages, inspect native evidence, "
+            "then fork repairs for failed checks; stop only at the "
+            "declared endpoint or a documented evidence limit."
+        ),
     )
 
 
@@ -459,7 +464,10 @@ def status(plan):
                 row.update(
                     state="integrity_failed",
                     error=str(exc),
-                    action="Inputs or frozen evidence changed; retain existing artifacts and prepare a fresh verified snapshot.",
+                    action=(
+                        "Inputs or frozen evidence changed; retain existing "
+                        "artifacts and prepare a fresh verified snapshot."
+                    ),
                 )
                 stages.append(row)
                 continue
@@ -504,7 +512,10 @@ def status(plan):
                         row.update(
                             state="integrity_failed",
                             error=str(exc),
-                            action="Accepted release or its dependencies changed; retain evidence and revalidate a fresh run.",
+                            action=(
+                                "Accepted release or its dependencies changed; retain "
+                                "evidence and revalidate a fresh run."
+                            ),
                         )
                         stages.append(row)
                         continue
@@ -528,13 +539,15 @@ def status(plan):
                 )
                 if result.get("decision") == "investigation_budget_exhausted_requires_evidence":
                     row["action"] = (
-                        "Scientific candidate budget exhausted. Preserve failed evidence; obtain measurements or diagnose upstream independently before further fitting."
+                        "Scientific candidate budget exhausted. Preserve "
+                        "failed evidence; obtain measurements or diagnose "
+                        "upstream independently before further fitting."
                     )
                     row["investigation_budget"] = result["investigation_budget"]
         stages.append(row)
     # Scoped acceptance does not imply readiness of the dependency chain.
     upstream = {}
-    for row, stage in zip(stages, cfg["stages"]):
+    for row, stage in zip(stages, cfg["stages"], strict=False):
         bindings = stage.get("input_bindings") or bindings_for(stage)
         if bindings:
             frozen = Path(row["run"]) / "request.json"
@@ -588,7 +601,8 @@ def status(plan):
             )
         if not row["input_lineage"]["complete"]:
             row["action"] = (
-                "Input versions do not match the declared accepted chain; fork a request and revalidate affected stages."
+                "Input versions do not match the declared accepted "
+                "chain; fork a request and revalidate affected stages."
             )
         if row["execution"] == "reuse_only" and not row["accepted"]:
             row["action"] = (
@@ -602,7 +616,7 @@ def status(plan):
         ):
             row["action"] = "Candidate available for dependent builds and delivery; quality claims remain unaccepted."
         upstream[row["id"]] = row
-    required = [r for r, s in zip(stages, cfg["stages"]) if s.get("required", True)]
+    required = [r for r, s in zip(stages, cfg["stages"], strict=False) if s.get("required", True)]
     delivery = None
     if cfg.get("delivery"):
         bundle = base / cfg["delivery"]["bundle"]
@@ -654,7 +668,7 @@ def deliver(plan, cfg, report):
     gate = "buildable" if cfg.get("mode") == "candidate" else "ready_for_use"
     if not source.get(gate):
         return None
-    from ego_sim.viewer import gallery, bundle
+    from ego_sim.viewer import bundle, gallery
 
     base = plan.resolve().parent
     preview = base / delivery["preview"]
@@ -715,7 +729,9 @@ def advance(plan, max_steps=100, until=None):
         raise ValueError("Unknown stop stage: " + until)
     if cfg.get("retired"):
         raise ValueError(
-            "Historical plan retired. Use its replacement demo or initialize a fresh scene request from original captures."
+            "Historical plan retired. Use its replacement demo or "
+            "initialize a fresh scene request from original "
+            "captures."
         )
     for _ in range(max_steps):
         report = status(plan)
@@ -723,7 +739,7 @@ def advance(plan, max_steps=100, until=None):
         chosen = None
         if until is not None and by_id[until]["executed"]:
             break
-        for stage, row in zip(cfg["stages"], report["stages"]):
+        for _stage, row in zip(cfg["stages"], report["stages"], strict=False):
             if row["accepted"]:
                 continue
             if row.get("execution") == "reuse_only":

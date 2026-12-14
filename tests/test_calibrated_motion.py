@@ -8,8 +8,8 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 from ego_sim.io import read_npz, sha256, write_json
+from ego_sim.motion.three_point import export, register, smooth
 from ego_sim.perception.calibrated import capture_track, pointmap
-from ego_sim.motion.three_point import register, smooth, export
 
 
 class CalibratedMotionTests(unittest.TestCase):

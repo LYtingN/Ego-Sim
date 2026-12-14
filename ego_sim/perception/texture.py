@@ -124,7 +124,7 @@ def retexture(run, predictions, surface, max_image_size=2048, max_atlas_size=819
     atlas = np.zeros((atlas_rows * cell_h, columns * cell_w, 3), np.uint8)
     triangles = surface["bg_xyz"][surface["bg_tri"]]
     uv = np.empty((*triangles.shape[:2], 2))
-    for i, (row, size, transform) in enumerate(zip(rows, sizes, transforms)):
+    for i, (row, size, transform) in enumerate(zip(rows, sizes, transforms, strict=False)):
         with Image.open(run / "images" / row["image"]) as image:
             if list(image.size) != row["size"]:
                 raise ValueError(f"Prepared photo size changed: {row['image']}")

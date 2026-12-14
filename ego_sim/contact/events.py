@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def source_evidence(path, videos):

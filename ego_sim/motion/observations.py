@@ -1,20 +1,20 @@
 """Track reviewed instance seeds with the selected segmentation backend."""
 
 import argparse
-from contextlib import nullcontext
 import shutil
+from contextlib import nullcontext
 from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
-from ego_sim.workflow.snapshot import snapshot
-from ego_sim.perception.texture import padded_transform
-from ego_sim.perception.segmentation import settings_for
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 from ego_sim.motion import frozen_sources
-
+from ego_sim.perception.segmentation import settings_for
+from ego_sim.perception.texture import padded_transform
+from ego_sim.workflow.snapshot import snapshot
 
 HUMAN = {"hand", "arm", "person", "wearer", "bystander"}
 SEED_SETTINGS = [
@@ -163,8 +163,9 @@ def verify_segmentation_settings(cfg, original):
 
 def observe(request, output):
     import torch
-    from ego_sim.perception.segmentation import detect, image_predictor as make_image_predictor
-    from ego_sim.perception.segmentation import segment
+
+    from ego_sim.perception.segmentation import detect, segment
+    from ego_sim.perception.segmentation import image_predictor as make_image_predictor
 
     cfg = read_json(request)
     settings = cfg["rigid_motion"]

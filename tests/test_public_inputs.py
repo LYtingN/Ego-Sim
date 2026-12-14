@@ -9,11 +9,11 @@ import av
 import numpy as np
 from PIL import Image
 
-from ego_sim.io import read_json, write_json, validate_video_splits, sha256
+from ego_sim.io import read_json, sha256, validate_video_splits, write_json
 from ego_sim.perception.egohsi3r import timestamped_frames
 from ego_sim.perception.video import inventory
-from ego_sim.workflow.bootstrap import check, bootstrap, inspection_view
-from ego_sim.workflow.runtime import resolve_runtimes, probe
+from ego_sim.workflow.bootstrap import bootstrap, check, inspection_view
+from ego_sim.workflow.runtime import probe, resolve_runtimes
 
 
 def make_video(path):
@@ -30,8 +30,8 @@ def make_video(path):
 
 
 def masked_photo_scene(root):
-    from ego_sim.perception.photos import prepare
     from ego_sim.perception.fusion_views import compose_masks
+    from ego_sim.perception.photos import prepare
     from ego_sim.perception.texture import resize_transform
 
     source = root / "photos"
@@ -83,8 +83,9 @@ def masked_photo_scene(root):
 
 class PublicInputsTests(unittest.TestCase):
     def test_annotated_objects_share_scene_transform_and_require_pose_coverage(self):
-        from ego_sim.validation.adt import object_tracks
         from scipy.spatial.transform import Rotation
+
+        from ego_sim.validation.adt import object_tracks
 
         world = np.eye(4)
         world[:3, :3] = Rotation.from_euler("x", 90, degrees=True).as_matrix()
@@ -232,6 +233,7 @@ class PublicInputsTests(unittest.TestCase):
 
     def test_calibrated_depth_uses_optical_z_in_the_world_frame(self):
         from scipy.spatial.transform import Rotation
+
         from ego_sim.perception.calibrated import pointmap
         from ego_sim.perception.photos import validate_predictions
 
@@ -262,6 +264,7 @@ class PublicInputsTests(unittest.TestCase):
 
     def test_temporal_camera_repair_without_table_keeps_explicit_support_checks(self):
         from scipy.spatial.transform import Rotation
+
         from ego_sim.geometry.camera_consistency import register, review_episode
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -369,7 +372,8 @@ class PublicInputsTests(unittest.TestCase):
 
     def test_camera_refit_recovers_bad_epnp_seed_without_using_holdout_pixels(self):
         import cv2
-        from ego_sim.geometry.registration import solve_camera, RegistrationConfig
+
+        from ego_sim.geometry.registration import RegistrationConfig, solve_camera
 
         rng = np.random.default_rng(12)
         points = np.c_[rng.uniform(-1, 1, 100), rng.uniform(-0.6, 0.6, 100), rng.uniform(-0.001, 0.001, 100)]
@@ -444,6 +448,7 @@ class PublicInputsTests(unittest.TestCase):
 
     def test_camera_local_hand_registration_preserves_shape_and_projection(self):
         from scipy.spatial.transform import Rotation
+
         from ego_sim.validation.xperience import register_hand, sensor_from_body
 
         E = np.eye(4)
@@ -476,7 +481,7 @@ class PublicInputsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             paths = [root / "a.png", root / "b.png"]
-            for p, color in zip(paths, ["red", "blue"]):
+            for p, color in zip(paths, ["red", "blue"], strict=False):
                 Image.new("RGB", (16, 12), color).save(p)
             selection = root / "selection.json"
             settings = dict(
@@ -604,9 +609,9 @@ class PublicInputsTests(unittest.TestCase):
 
     def test_calibrated_scene_export_preserves_pose_time_and_missing_hand(self):
         from ego_sim.io import read_npz
-        from ego_sim.validation.hot3d import export_scene, snapshot_code
-        from ego_sim.motion.reference import ReferenceState
         from ego_sim.motion.playback import hand_surface
+        from ego_sim.motion.reference import ReferenceState
+        from ego_sim.validation.hot3d import export_scene, snapshot_code
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -715,9 +720,9 @@ class PublicInputsTests(unittest.TestCase):
         np.testing.assert_allclose(mapping, np.stack([2 * x + 0.5, 2 * y + 0.5], -1))
 
     def test_photo_exclusions_share_source_pixels_with_camera_registration(self):
-        from ego_sim.perception.photos import photo_exclusions
         from ego_sim.geometry.fusion_registration import reference_map
         from ego_sim.geometry.registration import RegistrationConfig
+        from ego_sim.perception.photos import photo_exclusions
 
         with tempfile.TemporaryDirectory() as tmp:
             scene, pred = masked_photo_scene(Path(tmp))
@@ -740,8 +745,8 @@ class PublicInputsTests(unittest.TestCase):
 
         if not importlib.util.find_spec("open3d"):
             self.skipTest("Run photo meshing in the geometry runtime")
-        from ego_sim.perception.photos import mesh
         from ego_sim.io import read_npz
+        from ego_sim.perception.photos import mesh
 
         with tempfile.TemporaryDirectory() as tmp:
             scene, _ = masked_photo_scene(Path(tmp))
@@ -901,12 +906,14 @@ class PublicInputsTests(unittest.TestCase):
 
         if not importlib.util.find_spec("mjlab"):
             self.skipTest("Run this native camera check in the simulation runtime")
-        import mujoco
         from dataclasses import replace
-        from scipy.spatial.transform import Rotation
+
+        import mujoco
         from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-        from ego_sim.viewer.simulation import RigidEpisode
+        from scipy.spatial.transform import Rotation
+
         from ego_sim.viewer.rendering import update_camera
+        from ego_sim.viewer.simulation import RigidEpisode
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -965,7 +972,7 @@ class PublicInputsTests(unittest.TestCase):
                     points = np.c_[pixels, np.ones(3)] @ np.linalg.inv(K[i]).T * 1.5
                     points = points @ C[:3, :3].T + C[:3, 3]
                     native = renderer._renderer.scene
-                    for point, color in zip(points, np.eye(3)):
+                    for point, color in zip(points, np.eye(3), strict=False):
                         mujoco.mjv_initGeom(
                             native.geoms[native.ngeom],
                             mujoco.mjtGeom.mjGEOM_SPHERE,
@@ -1170,6 +1177,7 @@ class PublicInputsTests(unittest.TestCase):
 
     def test_calibrated_bootstrap_reaches_candidate_workflow_without_photo_runtime(self):
         import subprocess
+
         from ego_sim.perception.calibrated import import_views
         from ego_sim.scene_workflow import handle
 

@@ -1,10 +1,10 @@
 import fcntl
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 from ego_sim.io import write_json
-from ego_sim.workflow.cleanup import plan, apply, protected_runs
+from ego_sim.workflow.cleanup import apply, plan, protected_runs
 
 
 class CleanupTests(unittest.TestCase):

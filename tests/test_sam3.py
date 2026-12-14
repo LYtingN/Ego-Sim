@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image
 
 from ego_sim.io import read_json, read_npz, sha256
-from ego_sim.perception import segmentation, sam3
+from ego_sim.perception import sam3, segmentation
 
 
 class FakeImagePredictor:
@@ -211,7 +211,8 @@ class Sam3Tests(unittest.TestCase):
             self.assertEqual(predictor.requests[-1]["type"], "close_session")
 
     def test_source_pixel_prompt_api_uses_interactive_branch(self):
-        import sys, types
+        import sys
+        import types
 
         calls = []
 

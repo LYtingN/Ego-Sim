@@ -53,7 +53,9 @@ def depth_evidence(points, predictions, valid, config):
     result = {name: np.zeros(len(flat), np.uint32) for name in ("support", "conflict", "occluded", "in_image")}
     depths = predictions["depth_z"][..., 0]
     h, w = depths.shape[1:]
-    for depth, pose, K, mask in zip(depths, predictions["camera_poses"], predictions["intrinsics"], valid):
+    for depth, pose, K, mask in zip(
+        depths, predictions["camera_poses"], predictions["intrinsics"], valid, strict=False
+    ):
         for start in range(0, len(flat), 100000):
             local = (flat[start : start + 100000] - pose[:3, 3]) @ pose[:3, :3]
             projected = local @ K.T
@@ -93,7 +95,7 @@ def project_texture(vertices, faces, kinds, predictions, valid, config):
     columns, rows = 4, (n + 3) // 4
     atlas = np.zeros((rows * h, columns * w, 3), np.uint8)
     colors = np.clip(predictions["img_no_norm"] * 255, 0, 255).astype(np.uint8)
-    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"])):
+    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"], strict=False)):
         atlas[(i // columns) * h : (i // columns + 1) * h, (i % columns) * w : (i % columns + 1) * w] = colors[i]
         local = (triangles - pose[:3, 3]) @ pose[:3, :3]
         projected = local @ K.T
@@ -166,7 +168,7 @@ def complete_surface(predictions, config=None):
         sdf_trunc=cfg.truncation,
         color_type=o3d.pipelines.integration.TSDFVolumeColorType.RGB8,
     )
-    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"])):
+    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"], strict=False)):
         rgbd = o3d.geometry.RGBDImage.create_from_color_and_depth(
             o3d.geometry.Image(colors[i]),
             o3d.geometry.Image(np.where(valid[i], depth[i], 0).astype(np.float32)),
@@ -237,7 +239,9 @@ def complete_surface(predictions, config=None):
         "object_categories_used": [],
         "manual_corrections": False,
         "shape_completion": bool(np.any(arrays["bg_face_kind"] == 2)),
-        "unobserved_regions": "Only bounded local planar holes may be inferred; no whole-object or hidden-back completion",
+        "unobserved_regions": (
+            "Only bounded local planar holes may be inferred; no whole-object or hidden-back completion"
+        ),
         "training_ready": False,
         "collision_ready": False,
     }

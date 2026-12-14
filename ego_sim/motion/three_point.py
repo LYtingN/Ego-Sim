@@ -3,20 +3,22 @@
 import argparse
 import csv
 import json
+from dataclasses import replace
+from html import escape
 from pathlib import Path
+
 import av
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
+
 from ego_sim.geometry.fusion_registration import reference_map
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
-from ego_sim.perception.texture import padded_transform, resize_transform
+from ego_sim.geometry.registration import RegistrationConfig, depth_scale, match_map, solve_camera
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 from ego_sim.motion.filtering import filter_positions, pose_interpolation
-from ego_sim.geometry.registration import depth_scale, RegistrationConfig, match_map, solve_camera
-from dataclasses import replace
-from html import escape
-from PIL import ImageDraw
+from ego_sim.perception.texture import padded_transform, resize_transform
 
 
 def video_frames(path, selected, maximum=768):
@@ -93,7 +95,7 @@ def register(request, inference, output):
                 intrinsics[j] = A @ K
             for polygon in settings.get("registration_exclude_polygons", {}).get(video["id"], []):
                 cv2.fillPoly(exclude, [np.rint(polygon).astype("int32")], 1)
-            for box, visible in zip(frame["bbox"], frame["hand_mask"]):
+            for box, visible in zip(frame["bbox"], frame["hand_mask"], strict=False):
                 if visible:
                     corners = np.array([[box[0], box[1], 1], [box[2], box[3], 1]]) @ inverse.T
                     xy = corners[:, :2].round().astype(int)
@@ -217,7 +219,7 @@ def register(request, inference, output):
         static_checks = None
         static_profile = settings.get("static_surface_registration", {})
         if static_profile.get("enabled"):
-            from ego_sim.geometry.support_registration import register_sequence, table_evidence, overlap
+            from ego_sim.geometry.support_registration import overlap, register_sequence, table_evidence
 
             params = read_json(Path(cfg["baseline_scene"]) / "parameters.json")
             frames = [read_npz(folder / f"geometry/frames/{i:06d}.npz") for i in range(n)]
@@ -237,7 +239,7 @@ def register(request, inference, output):
             # The held-out role remains independent for outline validation.
             refined[good] = camera[good]
             static_checks = []
-            fit_details = {int(i): detail for i, detail in zip(train, details)}
+            fit_details = {int(i): detail for i, detail in zip(train, details, strict=False)}
             for i in range(n):
                 e = table_evidence(frames[i]["rgb"], frames[i]["pts3d_camera"], static_profile)
                 score = overlap(polygons, refined[i], frames[i]["intrinsics"], e)
@@ -581,7 +583,9 @@ def export(request, registration, filtered, output):
                 intrinsics_refined=True, calibration_source_t=raw["t"], calibration_intrinsics=raw["intrinsics"]
             )
             scene["provenance"]["intrinsics"] = (
-                "Estimated shared focal/crop model; source intrinsic matrices and hand observations retained in registration; not measured calibration"
+                "Estimated shared focal/crop model; source intrinsic "
+                "matrices and hand observations retained in "
+                "registration; not measured calibration"
             )
         if bool(raw.get("camera_scale_measured", False)):
             extra.update(camera_scale_measured=True, intrinsics_measured=True)
@@ -669,8 +673,9 @@ def review(request, registration, filtered, scene, output):
     import matplotlib.pyplot as plt
     import mujoco
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.simulation import RigidEpisode
+
     from ego_sim.viewer.scene import pose_vector
+    from ego_sim.viewer.simulation import RigidEpisode
 
     cfg = read_json(request)
     output.mkdir(parents=True, exist_ok=False)
@@ -703,7 +708,9 @@ def review(request, registration, filtered, scene, output):
         weak_ids = np.flatnonzero(weak)
         half_step = np.median(np.diff(raw["t"])) / 2
         for axis, ax in enumerate(axes):
-            for point, (name, color) in enumerate(zip(["head camera proxy", "left wrist", "right wrist"], COLORS)):
+            for point, (name, color) in enumerate(
+                zip(["head camera proxy", "left wrist", "right wrist"], COLORS, strict=False)
+            ):
                 color = np.array(color) / 255
                 ax.plot(d["t"], d["xyz"][:, point, axis], color=color, label=name)
                 ax.scatter(d["source_t"], d["raw_xyz"][:, point, axis], s=4, color=color, alpha=0.35)
@@ -877,7 +884,11 @@ def review(request, registration, filtered, scene, output):
             f"<section><h2>{escape(identity)}</h2><p>有效输出帧（头/左/右）：{valid.sum(0).tolist()}；"
             f"相机约束较弱的源采样：{int(weak.sum())}/{len(weak)}（图中灰色区间）；长遮挡保留缺失。"
             f"交互物体：{'已有场景初始摆放，非本视频轨迹' if has_object else '未导出'}。</p>"
-            f'<img src="{identity}/native-overview.jpg"><img src="{identity}/trajectory.png"><details><summary>原图投影对照</summary><img src="{identity}/overlay.jpg"></details></section>'
+            f'<img src="{identity}/native-overview.'
+            f'jpg"><img src="{identity}/trajectory.'
+            'png"><details><summary>原图投影对照</summar'
+            f'y><img src="{identity}/overlay.jpg">'
+            "</details></section>"
         )
     canvas = Image.new("RGB", (768 * 2, 540 * ((len(tiles) + 1) // 2)), "#18222b")
     for i, (name, pixels) in enumerate(tiles):
@@ -906,7 +917,11 @@ def review(request, registration, filtered, scene, output):
                 episode=r["id"],
                 evidence=str(registration / "registration.json"),
                 evidence_sha256=sha256(registration / "registration.json"),
-                action="Camera-only candidate retained; recover source-to-scene hand scale before hand/contact reconstruction.",
+                action=(
+                    "Camera-only candidate retained; recover "
+                    "source-to-scene hand scale before hand/contact "
+                    "reconstruction."
+                ),
             )
             for r in reg["episodes"]
             if r.get("status") == "camera_only"
@@ -930,8 +945,15 @@ def review(request, registration, filtered, scene, output):
     write_json(output / "review.json", report)
     (output / "index.html").write_text(
         '<!doctype html><meta charset="utf-8"><title>三点轨迹重建</title>'
-        "<style>body{font:16px/1.7 system-ui;max-width:1100px;margin:30px auto;background:#f3f6f8;color:#193046;padding:20px}section{background:white;padding:20px;margin:25px 0}img{max-width:100%}</style>"
-        "<h1>新增视频 · 三点估计轨迹</h1><p>绿：头部相机代理；蓝：左手腕；橙：右手腕。原始 PTS，短缺口插值后平滑。轨迹光滑不表示几何准确；未见的手和未经约束的相机区间均保留状态。</p>"
+        "<style>body{font:16px/1.7 system-ui;"
+        "max-width:1100px;margin:30px auto;"
+        "background:#f3f6f8;color:#193046;"
+        "padding:20px}section{background:white"
+        ";padding:20px;margin:25px 0}img{max-w"
+        "idth:100%}</style>"
+        "<h1>新增视频 · 三点估计轨迹</h1><p>绿：头部相机代理；"
+        "蓝：左手腕；橙：右手腕。原始 PTS，短缺口插值后平滑。轨迹光滑不表示几何"
+        "准确；未见的手和未经约束的相机区间均保留状态。</p>"
         + "".join(
             f"<p>{escape(r['id'])}: 未配准，未生成共享坐标轨迹（{escape(r['reason'])}）。</p>" for r in unavailable
         )

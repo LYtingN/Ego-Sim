@@ -12,7 +12,7 @@ from scipy.spatial.transform import Rotation
 from ego_sim.geometry.generation import geometry_digest, validate_generated_import
 from ego_sim.geometry.object_scale import prepare_rows, scale_mesh, support_pose
 from ego_sim.io import read_json, sha256, write_json
-from ego_sim.motion.rigid import mesh_mask, mesh_iou, fit_mesh, mask_contour
+from ego_sim.motion.rigid import fit_mesh, mask_contour, mesh_iou, mesh_mask
 
 
 class ObjectScaleTests(unittest.TestCase):
@@ -33,7 +33,10 @@ class ObjectScaleTests(unittest.TestCase):
                 reconstruction_accepted=False,
             ),
         )
-        bind = lambda p: dict(path=str(p), sha256=sha256(p))
+
+        def bind(p):
+            return dict(path=str(p), sha256=sha256(p))
+
         cfg = dict(
             schema="ego_sim.object_scale.v1",
             raw_mesh=bind(raw),
@@ -180,7 +183,7 @@ class ObjectScaleTests(unittest.TestCase):
             np.testing.assert_allclose(asset.vertices, original.vertices @ S[:3, :3].T + S[:3, 3], atol=1e-7)
             rows, _, _ = prepare_rows(cfg, root)
             data = dict(vertices=asset.vertices, faces=asset.faces)
-            for row, fitted in zip(rows, report["observations"]):
+            for row, fitted in zip(rows, report["observations"], strict=False):
                 pose = np.asarray(fitted["object_to_world"])
                 self.assertAlmostEqual(mesh_iou(row, pose, data), fitted["silhouette_iou"], delta=0.01)
             # A baseline centered z-up pose remains a usable original seed.

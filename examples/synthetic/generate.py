@@ -8,8 +8,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
-from ego_sim.geometry.assets import part_mesh, pack_asset
-from ego_sim.io import write_json, sha256
+from ego_sim.geometry.assets import pack_asset, part_mesh
+from ego_sim.io import sha256, write_json
 
 SIZE = (480, 320)
 K = np.array([[610.0, 0, 240], [0, 610, 160], [0, 0, 1]])

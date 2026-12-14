@@ -2,17 +2,17 @@
 
 import argparse
 import json
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
+from ego_sim.geometry.camera_model import calibrate
 from ego_sim.io import sha256
 from ego_sim.perception.photos import prepare
-from ego_sim.geometry.camera_model import calibrate
 from ego_sim.perception.texture import preprocessing_transform
 
 

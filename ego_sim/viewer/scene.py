@@ -1,13 +1,13 @@
 """The mjlab scene used for both capture replay and interactive rigid-body dynamics."""
 
 from functools import partial
+
 import mujoco
 import numpy as np
 from mjlab.actuator import BuiltinPositionActuatorCfg
 from mjlab.entity import EntityArticulationInfoCfg, EntityCfg
 from mjlab.scene import SceneCfg
 from scipy.spatial.transform import Rotation
-
 
 FINGERTIPS = (4, 8, 12, 16, 20)
 
@@ -142,7 +142,7 @@ def marker_spec(kind, rgba, camera_mount=None, fovy=45.0, intrinsics=None, image
 def fingertip_spec(rgba):
     spec = mujoco.MjSpec()
     pad = spec.worldbody.add_body(name="pad", gravcomp=1)
-    for name, axis in zip(("x", "y", "z"), np.eye(3)):
+    for name, axis in zip(("x", "y", "z"), np.eye(3), strict=False):
         pad.add_joint(name=name, type=mujoco.mjtJoint.mjJNT_SLIDE, axis=axis)
     pad.add_geom(
         type=mujoco.mjtGeom.mjGEOM_SPHERE,

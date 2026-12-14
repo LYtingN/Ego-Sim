@@ -2,8 +2,8 @@
 
 import argparse
 import copy
-from pathlib import Path
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -147,7 +147,10 @@ def render(request, output, preview=False):
     if view_mode not in ("overview", "ego"):
         raise ValueError("view_mode must be overview or ego")
     ego = view_mode == "ego"
-    resolve = lambda key: (request.parent / cfg[key]).resolve()
+
+    def resolve(key):
+        return (request.parent / cfg[key]).resolve()
+
     reference_dir, scene_path, donor = resolve("reference"), resolve("scene"), resolve("dex3_xml")
     status(reference_dir)
     if output.exists() or output.is_relative_to(reference_dir) or output.is_relative_to(scene_path.parent):
@@ -170,8 +173,8 @@ def render(request, output, preview=False):
         camera_data = read_npz(camera_path)
         source_camera = camera_at_times(camera_data["t"], camera_data["camera"], tr["source_time_s"])
         if "intrinsics" in camera_data and "image_size" in camera_data:
-            from ego_sim.motion.playback import linear_at
             from ego_sim.geometry.camera_model import native_intrinsics
+            from ego_sim.motion.playback import linear_at
 
             K = camera_data.get(
                 "intrinsics_per_frame", np.repeat(camera_data["intrinsics"][None], len(camera_data["t"]), axis=0)
@@ -216,7 +219,7 @@ def render(request, output, preview=False):
     moving = {}
     actors = scene_cfg.get("physical_scene", {}).get("moving_objects", [])
     if actors:
-        from ego_sim.motion.playback import moving_poses, actor_poses
+        from ego_sim.motion.playback import actor_poses, moving_poses
 
         episode_path = scene_path.parent / "episode.npz"
         episode = read_npz(episode_path)
@@ -393,7 +396,7 @@ def render(request, output, preview=False):
                 renderer.update_scene(data, camera="ego" if ego else cams[panel])
                 visual = renderer.scene
                 if panel == 0 and not ego:
-                    for a, b in zip(trail_ids[:-1], trail_ids[1:]):
+                    for a, b in zip(trail_ids[:-1], trail_ids[1:], strict=False):
                         if tr["task_valid"][a : b + 1].all():
                             line(visual, path[a], path[b], 0.0025, (*TASK_COLOR[:3], 0.6))
                     for xyz, color in ((tr["source_head_pos"][i], SOURCE_COLOR), (tr["poses"][i, 0, :3], HEAD_COLOR)):
@@ -457,7 +460,10 @@ def render(request, output, preview=False):
                     grip = robot_wrist + Rotation.from_quat(q, scalar_first=True).apply(DEX3_GRIP_OFFSET[hand])
                     error = np.linalg.norm(grip - centre) * 1000
                     metric = (
-                        f"抓握中心误差 < 0.001 mm    世界 XYZ = ({centre[0]:+.3f}, {centre[1]:+.3f}, {centre[2]:+.3f}) m"
+                        (
+                            f"抓握中心误差 < 0.001 mm    世界 XYZ = ({centre[0]:+.3f}, "
+                            f"{centre[1]:+.3f}, {centre[2]:+.3f}) m"
+                        )
                         if error < 0.001
                         else f"抓握中心误差 {error:.3f} mm"
                     )

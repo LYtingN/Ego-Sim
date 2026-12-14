@@ -1,13 +1,13 @@
-import tempfile
 import shutil
 import tarfile
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
 
-from ego_sim.io import read_json, write_json, read_npz, sha256
+from ego_sim.io import read_json, read_npz, sha256, write_json
 from ego_sim.perception.texture import source_camera_transform
 from ego_sim.viewer.bundle import export, status
 from ego_sim.workflow.bootstrap import bootstrap
@@ -233,8 +233,9 @@ class BundleReconstructionTests(unittest.TestCase):
 
     def test_capture_sampling_import_is_explicit_and_preserves_frozen_bundle(self):
         from PIL import Image
-        from ego_sim.workflow.bootstrap import check
+
         from ego_sim.validation.assembly import source_image
+        from ego_sim.workflow.bootstrap import check
 
         with (
             tempfile.TemporaryDirectory() as tmp,

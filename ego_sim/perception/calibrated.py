@@ -59,7 +59,7 @@ def capture_track(cfg, video, indices, times):
         raise ValueError("Motion frames must index the calibrated source video in order")
     cameras = []
     intrinsics = []
-    for index, t in zip(indices, times):
+    for index, t in zip(indices, times, strict=False):
         row = report["rows"][int(index)]
         frame = read_npz(folder / row["frame"])
         if abs(row["t"] - t) > 1e-6 or abs(float(frame["t"]) - row["t"]) > 1e-9:
@@ -122,7 +122,7 @@ def import_views(source, output, profile):
         key: [] for key in ["pts3d", "depth_z", "mask", "camera_poses", "intrinsics", "img_no_norm", "gravity_world"]
     }
     excluded_ids = metadata.get("exclude_instance_ids", [])
-    for row, path in zip(rows, frames):
+    for row, path in zip(rows, frames, strict=False):
         with np.load(path, allow_pickle=False) as frame:
             depth = frame["depth_z"]
             camera = frame["camera"]

@@ -176,8 +176,8 @@ class FrozenSourceTests(unittest.TestCase):
 
         if not importlib.util.find_spec("torch"):
             self.skipTest("torch not installed")
-        from ego_sim.motion.observations import observe
         from ego_sim.io import read_npz
+        from ego_sim.motion.observations import observe
 
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -211,9 +211,10 @@ class FrozenSourceTests(unittest.TestCase):
                     self.closed = True
 
             video_model = VideoModel()
-            frames = lambda *args: iter(
-                [(10, np.zeros((48, 64, 3), np.uint8), 0.3), (30, np.zeros((48, 64, 3), np.uint8), 0.9)]
-            )
+
+            def frames(*args):
+                return iter([(10, np.zeros((48, 64, 3), np.uint8), 0.3), (30, np.zeros((48, 64, 3), np.uint8), 0.9)])
+
             before = {str(p): sha256(p) for p in folder.iterdir()}
             with (
                 patch("ego_sim.motion.pose_initialization.source_frames", frames),

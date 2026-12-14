@@ -1,8 +1,8 @@
 """CPU checks for task-space reference geometry; no private scenes or robot runtimes."""
 
+import importlib.util
 import tempfile
 import unittest
-import importlib.util
 from pathlib import Path
 
 import numpy as np
@@ -209,6 +209,7 @@ class RetargetTests(unittest.TestCase):
 class RobotGeometryTests(unittest.TestCase):
     def test_named_target_is_excluded_from_scene_obstacles(self):
         import mujoco
+
         from ego_sim.validation.robot import ReferenceGeometry
 
         model = mujoco.MjModel.from_xml_string("""<mujoco><worldbody>
@@ -226,8 +227,10 @@ class RobotGeometryTests(unittest.TestCase):
         self.assertEqual(report["deepest_scene_pair"]["geoms"][1], "object/collision_0")
 
     def test_inconsistent_native_distances_remain_unmeasured(self):
-        import mujoco
         from unittest.mock import patch
+
+        import mujoco
+
         from ego_sim.validation.robot import ReferenceGeometry
 
         model = mujoco.MjModel.from_xml_string("""<mujoco><worldbody>
@@ -275,6 +278,7 @@ class RobotGeometryTests(unittest.TestCase):
 
     def test_distances_use_colliders_and_preserve_missing_frames(self):
         import mujoco
+
         from ego_sim.validation.robot import ReferenceGeometry
 
         model = mujoco.MjModel.from_xml_string("""<mujoco><worldbody>
@@ -307,8 +311,9 @@ class RobotGeometryTests(unittest.TestCase):
 
     def test_separate_convex_parts_do_not_fill_the_grasp_opening(self):
         import mujoco
-        from ego_sim.validation.robot import ReferenceGeometry, add_colliders
         from scipy.spatial import ConvexHull
+
+        from ego_sim.validation.robot import ReferenceGeometry, add_colliders
 
         vertices = np.array([[x, y, z] for x in (-0.1, 0.1) for y in (-0.1, 0.1) for z in (-0.1, 0.1)])
         faces = ConvexHull(vertices).simplices

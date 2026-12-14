@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import read_json, write_json, sha256, read_npz, validate_video_splits
+from ego_sim.io import read_json, read_npz, sha256, validate_video_splits, write_json
 
 
 def checks(metrics, gates):
@@ -71,8 +71,9 @@ def phase_metrics(bundle, event, object_vertices, support_height, up=None):
 
 def review(request, fitted, output):
     import mujoco
-    from ego_sim.viewer.simulation import RigidEpisode
+
     from ego_sim.motion.planning import geom_penetration
+    from ego_sim.viewer.simulation import RigidEpisode
 
     cfg = read_json(request)
     settings = cfg["task_trajectory"]
@@ -133,7 +134,7 @@ def review(request, fitted, output):
             worst = [None] * columns
             maximum = np.zeros(columns)
 
-            def set_pose(i):
+            def set_pose(i, *, bundle=bundle, data=data, mocap=mocap, model=model, oq=oq):
                 data.qpos[oq : oq + 3] = bundle["object_position"][i] if bundle["object_valid"][i] else [0, 0, 10]
                 data.qpos[oq + 3 : oq + 7] = (
                     bundle["object_quat_wxyz"][i] if bundle["object_valid"][i] else [1, 0, 0, 0]
@@ -353,8 +354,17 @@ def review(request, fitted, output):
             full_hand_surface_contact_verified=False,
             robot_reachability_verified=False,
             limitations=[
-                "Task frame is a grasp centre and a declared sphere clearance proxy; complete hand geometry is not certified.",
-                "Source observations stay unchanged; separate planned paths can use labelled stationary/idle priors. Geometric validity does not certify reconstruction accuracy.",
+                (
+                    "Task frame is a grasp centre and a declared sphere "
+                    "clearance proxy; complete hand geometry is not "
+                    "certified."
+                ),
+                (
+                    "Source observations stay unchanged; separate planned "
+                    "paths can use labelled stationary/idle priors. "
+                    "Geometric validity does not certify reconstruction "
+                    "accuracy."
+                ),
             ],
             issues=[
                 dict(episode=r["id"], failed=[k for k, v in r["checks"].items() if not v])

@@ -12,7 +12,7 @@ from scipy.spatial.transform import Rotation
 from ego_sim.io import read_json, read_npz, sha256, write_json
 from ego_sim.motion import pose_initialization as pose
 from ego_sim.perception.texture import source_camera_transform
-from ego_sim.scene_workflow import catalog_for, handle, RIGID_CATALOG, RIGID_POSE_CATALOG
+from ego_sim.scene_workflow import RIGID_CATALOG, RIGID_POSE_CATALOG, catalog_for, handle
 
 
 class PoseInitializationTests(unittest.TestCase):
@@ -54,7 +54,7 @@ class PoseInitializationTests(unittest.TestCase):
         self.assertFalse(aligned.any())
 
     def test_fitted_support_projection_preserves_mesh_bounds_and_plane(self):
-        from ego_sim.geometry.support_plane import regions, project
+        from ego_sim.geometry.support_plane import project, regions
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -89,7 +89,10 @@ class PoseInitializationTests(unittest.TestCase):
             Image.new("L", (64, 48), 0).save(blank)
             options["support_masks"] = {"clip": [dict(index=0, mask=str(blank), sha256=sha256(blank))]}
             write_json(request, cfg)
-            frames = lambda *a: iter([(i, np.zeros((48, 64, 3), np.uint8), float(i / 20)) for i in [0, 10, 20]])
+
+            def frames(*a):
+                return iter([(i, np.zeros((48, 64, 3), np.uint8), float(i / 20)) for i in [0, 10, 20]])
+
             with patch.object(pose, "source_frames", frames), patch("ego_sim.perception.depth.infer", self.fake_infer):
                 report = pose.depth(request, obs, root / "depth")
             self.assertEqual([r["available"] for r in report["rows"]], [False, True, True])
@@ -243,7 +246,10 @@ class PoseInitializationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             cfg, request, episode, reg, obs = self.fixture(root)
-            frames = lambda *a: iter([(i, np.zeros((48, 64, 3), np.uint8), float(i / 20)) for i in [0, 10, 20]])
+
+            def frames(*a):
+                return iter([(i, np.zeros((48, 64, 3), np.uint8), float(i / 20)) for i in [0, 10, 20]])
+
             with patch.object(pose, "source_frames", frames), patch("ego_sim.perception.depth.infer", self.fake_infer):
                 report = pose.depth(request, obs, root / "depth")
             self.assertEqual([r["held_out"] for r in report["rows"]], [False, True, True])

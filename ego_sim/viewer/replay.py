@@ -7,22 +7,22 @@ on a writable episode copy. The viewer stores playback tracks and reports there.
 import argparse
 import json
 import os
-from pathlib import Path
 import signal
 import threading
 import time
 import webbrowser
+from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
 
 import numpy as np
-from PIL import Image
-from scipy.spatial.transform import Rotation
 import trimesh
 import viser
 from mjlab.viewer.viser.scene import MjlabViserScene
+from PIL import Image
+from scipy.spatial.transform import Rotation
 
-from ego_sim.motion.playback import load_tracks, reference_paths, hand_surface
+from ego_sim.motion.playback import hand_surface, load_tracks, reference_paths
 from ego_sim.motion.reference import ReferenceState
 from ego_sim.viewer.scene import PARK, pose_vector
 from ego_sim.viewer.simulation import RigidEpisode
@@ -391,7 +391,8 @@ class ReplayViewer:
             )
         else:
             gui.add_markdown(
-                "轨迹参考显示恢复位姿；自由物理由 mjlab 的重力和接触推进。刚体交互按钮施加初速度；当前没有物理手或抓取控制。"
+                "轨迹参考显示恢复位姿；自由物理由 mjlab "
+                "的重力和接触推进。刚体交互按钮施加初速度；当前没有物理手或抓取控制。"
             )
         gui.add_markdown(
             "当前为重建与接触诊断候选。尺度、材料参数和完整抓取尚未实测验证，不能据此认定 sim2real 已通过。"
@@ -583,13 +584,13 @@ class ReplayViewer:
                 labels = {"observed": "采样估计／已平滑", "interpolated": "插值／已平滑", "missing": "缺失"}
                 self.status.content += "\n\n头部相机代理 · " + " · ".join(
                     f"{side}：{labels.get(str(value), str(value))}"
-                    for side, value in zip(["左手腕", "右手腕"], self.episode["wrist_status"][i])
+                    for side, value in zip(["左手腕", "右手腕"], self.episode["wrist_status"][i], strict=False)
                 )
             if "hand_status" in self.episode:
                 labels = {"video_estimate": "视频姿态估计", "interpolated": "短缺口插值／平滑", "missing": "姿态缺失"}
                 self.status.content += "\n\n" + " · ".join(
                     f"{side}手指／朝向：{labels.get(str(value), str(value))}"
-                    for side, value in zip(["左", "右"], self.episode["hand_status"][i])
+                    for side, value in zip(["左", "右"], self.episode["hand_status"][i], strict=False)
                 )
             if self.demo.cfg.get("object_motion") == "scene_initialization":
                 self.status.content += (

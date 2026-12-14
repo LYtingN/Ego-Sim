@@ -6,7 +6,6 @@ import subprocess
 
 from ego_sim.io import read_json
 
-
 MODULES = {
     "vision_python": ["numpy", "scipy", "av", "cv2", "trimesh", "torch", "torchvision", "transformers", "sam2"],
     "photo_python": ["torch", "flex_gemm"],

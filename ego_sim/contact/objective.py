@@ -34,8 +34,8 @@ def object_image_observations(inp):
 
 def object_evidence(masks, source_t, source_K, episode, model_size, interval, settings):
     """Preserve mask times and interpolate camera/K, never interpolate labels."""
-    from ego_sim.motion.playback import linear_at, rotations_at
     from ego_sim.geometry.camera_model import projection_intrinsics_at
+    from ego_sim.motion.playback import linear_at, rotations_at
 
     t = np.asarray(masks["t"])
     n = len(t)
@@ -65,6 +65,7 @@ def object_evidence(masks, source_t, source_K, episode, model_size, interval, se
 def masks_to_model_grid(masks, model_size):
     """Use the same pixel-center resize AND padding as the camera intrinsics."""
     import cv2
+
     from ego_sim.perception.texture import padded_transform
 
     source_size = masks.shape[:0:-1]  # batched N,H,W -> W,H

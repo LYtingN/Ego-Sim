@@ -20,7 +20,10 @@ class AssetGenerationTests(unittest.TestCase):
         Image.new("RGB", (12, 8), "white").save(image)
         Image.fromarray(np.full((8, 12), 255, np.uint8)).save(mask)
         video.write_bytes(b"video")
-        bind = lambda p: dict(path=str(p), sha256=sha256(p))
+
+        def bind(p):
+            return dict(path=str(p), sha256=sha256(p))
+
         cfg = dict(
             schema="ego_sim.asset_generation.v1",
             videos=[dict(bind(video), id="fit-a", split="fit")],

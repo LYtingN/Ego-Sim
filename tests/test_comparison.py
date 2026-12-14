@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ego_sim.io import read_json, write_json, sha256
+from ego_sim.io import read_json, sha256, write_json
 from ego_sim.scene_workflow import file_hashes, locked
 from ego_sim.validation.comparison import compare, compare_reviews
 

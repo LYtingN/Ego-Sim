@@ -1,8 +1,8 @@
 """Native mjlab before/after review of a background candidate on held-out videos."""
 
 import argparse
-from dataclasses import replace
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import cv2
@@ -11,12 +11,14 @@ from PIL import Image, ImageDraw
 
 from ego_sim.io import (
     clone_episode,
-    write_json_atomic as write_json,
     read_json,
-    sha256,
     read_npz,
-    validate_video_splits,
     scene_assets,
+    sha256,
+    validate_video_splits,
+)
+from ego_sim.io import (
+    write_json_atomic as write_json,
 )
 from ego_sim.perception.texture import resize_transform
 
@@ -101,6 +103,7 @@ def make_evaluation(request, views, masks, registration, candidate, output, vari
 
 def render(folder):
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
+
     from ego_sim.viewer.rendering import update_camera
     from ego_sim.viewer.simulation import RigidEpisode
 
@@ -205,6 +208,7 @@ def review(request, views, masks, registration, candidate, output):
                 zip(
                     [source, before[j], after[j], marked],
                     ["Source", "Baseline", "Fusion candidate", "Pink: gained ROI coverage"],
+                    strict=False,
                 )
             ):
                 sheet.paste(Image.fromarray(pixels), (k * 384, sheet_row * 244))

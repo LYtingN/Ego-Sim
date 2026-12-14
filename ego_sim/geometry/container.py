@@ -5,16 +5,18 @@ angle are explicit priors. This operation never alters camera or actor tracks.""
 
 import argparse
 import json
+from dataclasses import replace
 from pathlib import Path
+
 import cv2
 import numpy as np
-from PIL import Image
+import trimesh
+from PIL import Image, ImageDraw
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
-import trimesh
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz
-from dataclasses import replace
-from PIL import ImageDraw
+
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 from ego_sim.validation.fusion import make_evaluation
 
 
@@ -319,6 +321,7 @@ def fit(request, output):
 
 def render(folder, object_name):
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
+
     from ego_sim.viewer.rendering import update_camera
     from ego_sim.viewer.simulation import RigidEpisode
 

@@ -2,15 +2,16 @@
 
 import importlib.util
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from ego_sim.io import read_json, sha256, write_json_atomic as write_json
+from ego_sim.io import read_json, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 
 def geometry_digest(vertices, faces):

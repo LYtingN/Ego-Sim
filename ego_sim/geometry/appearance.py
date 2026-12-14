@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import clone_episode, read_json, read_npz, sha256, write_json, validate_video_splits
+from ego_sim.io import clone_episode, read_json, read_npz, sha256, validate_video_splits, write_json
 
 
 def background_inputs(cfg):
@@ -31,6 +31,7 @@ def source_files(cfg):
 
 def observations(cfg):
     import cv2
+
     from ego_sim.perception.texture import resize_transform
 
     base = Path(cfg["baseline_scene"])
@@ -269,7 +270,8 @@ def fit_reconstruction(initial, views, steps):
 
 
 def fit(request, output):
-    import torch, gsplat
+    import gsplat
+    import torch
     from gsplat import rasterization
 
     cfg = read_json(request)
@@ -397,9 +399,11 @@ def fit(request, output):
 
 def native_background(cfg, views):
     from dataclasses import replace
+
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.simulation import RigidEpisode
+
     from ego_sim.viewer.rendering import update_camera
+    from ego_sim.viewer.simulation import RigidEpisode
 
     base = Path(cfg["baseline_scene"])
     episode = read_json(base / "parameters.json")["episodes"][0]["id"]
@@ -463,7 +467,11 @@ def review(request, fitted, output):
             sheet.paste(Image.fromarray(rgb), (j * w, 0))
         ImageDraw.Draw(sheet).text(
             (5, h + 4),
-            f"{v['episode']} / {v['split']} / MAE {metric['native_mae']:.3f} -> {metric['hybrid_mae']:.3f} / source - native mesh - initial GS - fitted GS - hybrid",
+            (
+                f"{v['episode']} / {v['split']} / MAE {metric['native_mae']:.3f} "
+                f"-> {metric['hybrid_mae']:.3f} / source - "
+                "native mesh - initial GS - fitted GS - hybrid"
+            ),
             fill="white",
         )
         path = output / f"view-{i:03d}.jpg"

@@ -3,10 +3,10 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import venv
+from pathlib import Path
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("--output", type=Path, default=Path(".venv-interaction-cpu"))
@@ -34,7 +34,11 @@ subprocess.run(
     [
         str(python),
         "-c",
-        "import torch, torchvision, smplx, roma, ultralytics; print(torch.__version__, torchvision.__version__); assert torchvision.extension._has_ops()",
+        (
+            "import torch, torchvision, smplx, roma, ultralytics; "
+            "print(torch.__version__, torchvision.__version__); "
+            "assert torchvision.extension._has_ops()"
+        ),
     ],
     check=True,
 )

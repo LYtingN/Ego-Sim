@@ -1,7 +1,7 @@
 """Refine static camera tracks at fixed scale with grouped holdouts and independent review."""
 
-from pathlib import Path
 import time
+from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares
@@ -9,8 +9,8 @@ from scipy.sparse import lil_matrix
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import read_json, write_json, sha256, read_npz
-from ego_sim.validation.camera import fundamental, epipolar_errors
+from ego_sim.io import read_json, read_npz, sha256, write_json
+from ego_sim.validation.camera import epipolar_errors, fundamental
 
 
 def source_files(cfg):
@@ -65,7 +65,7 @@ def track_partition(pairs, every=5, link_px=2.0, seed=61):
     rng = np.random.default_rng(seed)
     held_ids = unique[rng.permutation(len(unique))[: max(1, len(unique) // every)]]
     held = np.isin(groups, held_ids)
-    return [(held[a:b], groups[a:b]) for a, b in zip(offsets[:-1], offsets[1:])]
+    return [(held[a:b], groups[a:b]) for a, b in zip(offsets[:-1], offsets[1:], strict=False)]
 
 
 def corrected_cameras(seed, free, x):
@@ -260,7 +260,7 @@ def load_pairs(report, identity):
 
 
 def register(cfg, inference, output):
-    from ego_sim.geometry.support_registration import support_outline, table_evidence, outline_samples, overlap
+    from ego_sim.geometry.support_registration import outline_samples, overlap, support_outline, table_evidence
 
     s = cfg["motion"]["temporal_camera_refinement"]
     cache = Path(s["registration"])
@@ -302,7 +302,7 @@ def register(cfg, inference, output):
             if proof["matches"]["source_video_sha256"] != video_hash:
                 raise ValueError("Static tracks belong to a different video")
         partitions = track_partition(pairs, s["heldout_every"], s["track_link_px"], s["split_seed"])
-        for p, (held, groups) in zip(pairs, partitions):
+        for p, (held, groups) in zip(pairs, partitions, strict=False):
             p.update(held=held, groups=groups)
         used = sorted({p[k] for p in pairs for k in ["ia", "ib"]})
         terms = []
@@ -323,7 +323,7 @@ def register(cfg, inference, output):
         photos = []
         protected = raw["anchor_valid"]
         if s.get("mode") == "joint_pose":
-            from ego_sim.geometry.camera_fit import load_photos, fit, separate_modalities
+            from ego_sim.geometry.camera_fit import fit, load_photos, separate_modalities
 
             photos = load_photos(s, identity, raw, np.asarray(params["world_from_photo"]))
             separate_modalities(pairs, photos, s["track_link_px"])
@@ -334,7 +334,7 @@ def register(cfg, inference, output):
             camera, optimization = fit_orientations(raw["camera"], protected, pairs, s, terms)
         refined_K = raw["intrinsics"]
         if s.get("shared_focal"):
-            from ego_sim.geometry.camera_model import shared_intrinsics, observation_intrinsics
+            from ego_sim.geometry.camera_model import observation_intrinsics, shared_intrinsics
 
             refined_K = shared_intrinsics(raw["intrinsics"], optimization["shared_focal"]["focal_model_px"])
             for p in pairs:
@@ -426,7 +426,11 @@ def register(cfg, inference, output):
         dict(
             episodes=summary,
             settings=s,
-            scope="Bounded camera proposal with optional shared focal estimate; world scale fixed; independent review required.",
+            scope=(
+                "Bounded camera proposal with optional shared focal "
+                "estimate; world scale fixed; independent review "
+                "required."
+            ),
             source_evidence_sha256=sha256(Path(s["evidence"]) / "review.json"),
         ),
     )
@@ -452,7 +456,7 @@ def review_episode(registration, identity, settings, cfg=None):
     if cfg is not None and support_enabled:
         # Recompute held support from frozen images/geometry rather than trusting
         # a fit-stage score. No held support frame is used by the optimizer.
-        from ego_sim.geometry.support_registration import support_outline, table_evidence, overlap
+        from ego_sim.geometry.support_registration import overlap, support_outline, table_evidence
 
         polygons = support_outline(read_json(Path(cfg["baseline_scene"]) / "parameters.json")["assets"])
         support = []
@@ -562,10 +566,12 @@ def review_episode(registration, identity, settings, cfg=None):
 def render_comparison(demo, registration, identity, output):
     """Native scene viewed from before/after cameras, excluding moving entities."""
     from dataclasses import replace
-    from PIL import Image, ImageDraw
+
     from mjlab.viewer.offscreen_renderer import OffscreenRenderer
-    from ego_sim.viewer.rendering import update_camera
+    from PIL import Image, ImageDraw
+
     from ego_sim.perception.texture import padded_transform
+    from ego_sim.viewer.rendering import update_camera
 
     bundle = read_npz(registration / identity / "temporal-camera.npz")
     raw = read_npz(registration / identity / "registered.npz")

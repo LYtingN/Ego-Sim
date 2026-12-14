@@ -10,8 +10,8 @@ from mjlab.managers.observation_manager import ObservationGroupCfg, ObservationT
 from mjlab.sim import MujocoCfg, SimulationCfg
 from mjlab.viewer.viewer_config import ViewerConfig
 
-from ego_sim.viewer.scene import FINGERTIPS, PARK, make_scene
 from ego_sim.io import scene_assets
+from ego_sim.viewer.scene import FINGERTIPS, PARK, make_scene
 
 TIP_NAMES = tuple(f"{side}_{j}" for side in ("left", "right") for j in FINGERTIPS)
 
@@ -33,7 +33,7 @@ class FingertipTargets(ActionTerm):
     def process_actions(self, actions):
         # A missing observation parks its pad outside the scene. On acquisition
         # initialize it at the observed position to avoid sweeping through the table.
-        for key, old, new in zip(TIP_NAMES, self.targets.split(3, -1), actions.split(3, -1)):
+        for key, old, new in zip(TIP_NAMES, self.targets.split(3, -1), actions.split(3, -1), strict=False):
             changed = (old == self.park).all(-1) != (new == self.park).all(-1)
             if changed.any():
                 ids = changed.nonzero().flatten()
@@ -44,7 +44,7 @@ class FingertipTargets(ActionTerm):
         self.targets[env_ids if env_ids is not None else slice(None)] = self.park.repeat(len(TIP_NAMES))
 
     def apply_actions(self):
-        for key, xyz in zip(TIP_NAMES, self.targets.split(3, dim=-1)):
+        for key, xyz in zip(TIP_NAMES, self.targets.split(3, dim=-1), strict=False):
             self._env.scene[key].set_joint_position_target(xyz)
 
 

@@ -88,7 +88,8 @@ def score(inputs, mesh, output, prediction, reference):
         raise ValueError("Incomplete pose sequence")
     angles = Rotation.from_matrix(pose[:, :3, :3] @ truth[:, :3, :3].transpose(0, 2, 1)).magnitude()
     metrics = dict(
-        rotation_deg=np.degrees(angles), iou=np.array([mesh_iou(row, p, mesh) for row, p in zip(rows(data), pose)])
+        rotation_deg=np.degrees(angles),
+        iou=np.array([mesh_iou(row, p, mesh) for row, p in zip(rows(data), pose, strict=False)]),
     )
     mid = (mesh["vertices"].min(0) + mesh["vertices"].max(0)) / 2
     summary = dict(

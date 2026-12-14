@@ -5,7 +5,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from ego_sim.io import read_json, read_npz, sha256, write_json_atomic as write_json
+from ego_sim.io import read_json, read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 from ego_sim.motion.playback import camera_at_times
 from ego_sim.perception.texture import source_camera_transform
 
@@ -101,7 +102,10 @@ def selected_hand_samples(settings, identity, hand):
     valid[added] &= hand["source_valid"][right[added]] & np.isfinite(joints[added]).all((-1, -2))
     joints[added[:, None] & ~valid] = np.nan
     statuses = np.asarray(
-        [str(hand["source_camera_status"][i]) if same else "interpolated_frozen_camera" for i, same in zip(left, exact)]
+        [
+            str(hand["source_camera_status"][i]) if same else "interpolated_frozen_camera"
+            for i, same in zip(left, exact, strict=False)
+        ]
     )
     return dict(
         t=np.interp(frames, source, times),
@@ -203,7 +207,9 @@ def prepare_images(cfg, output):
             rows=rows,
             camera_refitted=False,
             hands_refitted=False,
-            extra_frame_time="linear interpolation between frozen source frame/time anchors; decoded PTS recorded separately",
+            extra_frame_time=(
+                "linear interpolation between frozen source frame/time anchors; decoded PTS recorded separately"
+            ),
             interpolated_hand_scope="occlusion-mask prompts only; exported hand trajectories unchanged",
         ),
     )
@@ -216,7 +222,7 @@ def hand_boxes(raw, index):
     K = raw["intrinsics"][index]
     size = raw["image_size"]
     result = []
-    for joints, valid in zip(raw["hand_joints_world"][index], raw["hand_valid"][index]):
+    for joints, valid in zip(raw["hand_joints_world"][index], raw["hand_valid"][index], strict=False):
         camera = (joints - C[:3, 3]) @ C[:3, :3]
         if not valid or not np.isfinite(camera).all() or np.any(camera[:, 2] <= 0):
             continue

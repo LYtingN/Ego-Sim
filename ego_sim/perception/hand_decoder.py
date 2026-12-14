@@ -8,7 +8,8 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from ego_sim.io import write_json_atomic as write_json, sha256, read_npz
+from ego_sim.io import read_npz, sha256
+from ego_sim.io import write_json_atomic as write_json
 
 OPENPOSE = [0, 13, 14, 15, 16, 1, 2, 3, 17, 4, 5, 6, 18, 10, 11, 12, 19, 7, 8, 9, 20]
 TIPS = [744, 320, 443, 554, 671]
@@ -20,8 +21,8 @@ def conjugate_left(rotations):
 
 
 def decode(source, output, mano_path):
-    import torch
     import smplx
+    import torch
 
     source, output, mano_path = Path(source).resolve(), Path(output).resolve(), Path(mano_path).resolve()
     upstream = json.loads((source / "inference.json").read_text())

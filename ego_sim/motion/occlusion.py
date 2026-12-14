@@ -1,14 +1,14 @@
 """Re-estimate hand occlusion from MANO image prompts, retaining target masks."""
 
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
+from ego_sim.io import read_json, read_npz, sha256, write_json
 from ego_sim.perception.texture import padded_transform
-from ego_sim.io import read_json, sha256, write_json, read_npz
 
 
 def hand_path(cfg, video):
@@ -112,7 +112,7 @@ def choose_mask(masks, scores, points, labels, box, target):
     allowed = np.zeros_like(target)
     allowed[lo[1] : hi[1], lo[0] : hi[0]] = True
     candidates = []
-    for mask, score in zip(masks, scores):
+    for mask, score in zip(masks, scores, strict=False):
         # SAM2's numpy API may return binary masks as float32.
         mask = np.asarray(mask, dtype=bool)
         clipped = mask & allowed & ~target
@@ -145,7 +145,8 @@ def choose_mask(masks, scores, points, labels, box, target):
 
 def refine(request, source, output):
     import torch
-    from ego_sim.perception.segmentation import settings_for, image_predictor
+
+    from ego_sim.perception.segmentation import image_predictor, settings_for
 
     cfg = read_json(request)
     settings = cfg["rigid_motion"]
@@ -253,7 +254,11 @@ def refine(request, source, output):
                         tile.paste(Image.fromarray(overlay).resize((384, 224)), (384 * c, 0))
                     ImageDraw.Draw(tile).text(
                         (4, 228),
-                        f"{identity} i={i} t={old['t'][i]:.3f}s | source / old human / prompted human; target unchanged",
+                        (
+                            f"{identity} i={i} t={old['t'][i]:.3f}s | "
+                            "source / old human / prompted human; target "
+                            "unchanged"
+                        ),
                         fill="white",
                     )
                     tiles.append(tile)

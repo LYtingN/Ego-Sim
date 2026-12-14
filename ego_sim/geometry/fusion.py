@@ -7,9 +7,10 @@ import cv2
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from ego_sim.io import write_json_atomic as write_json, read_json, sha256, read_npz, validate_video_splits
-from ego_sim.perception.texture import resize_transform
 from ego_sim.geometry.completion import CompletionConfig, complete_surface
+from ego_sim.io import read_json, read_npz, sha256, validate_video_splits
+from ego_sim.io import write_json_atomic as write_json
+from ego_sim.perception.texture import resize_transform
 
 
 def fuse(request, views, depth, masks, registration, output):
@@ -162,7 +163,7 @@ def compose(request, fusion, output):
     relative_tolerance = float(composition.get("depth_relative_tolerance", 0.035))
     if absolute_tolerance < 0 or relative_tolerance < 0:
         raise ValueError("Depth consistency tolerances must be nonnegative")
-    for i, (K, C) in enumerate(zip(obs["intrinsics"], obs["camera_poses"])):
+    for i, (K, C) in enumerate(zip(obs["intrinsics"], obs["camera_poses"], strict=False)):
         camera = W @ C
         directions = pixels @ np.linalg.inv(K).T @ camera[:3, :3].T
         rays = np.concatenate([np.broadcast_to(camera[:3, 3], directions.shape), directions], -1).astype("float32")
@@ -210,7 +211,9 @@ def compose(request, fusion, output):
         retained_addition_faces=int(keep.sum()),
         baseline_faces=len(old["bg_tri"]),
         combined_faces=len(merged["bg_tri"]),
-        method=f"append surfaces missing in at least {minimum} fitting source sequences; preserve existing atlas pixels",
+        method=(
+            f"append surfaces missing in at least {minimum} fitting source sequences; preserve existing atlas pixels"
+        ),
         minimum_novel_episodes=minimum,
         source_validation=validation,
         per_view=per_view,

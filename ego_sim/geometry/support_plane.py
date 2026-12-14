@@ -90,7 +90,7 @@ def project(shape, K, camera, plane, polygons):
         inside = np.ones(shape, bool)
         # Orient every convex edge so its interior has nonnegative cross product.
         winding = np.sign(np.sum(points[:, 0] * np.roll(points[:, 1], -1) - points[:, 1] * np.roll(points[:, 0], -1)))
-        for a, b in zip(points, np.roll(points, -1, axis=0)):
+        for a, b in zip(points, np.roll(points, -1, axis=0), strict=False):
             edge = b - a
             inside &= winding * (edge[0] * (uv[..., 1] - a[1]) - edge[1] * (uv[..., 0] - a[0])) >= -1e-10
         mask |= inside

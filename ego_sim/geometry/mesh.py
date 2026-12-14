@@ -1,7 +1,8 @@
 """Build textured observed surfaces; unseen geometry and collision completion remain separate."""
 
-import numpy as np
 from collections import Counter, defaultdict
+
+import numpy as np
 
 
 def observation_counts(points, depths, cameras, intrinsics, valid, abs_tol=0.035, rel_tol=0.035):
@@ -10,7 +11,7 @@ def observation_counts(points, depths, cameras, intrinsics, valid, abs_tol=0.035
     points = points.reshape(-1, 3)
     counts = np.zeros(len(points), np.uint32)
     h, w = depths.shape[1:3]
-    for depth, pose, K, mask in zip(depths, cameras, intrinsics, valid):
+    for depth, pose, K, mask in zip(depths, cameras, intrinsics, valid, strict=False):
         local = (points - pose[:3, 3]) @ pose[:3, :3]
         projection = local @ K.T
         finite = np.isfinite(projection).all(axis=1) & (projection[:, 2] > 0.05)
@@ -65,7 +66,7 @@ def make_dense_mesh(
     volume = o3d.pipelines.integration.ScalableTSDFVolume(
         voxel_length=voxel_m, sdf_trunc=truncation_m, color_type=o3d.pipelines.integration.TSDFVolumeColorType.RGB8
     )
-    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"])):
+    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"], strict=False)):
         depth_image = np.where(valid[i], depth[i], 0).astype(np.float32)
         rgbd = o3d.geometry.RGBDImage.create_from_color_and_depth(
             o3d.geometry.Image(colors[i]),
@@ -100,7 +101,7 @@ def make_dense_mesh(
     cols, rows = 4, (n + 3) // 4
     atlas = np.zeros((rows * h, cols * w, 3), np.uint8)
     texture_valid = valid & predictions.get("texture_mask", valid)
-    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"])):
+    for i, (K, pose) in enumerate(zip(predictions["intrinsics"], predictions["camera_poses"], strict=False)):
         atlas[(i // cols) * h : (i // cols + 1) * h, (i % cols) * w : (i % cols + 1) * w] = colors[i]
         local = (tri - pose[:3, 3]) @ pose[:3, :3]
         proj = local @ K.T

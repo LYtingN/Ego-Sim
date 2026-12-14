@@ -4,8 +4,8 @@ Object dimensions/poses belong to a scene recipe, never to this module. Hidden
 structure and dynamics are priors; a closed mesh does not make them observations."""
 
 from pathlib import Path
-import numpy as np
 
+import numpy as np
 
 MATERIALS = {
     "white": [0.88, 0.87, 0.84],
@@ -145,8 +145,8 @@ def parts_for(asset):
 
 def part_mesh(part):
     """CPU preview geometry. Blender applies its own bevel modifiers separately."""
-    from scipy.spatial.transform import Rotation
     import trimesh
+    from scipy.spatial.transform import Rotation
 
     shape, size = part["shape"], part["size"]
     reference = part.get("texture_source")
@@ -175,7 +175,7 @@ def part_mesh(part):
 
 def pack_asset(parts, meshes):
     """Combine materials into one atlas; keep each convex collision part separate."""
-    visible = [(p, m) for p, m in zip(parts, meshes) if p.get("visible", True)]
+    visible = [(p, m) for p, m in zip(parts, meshes, strict=False) if p.get("visible", True)]
     H = max(m["texture"].shape[0] for _, m in visible)
     W = sum(m["texture"].shape[1] + 4 for _, m in visible)
     atlas = np.zeros((H, W, 3), np.uint8)
@@ -183,7 +183,7 @@ def pack_asset(parts, meshes):
     faces = []
     texcoords = []
     x = n = 0
-    for p, m in visible:
+    for _p, m in visible:
         tex = m["texture"]
         h, w = tex.shape[:2]
         # Two-pixel gutters prevent material bleeding on small palette entries.
@@ -203,7 +203,7 @@ def pack_asset(parts, meshes):
         texture=atlas,
     )
     index = 0
-    for p, m in zip(parts, meshes):
+    for p, m in zip(parts, meshes, strict=False):
         if p["collision"]:
             if p["shape"] == "torus":
                 raise ValueError("A concave torus cannot be one convex collider")

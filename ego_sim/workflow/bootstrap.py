@@ -1,29 +1,29 @@
 """Create scene requests from a photo baseline and ego videos."""
 
 import argparse
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import subprocess
+from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from ego_sim.perception.photos import BACKENDS, input_manifest
+from ego_sim import ROOT
 from ego_sim.io import (
     EPISODE_REFERENCES,
     clone_episode,
     isolated_output,
-    write_json_atomic as write_json,
     read_json,
     sha256,
     validate_video_splits,
 )
-from ego_sim.workflow.runtime import resolve_runtimes, probe
-
-
-from ego_sim import ROOT
+from ego_sim.io import (
+    write_json_atomic as write_json,
+)
+from ego_sim.perception.photos import BACKENDS, input_manifest
+from ego_sim.workflow.runtime import probe, resolve_runtimes
 
 
 def inspection_view(points, camera):
@@ -43,8 +43,8 @@ def inspection_view(points, camera):
 
 def export_photo_baseline(reference, output):
     """Adapt the photo interchange to the rigid viewer without fabricating a prop."""
-    from ego_sim.perception.photos import validate_predictions
     from ego_sim.perception.calibrated import world_transform
+    from ego_sim.perception.photos import validate_predictions
 
     with np.load(reference / "predictions.npz", allow_pickle=False) as source:
         pred = dict(source)
@@ -129,7 +129,7 @@ def export_photo_baseline(reference, output):
 
 
 def import_bundle(request, output):
-    from ego_sim.viewer.bundle import status, local
+    from ego_sim.viewer.bundle import local, status
 
     cfg = read_json(request)
     base = request.resolve().parent
@@ -218,7 +218,7 @@ def checked_config(request):
 def check(request):
     cfg = checked_config(request)
     if cfg.get("bundle"):
-        from ego_sim.viewer.bundle import status, local
+        from ego_sim.viewer.bundle import local, status
 
         base = request.resolve().parent
         source = base / cfg["bundle"]
@@ -326,7 +326,10 @@ def bootstrap(request, output):
     if not preflight["ready"]:
         raise ValueError("Bootstrap preflight failed:\n" + "\n".join(preflight["errors"]))
     base = request.resolve().parent
-    resolve = lambda value: (base / value).resolve()
+
+    def resolve(value):
+        return (base / value).resolve()
+
     photos = resolve(cfg["photos"])
     inputs = input_manifest(photos)
     videos = cfg["videos"]
@@ -344,7 +347,7 @@ def bootstrap(request, output):
         source_sha256={**{r["source"]: r["sha256"] for r in inputs}, **{p: sha256(p) for p in paths}},
         status="running",
         steps=[],
-        started_at=datetime.now(timezone.utc).isoformat(),
+        started_at=datetime.now(UTC).isoformat(),
     )
     if cfg.get("runtime_profile"):
         state["source_sha256"][cfg["runtime_profile"]] = sha256(cfg["runtime_profile"])
@@ -431,7 +434,7 @@ def bootstrap(request, output):
             inventory=str(inventory),
             photo_reference=str(reference),
             baseline_scene=str(output / "baseline"),
-            videos=[dict(v, path=p) for v, p in zip(videos, paths)],
+            videos=[dict(v, path=p) for v, p in zip(videos, paths, strict=False)],
             runtimes={k: runtimes[k] for k in ["vision_python", "depth_python", "sim_python"]},
         )
         if cfg.get("runtime_profile"):
@@ -466,7 +469,11 @@ def bootstrap(request, output):
                 "--run",
                 str(output / "workflow"),
             ],
-            scope="static visual baseline and fusion request; interactive assets still require a separate model and validation",
+            scope=(
+                "static visual baseline and fusion request; "
+                "interactive assets still require a separate model and "
+                "validation"
+            ),
         )
     except BaseException as exc:
         state.update(status="failed", error=f"{type(exc).__name__}: {exc}")

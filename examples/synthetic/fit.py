@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ego_sim.io import read_json, read_npz, write_json, sha256
+from ego_sim.io import read_json, read_npz, sha256, write_json
 from ego_sim.motion import rigid
 from ego_sim.motion.hands import palm_frames, quaternions
 

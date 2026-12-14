@@ -28,7 +28,9 @@ def asset():
 class SceneAssetsTests(unittest.TestCase):
     def test_static_asset_fit_uses_verified_extra_views_in_the_same_world(self):
         from unittest.mock import patch
+
         from scipy.spatial.transform import Rotation
+
         from ego_sim.geometry.assembly import registered_landmarks
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -122,6 +124,7 @@ class SceneAssetsTests(unittest.TestCase):
 
     def test_source_landmarks_fit_hinge_without_changing_existing_motion(self):
         from scipy.spatial.transform import Rotation
+
         from ego_sim.geometry.assembly import fit_hinge
         from ego_sim.motion.playback import hinge_poses
         from ego_sim.perception.texture import source_camera_transform
@@ -151,7 +154,7 @@ class SceneAssetsTests(unittest.TestCase):
             A = source_camera_transform((768, 432), (384, 224), "resize_pad")
             rows = []
             angles = [0.3, 1.2]
-            for i, (C, T) in enumerate(zip(cameras, hinge_poses(expected, angles))):
+            for i, (C, T) in enumerate(zip(cameras, hinge_poses(expected, angles), strict=False)):
                 Image.new("RGB", (768, 432)).save(images / f"{i:06d}.jpg")
                 q = (
                     (points @ T[:3, :3].T + T[:3, 3] - C[:3, 3])
@@ -210,6 +213,7 @@ class SceneAssetsTests(unittest.TestCase):
             self.skipTest("Native simulation runtime required")
         import mujoco
         from scipy.spatial.transform import Rotation
+
         from ego_sim.motion.playback import actor_poses
         from ego_sim.viewer.simulation import RigidEpisode
 
@@ -360,6 +364,7 @@ class SceneAssetsTests(unittest.TestCase):
 
     def test_landmark_pose_uses_fixed_cameras_and_source_pixel_transform(self):
         from scipy.spatial.transform import Rotation
+
         from ego_sim.perception.texture import source_camera_transform
 
         with tempfile.TemporaryDirectory() as tmp:

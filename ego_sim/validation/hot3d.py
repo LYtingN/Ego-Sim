@@ -2,8 +2,8 @@
 
 import argparse
 import json
-from pathlib import Path
 import tarfile
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -35,7 +35,7 @@ def decode_mask(row):
     if (starts < 0).any() or (ends > size).any() or (ends <= starts).any():
         raise ValueError("Mask runs exceed the source image")
     mask = np.zeros(size, np.uint8)
-    for start, end in zip(starts, ends):
+    for start, end in zip(starts, ends, strict=False):
         mask[start:end] = 1
     return mask.reshape(row["height"], row["width"])
 
@@ -43,7 +43,10 @@ def decode_mask(row):
 def annotation_masks(objects, hands, stream, mapping):
     masks = {}
     foreground = np.zeros(mapping.shape[:2], bool)
-    warp = lambda row: cv2.remap(decode_mask(row), mapping, None, cv2.INTER_NEAREST) > 0
+
+    def warp(row):
+        return cv2.remap(decode_mask(row), mapping, None, cv2.INTER_NEAREST) > 0
+
     for identity, instances in objects.items():
         if len(instances) != 1:
             raise ValueError("Instance mask export requires unambiguous object IDs")
@@ -78,6 +81,7 @@ def rectification(camera, size):
 def mano_roundtrip(model_path, betas, poses):
     import smplx
     import torch
+
     from ego_sim.contact.geometry import mano_world
     from ego_sim.perception.hand_decoder import OPENPOSE, TIPS
 
@@ -126,9 +130,10 @@ def audit(request, output):
     import torch
     import trimesh
     from hand_tracking_toolkit.camera import from_json
+
+    from ego_sim.contact.geometry import TriangleSurface
     from ego_sim.contact.objective import mask_iou
     from ego_sim.motion.rigid import mesh_mask
-    from ego_sim.contact.geometry import TriangleSurface
 
     cfg = read_json(request)
     base = request.resolve().parent
@@ -356,7 +361,8 @@ def audit(request, output):
 def export_scene(audit_folder, output):
     """Adapt checked annotations to the existing scene/full-hand contract, without fitting."""
     import shutil
-    from ego_sim.motion.hands import SIDES, JOINT_NAMES, MANO_NAMES, quaternions, palm_frames
+
+    from ego_sim.motion.hands import JOINT_NAMES, MANO_NAMES, SIDES, palm_frames, quaternions
     from ego_sim.workflow.bootstrap import inspection_view
 
     audit_folder = audit_folder.resolve()

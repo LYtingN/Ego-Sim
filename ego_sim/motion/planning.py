@@ -230,7 +230,7 @@ class NativeClearance:
         out = np.zeros(len(positions))
         failed = []
         minimum_lift = np.zeros(len(positions)) if minimum_lift is None else np.asarray(minimum_lift, float)
-        for i, (p, q) in enumerate(zip(positions, quaternions)):
+        for i, (p, q) in enumerate(zip(positions, quaternions, strict=False)):
             points = (
                 Rotation.from_quat(q, scalar_first=True).apply(self.object_vertices)
                 if kind == "object"
@@ -339,7 +339,7 @@ def project_anchor_samples(geometry, positions, quaternions, cameras, camera_val
     """Project each origin along its camera ray; apply footprint limits later to the median."""
     projected = []
     fallbacks = []
-    for p, q, c, valid in zip(positions, quaternions, cameras, camera_valid):
+    for p, q, c, valid in zip(positions, quaternions, cameras, camera_valid, strict=False):
         points = align_up(q, axis, geometry.up).apply(geometry.object_vertices)
         height = geometry.supports[support].height - float((points @ geometry.up).min()) + clearance
         reason = None
@@ -429,7 +429,7 @@ def ray_chord_grasp(curve, reference, settings, geometry):
     hits = []
     shifts = []
     misses = []
-    for t, o, d in zip(times, origins, directions):
+    for t, o, d in zip(times, origins, directions, strict=False):
         depth = float(np.linalg.norm(d))
         bounds = -(normals @ o + planes[:, 3])
         if depth <= 1e-10 or np.all(bounds >= 0):
@@ -566,7 +566,9 @@ def plan(curve, times, reference, event, settings, geometry, evidence=None):
                 max_sample_deviation_m=float(np.linalg.norm(anchor_p - p, axis=1).max()),
                 support_projection=projection,
                 projection_fallbacks=[
-                    dict(time_s=float(t), reason=reason) for t, reason in zip(anchor_t, projection_fallbacks) if reason
+                    dict(time_s=float(t), reason=reason)
+                    for t, reason in zip(anchor_t, projection_fallbacks, strict=False)
+                    if reason
                 ],
                 projected_median_position=projected.tolist(),
                 post_projection_adjustment_m=float(np.linalg.norm(xyz - projected)),
