@@ -158,8 +158,13 @@ def build(world, arm, chain, cloth, vendor, output, root=None):
         raise FileExistsError(output)
     content = data(world, arm, chain, cloth)
     content["reference"] = side_by_side(root, world) if root else []
+    write_page(content, vendor, output, "viewer.html")
+
+
+def write_page(content, vendor, output, template):
+    base = Path(__file__).parent
+    html = (base / template).read_text().replace("__STAGE__", (base / "stage.html").read_text())
     payload = json.dumps(content, separators=(",", ":"), allow_nan=False)
-    html = Path(__file__).with_name("viewer.html").read_text()
     for k in ("core", "module"):
         src = (vendor / f"three.{k}.min.js").read_bytes()
         html = html.replace(f"__{k.upper()}__", base64.b64encode(src).decode())

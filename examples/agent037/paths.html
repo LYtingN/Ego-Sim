@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>037 · 三点轨迹与稠密重建</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10202b;color:#f8fbff;font:14px system-ui,sans-serif;overflow:hidden}
+canvas{display:block;touch-action:none}
+header,footer{position:fixed;inset:18px 18px auto;display:flex;align-items:center;justify-content:space-between;gap:9px;pointer-events:none}
+footer{inset:auto max(18px,(100vw - 990px)/2) 20px;display:grid;justify-content:stretch;justify-items:center}
+.box{pointer-events:auto;display:flex;align-items:center;gap:4px;background:#10202bf2;border-radius:12px;padding:6px;box-shadow:0 5px 18px #07111c22}
+b{padding:5px 10px;letter-spacing:1px}button{background:none;font:600 14px system-ui;color:#eff5fb;border:0;padding:8px 13px;border-radius:8px;cursor:pointer}
+button:hover{background:#304954}.on,button.on:hover{background:#a8f5df;color:#0d3335}
+.bar{width:100%;gap:13px}input{flex:1;min-width:30px;accent-color:#70e4c8;cursor:pointer}
+time{white-space:nowrap;font:13px monospace}#marks{overflow:auto;max-width:100%;white-space:nowrap}
+#legend{position:fixed;top:84px;left:18px;padding:13px 16px;display:block;font-size:13px;line-height:1.9}
+#note{max-width:240px;color:#bad1db}small{color:#bad1db}#err{position:absolute;top:42%;left:38%}
+@media(max-width:820px){header{inset:8px 8px auto;flex-wrap:wrap}nav{order:3;width:100%;justify-content:center}button{font-size:12px;padding:7px 9px}
+footer{inset:auto 8px 8px}#legend{top:118px;left:8px;font-size:11px;padding:6px 8px}#note{max-width:196px}.bar{gap:7px}time{font-size:11px}}
+</style>
+<div id="err">正在加载场景…</div>
+<header>
+<div class="box"><b>EGO–SIM　037</b></div>
+<nav class="box"><button id="orbit">全景</button><button id="follow">跟随</button><button id="cloud">稠密点云</button><button id="history">完整轨迹</button></nav>
+<div class="box"><button id="full">全屏</button><button id="info">说明</button></div>
+</header>
+<div id="legend" class="box"><span style="color:#ffc035">● 头部相机</span>　<span style="color:#11deec">● 左手</span>　<span style="color:#ff597f">● 右手</span>
+<div id="note"></div><div id="help" hidden>拖动旋转，右键平移，滚轮缩放。<br>头部采用相机光心，手部深度为推断。<br>轨迹可透过遮挡，物体运动仅为示意。<br>点云叠加了不同时间的表面。<br><small id="sceneid"></small></div></div>
+<footer><div id="marks" class="box"></div><div class="box bar"><button id="play" class="on">播放</button><input type="range" min="0" step="0.05" id="seek" aria-label="时间"><time id="clock"></time><button id="speed">1×</button></div></footer>
+__STAGE__
+layer('ceiling').visible=false;
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const xyz=new Int16Array(decode(data.cloud.xyz).buffer),rgb=decode(data.cloud.rgb);
+const geo=new T.BufferGeometry();
+geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(xyz,v=>v*.001),3));
+const lut=Array.from({length:256},(_,i)=>new T.Color(i/255,0,0).convertSRGBToLinear().r);
+geo.setAttribute('color',new T.BufferAttribute(Float32Array.from(rgb,v=>lut[v]),3));
+const cloud=new T.Points(geo,new T.PointsMaterial({size:.031,vertexColors:true}));
+scene.add(cloud);
+const stylus=new T.Mesh(shapes.cylinder,new T.MeshLambertMaterial({color:0xdd243e}));
+stylus.scale.set(.007,.007,.062);scene.add(stylus);
+const traces=[0xffc035,0x11deec,0xff597f].map((color,j)=>{
+ const track=new T.BufferGeometry().setFromPoints(data.points.map(p=>vec(...p[j])));
+ const line=new T.Line(track,new T.LineBasicMaterial({color,depthTest:false,depthWrite:false}));
+ const marker=new T.Mesh(shapes.sphere,new T.MeshBasicMaterial({color,depthTest:false,depthWrite:false}));
+ line.renderOrder=10;marker.renderOrder=11;scene.add(line,marker);
+ return {line,marker};
+});
+let t=0,playing=false,speed=1,mode='orbit',dots=false,all=false,dirty=true;
+let az=-.22,el=1.09,dist=18,drag=null,old=0;
+const focus=vec(-4.1,4.6,.53),center=vec();
+function resize(){
+ cam.aspect=innerWidth/innerHeight;renderer.setSize(innerWidth,innerHeight);
+ cam.updateProjectionMatrix();dirty=true; if(mode==="orbit")home();
+}
+function home(){
+ mode='orbit';focus.set(-4.1,4.6,.53);az=-.22;el=1.09;dist=Math.max(19,18/cam.aspect);dirty=true;
+}
+onresize=resize;resize();home();
+$('seek').max=data.duration;
+function frame(){
+ const i=Math.round(t*data.fps),p=data.points[i];
+ for(const [key,rows] of Object.entries(data.actions)){
+  if(key==='door'){layer('fridge_door').position.fromArray(data.hinge);layer('fridge_door').rotation.z=rows[i];continue;}
+  const obj=key==='redpen'?stylus:layer(key);
+  obj.position.fromArray(rows[i]);obj.quaternion.fromArray(rows[i],3);
+  if(key!=='redpen')obj.scale.fromArray(rows[i],7);
+ }
+ for (const [key,obj] of Object.entries(layers))obj.visible=key!=='ceiling'&&!dots;
+ stylus.visible=!dots;cloud.visible=dots;
+ renderer.setClearColor(dots?0x11202c:0xd4dee1);
+ if(mode==='follow'){
+  center.set(0,0,0);
+  for(const point of p)center.addScaledVector(vec(...point),1/3);
+ }else center.copy(focus);
+ cam.position.set(Math.cos(el)*Math.sin(az),-Math.cos(el)*Math.cos(az),Math.sin(el)).multiplyScalar(dist).add(center);
+ if(mode==='follow')cam.position.clamp(vec(-10.09,-.54,1.95),vec(1.92,9.73,7));
+ cam.lookAt(center);
+ traces.forEach(({line,marker},j)=>{
+  const begin=all?0:Math.max(0,i-42);
+  line.geometry.setDrawRange(begin,all?data.points.length:i-begin+1);
+  marker.position.fromArray(p[j]);marker.scale.setScalar(cam.position.distanceTo(marker.position)*.012);
+ });
+ $('note').textContent=dots?'多视角 RGB 估计　'+data.cloud.count.toLocaleString()+' 点':'推断实体　/　手部深度未实测';
+ for(const [k,v] of Object.entries({orbit:mode==='orbit',follow:mode==='follow',cloud:dots,history:all}))
+   $(k).classList.toggle('on',v);
+ $('clock').textContent=t.toFixed(1)+' / '+data.duration+' s';$('seek').value=t;
+ renderer.render(scene,cam);document.body.dataset.ready=mode;$('err').textContent='';
+}
+$('orbit').onclick=home;
+function follow(){mode='follow';dist=cam.aspect<1?5:3.3;az=-.65;el=.91;dirty=true;}
+$('follow').onclick=follow;
+$('cloud').onclick=()=>{dots=!dots;dirty=true;};
+$('history').onclick=()=>{all=!all;dirty=true;};
+$('info').onclick=()=>$('help').hidden=!$('help').hidden;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('speed').onclick=()=>{speed=speed===4?.5:speed*2;$('speed').textContent=speed+'×';};
+$('seek').oninput=e=>{t=+e.target.value;dirty=true;};
+function play(){if(t>=data.duration)t=0;playing=!playing;$('play').textContent=playing?'暂停':'播放';}
+$('play').onclick=play;
+for(const [start,name] of data.chapters){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{t=start;follow();};$('marks').append(b);
+}
+onkeydown=e=>{if(e.code==='Space'){e.preventDefault();play();}};
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId);};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onpointermove=e=>{
+ if(!drag)return;
+ const x=e.clientX-drag.clientX,y=e.clientY-drag.clientY;
+ if(drag.button===2||e.shiftKey){
+  if(mode==='follow'){focus.copy(center);mode='orbit';}
+  focus.add(vec(-x,y,0).applyQuaternion(cam.quaternion).multiplyScalar(.001*dist));
+ }else{az-=x*.006;el=Math.max(.03,Math.min(1.569,el+y*.006));}
+ drag=e;dirty=true;
+};
+canvas.onwheel=e=>{dist=Math.max(.2,Math.min(62,dist*Math.exp(e.deltaY*.001)));dirty=true;};
+function animate(now){
+ if(playing){
+  t=Math.min(data.duration,t+speed*Math.min(.2,(now-old)/1000));dirty=true;
+  if(t>=data.duration){playing=false;$('play').textContent='播放';}
+ }
+ old=now;if(dirty){frame();dirty=false;}requestAnimationFrame(animate);
+}
+animate(performance.now());
+</script></html>

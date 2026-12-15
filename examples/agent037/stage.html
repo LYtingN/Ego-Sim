@@ -1,0 +1,85 @@
+<!-- Three.js r180, Copyright 2010-2025 Three.js Authors.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<script type="module">
+const $=id=>document.getElementById(id);
+window.onunhandledrejection=e=>$('err').textContent=String(e.reason);
+window.onerror=e=>$('err').textContent=String(e);
+const moduleURL=src=>URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+const core=moduleURL(atob('__CORE__'));
+const T=await import(moduleURL(atob('__MODULE__').replaceAll('./three.core.min.js',core)));
+const data=__DATA__;
+$('sceneid').textContent='MJCF '+data.scene.slice(0,10);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
+renderer.setClearColor(0xe4e6e5);
+renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
+const canvas=renderer.domElement;
+document.body.prepend(canvas);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.015,80);
+cam.up.set(0,0,1);
+const vec=(...a)=>new T.Vector3(...a);
+const key=new T.DirectionalLight(0xfff9f1,1.38);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+key.position.set(-1,2,12);
+key.target.position.set(-4.1,4.6,0);
+scene.add(key.target);
+Object.assign(key.shadow.camera,{left:-8,right:8,bottom:-8,top:8,near:.3,far:22});
+key.shadow.camera.updateProjectionMatrix();
+key.shadow.mapSize.set(2048,2048);
+key.shadow.normalBias=.009;
+key.shadow.bias=-.00025;
+key.castShadow=true;
+scene.add(key,new T.AmbientLight(0xf2f6ff,2.03));
+const fill=new T.DirectionalLight(0xe5efff,.61);
+fill.position.set(-5,4,3);
+scene.add(fill);
+const layers={},shapes={box:new T.BoxGeometry(2,2,2),sphere:new T.SphereGeometry(1,20,14),
+ cylinder:new T.CylinderGeometry(1,1,2,20).rotateX(Math.PI/2)};
+for(const [k,[vertices,indices]] of Object.entries(data.meshes)){
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ geo.setIndex(indices);geo.computeVertexNormals();shapes[k]=geo;
+}
+function layer(id){
+ if(!layers[id]){layers[id]=new T.Group();scene.add(layers[id]);}
+ return layers[id];
+}
+const maps={};
+await Promise.all(Object.entries(data.textures).map(async ([k,png])=>{
+ const tex=await new T.TextureLoader().loadAsync('data:image/png;base64,'+png);
+ tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.flipY=false;maps[k]=tex;
+}));
+const batches=new Map();
+for(const [id,kind,tex,name,v] of data.parts){
+ const key=[id,kind,tex,v[13]].join('|');
+ if(!batches.has(key))batches.set(key,[]);
+ batches.get(key).push({name,v});
+}
+const matrix=new T.Matrix4(),q=new T.Quaternion();
+for(const [key,rows] of batches){
+ const [id,kind,texture,alpha]=key.split('|');
+ const surface=new T.MeshLambertMaterial({map:maps[texture]||null,opacity:+alpha,transparent:+alpha<1,
+ depthWrite:+alpha>=1,side:kind.startsWith('mesh')?T.DoubleSide:T.FrontSide});
+ const batch=new T.InstancedMesh(shapes[kind],surface,rows.length);
+ rows.forEach(({v},i)=>{
+  batch.setMatrixAt(i,matrix.compose(vec().fromArray(v),q.fromArray(v,3),vec().fromArray(v,7)));
+  batch.setColorAt(i,new T.Color().fromArray(v,10).convertSRGBToLinear());
+ });
+ batch.receiveShadow=true;
+ batch.castShadow=id!=='ceiling' && +alpha>=1;
+ layer(id).add(batch);
+}

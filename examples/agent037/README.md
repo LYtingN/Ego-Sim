@@ -137,3 +137,51 @@ python -m examples.agent037.exhibit "$D/world" "$D/arm" "$D/chain" "$D/cloth.jso
 **接触实验**　仿真频率 500 Hz。第一套固定装置用已训练的关节回归器勾开冰箱门，要求门角至少 1.35 弧度且瓶子仍由门架支撑。第二套装置用仿真瓶位对准平行夹爪。夹爪最后一秒必须持续双侧受力，瓶子全程至少抬高 10 cm，不能有额外支撑。两套装置均限制电机输出并检查非预期接触。整个回合只重置一次，未强制设置门或瓶子轨迹。
 
 标准起点及 10 个小扰动起点都通过了，最后 500 步最低抬升 21.02 cm，两侧法向力均不低于 6.35 N。仅开门和全静止对照均保留瓶子在门架上。初始机械臂角扰动限于 ±0.002 弧度，瓶子水平偏移限于 ±2 mm。独立的开门底座偏移 2 cm 测试仍仅通过 2/4。夹爪装在简化的直线滑台上。结果依赖位姿反馈和假设的摩擦、质量，不能外推到人形机器人或视觉闭环控制。
+
+## 稠密几何与三点轨迹
+
+本次沿用第二版的 RGB 地图，拟合时不读取参考深度。使用上文的 EGL 环境、OpenCV 4.10、MuJoCo 3.11 和新的输出目录。脚本校验地图哈希，复现需要保留原相机解。渲染中文视频还需要 Noto Sans CJK 字体。
+
+```bash
+R=runs/agent037
+D=runs/improve037
+N=runs/dense037-reproduction
+python -m examples.agent037.densify "$R" "$D/world" "$N/mvs"
+python -m examples.agent037.sweep "$R" "$D/world" "$N/mvs" "$N/cross"
+python -m ego_sim world build examples.agent037.surfaces "$R" "$N/solid2"
+python -m ego_sim world verify "$N/solid2"
+python -m ego_sim.worlds.clearance "$N/solid2/scene.xml"
+python -m examples.agent037.textile "$N/solid2" "$R" "$N/cloth.json"
+python -m examples.agent037.triplet "$N/solid2" "$R" "$N/cloth.json" "$N/tracks"
+python -m examples.agent037.trails "$N/solid2" "$N/tracks" "$N/movie"
+python -m examples.agent037.cloud_view "$N/solid2" "$N/tracks" "$N/three-points.html"
+```
+
+打开 `three-points.html` 可以切换实体和点云，拖动旋转，滚轮缩放，按空格播放。与第二版共用 Three.js 依赖及 `--vendor` 选项。`movie/three-points.mp4` 是固定剪辑，头部取相机光心，左右手取估计掌心。三点和短轨迹在遮挡物上方绘制，方便持续跟踪。物体按动作估计回放，未加入全身模型。相机观察方向改变时，局部画面会被隔墙挡住。
+
+**数据来源**　从 226 个 SfM 视角选择不同基线，先做双目校正与 SGBM，在多个邻居之间检验一致性。再在 112 个逆深度平面上搜索，以至少两个邻视角的匹配代价估计深度。保留能通过另一视角重投影检查或两种估计一致的样本。相同录像的重叠视角有相关性。所有样本均为 RGB 推算，动态物体会产生重影。
+
+- `cross/depth.npz` 储存图像坐标系的估计 Z、重投影支持数、双目来源、采样间隔和帧号。`solid2/dense.npz` 储存 2,787,838 个世界坐标样本、RGB 和帧号。网页按 1 cm 体素显示 1,848,535 个点。纹理弱和被遮挡的区域仍有缺口。
+- `solid2/planes.json` 记录八处局部支撑面或立面的空间窗口、每个视角的估计和拟合值。实体边界与结构来自场景先验。初版将蓝色抽屉架和边桌混为一处，碰撞检查发现六对穿透。复核第 262、265 帧后分别定位，最终装配无超过 1 cm 的跨组件初始穿透。水瓶、衣领、纸卷、笔帽等细部为视觉近似。
+- `tracks/points.csv` 有 563 行数据，按 5 Hz 取样到 112.4 秒，世界坐标以米计，Z 轴朝上，尺度仍基于首帧 1.804 m 的假设。相机有 226 个 SfM 解，其余为插值。掌心标注见 `palms.json`，左手 40 个、右手 64 个，来自拟合画面的人工近似读数。用稀疏标注射线、原动作深度先验与平滑约束拟合。未标注段主要依赖先验。回投到参与拟合的 768×432 画面后，左右手误差中位数分别约 12.3 和 16.0 像素。三维深度、手物接触和抓握均未通过这项检查验证。20 fps 插值不会增加测量信息。
+
+**复测**　以下命令仅用于场景冻结后评分及独立的固定装置实验。
+
+```bash
+python -m examples.agent037.evaluate "$N/solid2" "$N/solid2-eval"
+python -m examples.agent037.windows "$N/solid2" "$R" "$N/solid2-win.json"
+python -m examples.agent037.arm_policy "$N/solid2" "$N/arm"
+python -m examples.agent037.sequence "$N/solid2" "$N/arm" "$N/chain"
+```
+
+| 同路线诊断 | 第二版 | 稠密拟合 |
+|---|---:|---:|
+| 112 帧深度误差在 10 cm 内的像素 | 51.72% | 52.48% |
+| 前景深度误差在 10 cm 内的像素 | 48.92% | 49.97% |
+| 深度绝对误差中位数 | 9.53 cm | 9.31 cm |
+| 深度绝对误差第 90 百分位 | 88.58 cm | 87.86 cm |
+| 前景被外壳替代 | 18.83% | 18.88% |
+| RGB 平均绝对误差 | 39.17 | 39.09 |
+| 113 张相邻留帧 RGB 平均绝对误差 | 49.79 | 49.92 |
+
+112 帧中 37 帧的深度达标比例提高，52 帧不变，23 帧降低。典型改善位于第 56、61 秒的沙发区域，回退位于第 34、35 秒的衣架区域。第 43 秒的原生评分沿用静态衣物设置，折衣回放独立展示。留帧末尾仍缺一个相机解，按原规则计入失败。另行重跑的开门取瓶固定装置在 11 个起点都通过，两个负对照符合预期。上述结果不能证明人形机器人成功率、新视角精度或实际尺度。
