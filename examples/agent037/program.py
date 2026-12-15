@@ -14,7 +14,7 @@ from . import room
 from .finish import floor_finish
 
 
-def author(w, root, out):
+def author(w, root, out, *, decorators=()):
     p = root / "refine.npz"
     d = np.load(p)
     ids, K, C, R, X = [d[k] for k in ("ids", "K", "C", "R", "X")]
@@ -60,6 +60,8 @@ def author(w, root, out):
     room.lounge(w)
     room.workstations(w)
     room.details(w)
+    for decorate in decorators:
+        decorate(w, out)
     floor_finish(w, out)
     return dict(
         observations={

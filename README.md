@@ -7,7 +7,7 @@ photos and egocentric videos, with versioned workflows and native mjlab checks.
 
 ## 可编程场景与接触实验
 
-外层 agent 可以编写场景专用 Python 程序，生成可编辑的 MuJoCo 世界，也可以继续使用下方的受管工作流。[Aura 037 实验](examples/agent037/README.md) 从仿真头戴相机 RGB 恢复相机和稀疏地图，再用几何先验装配房间。示例提供三关节机械臂、被动冰箱门与模仿学习任务。场景使用估计尺度，未通过独立真实视频或 G1 策略验收。
+外层 agent 可以编写场景专用 Python 程序，生成可编辑的 MuJoCo 世界，也可以继续使用下方的受管工作流。[Aura 037 实验](examples/agent037/README.md) 从仿真头戴相机 RGB 恢复相机和稀疏地图，再用几何先验装配房间。示例提供可离线查看的三维房间、同视角对照，以及三关节机械臂与独立滑台夹爪连续开门取瓶的接触实验。场景使用估计尺度，未通过独立真实视频或 G1 策略验收。
 
 ## 公开数据集演示
 

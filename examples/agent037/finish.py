@@ -7,7 +7,7 @@ import numpy as np
 
 def floor_finish(w, out):
     # Compute a soft occlusion footprint only from stationary assemblies.
-    model = mj.MjModel.from_xml_string(w.xml(), assets={"oak.png": (out / "oak.png").read_bytes()})
+    model = mj.MjModel.from_xml_string(w.xml(), assets={p.name: p.read_bytes() for p in out.glob("*.png")})
     data = mj.MjData(model)
     mj.mj_forward(model, data)
     floor = model.geom("floor").id
@@ -35,7 +35,7 @@ def floor_finish(w, out):
         np.maximum(region, 0.31 * np.exp(-bottom * 1.15), out=region)
     occ = 0.6 * cv2.GaussianBlur(shadow, (0, 0), 5) + 0.4 * cv2.GaussianBlur(shadow, (0, 0), 18)
     cv2.imwrite(str(out / "floor.png"), np.clip(wood * (1.09 - occ[..., None]), 0, 255).astype("uint8"))
-    w.asset.find("texture").set("file", "floor.png")
-    mat = w.asset.find("material")
+    w.asset.find("texture[@name='oak_tile']").set("file", "floor.png")
+    mat = w.asset.find("material[@name='oak']")
     mat.set("texuniform", "false")
     mat.set("texrepeat", "1 1")

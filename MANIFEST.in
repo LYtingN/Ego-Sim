@@ -7,7 +7,7 @@ recursive-include docs *.md *.html
 recursive-include licenses *
 recursive-include patches *.patch
 recursive-include scripts *.py *.sh
-recursive-include examples *.json *.md *.py
+recursive-include examples *.json *.md *.py *.html
 recursive-include tests test_*.py
 include tests/fixtures/planner-default.json tests/fixtures/planner-default.npz
 prune models

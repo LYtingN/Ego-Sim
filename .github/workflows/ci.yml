@@ -13,8 +13,8 @@ jobs:
       - name: Python style and static checks
         run: |
           python -m pip install ruff==0.17.6
-          ruff check ego_sim scripts tests examples/synthetic
-          ruff format --check ego_sim scripts tests examples/synthetic
+          ruff check ego_sim scripts tests examples/synthetic examples/agent037
+          ruff format --check ego_sim scripts tests examples/synthetic examples/agent037
       - name: Test the source distribution
         run: |
           python -m pip install build

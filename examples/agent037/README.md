@@ -94,3 +94,46 @@ python -m examples.agent037.sensitivity "$R/world" "$R/arm" "$R/stress.json"
 ```
 
 后续需要独立视角、至少一个真实尺度锚点、把手和铰链尺寸、机器人基座外参，以及运动态下的关节或接触测量。仅使用原来的头戴画面，整体等比例缩放场景与相机平移仍会得到相同投影。
+
+## 第二版实验室与连续开门取瓶
+
+[原站](https://k1000dai.github.io/aura-real2sim/)提供的是头戴视角的仿真回放。第二版仍只用该视角的 RGB 拟合。环境、第一视角对照、接触控制各自独立。原站的相机、网格、动作和评分深度未作为建模输入。录像中的背面、质量、摩擦和真实尺度都无法靠这一个视角确认。
+
+**复现**　复用上面准备好的 fit、split.json、refine.npz。先设置上文的 EGL 环境变量。运行前验证输入哈希，选择不存在的输出目录。初次拟合采用的相机解哈希为 `a7b688c6937d81585708b16368a6ea632f4572e4c893bcaa1cf9223a04e1ee28`，划分文件哈希为 `69a5daed7bca62d315ab97d90a2fa1831da49dd85f2a4e643231cd3ecb3b6297`。
+
+```bash
+R=runs/agent037
+D=runs/office-reproduction
+sha256sum "$R/refine.npz" "$R/split.json"
+python -m ego_sim world build examples.agent037.revision "$R" "$D/assembled"
+python -m ego_sim world build examples.agent037.materials "$R" "$D/world"
+python -m ego_sim world verify "$D/world"
+python -m ego_sim.worlds.clearance "$D/world/scene.xml"
+python -m examples.agent037.arm_policy "$D/world" "$D/arm"
+python -m examples.agent037.sensitivity "$D/world" "$D/arm" "$D/stress.json"
+python -m examples.agent037.pickup "$D/world" "$D/grasp" --video
+python -m examples.agent037.sequence "$D/world" "$D/arm" "$D/chain"
+python -m examples.agent037.sequence_video "$D/world" "$D/arm" "$D/chain" "$D/pull-lift.mp4"
+python -m examples.agent037.textile "$D/world" "$R" "$D/cloth.json"
+python -m examples.agent037.stride "$D/world" "$D/cloth.json" "$D/stride.json"
+python -m examples.agent037.exhibit "$D/world" "$D/arm" "$D/chain" "$D/cloth.json" "$D/index.html" --local-fit "$R"
+```
+
+导出页面使用 Three.js r180，默认从本地 Pi4 checkout 的 `viewer/vendor/` 加载。也可以用 `--vendor` 指定含 `three.core.min.js` 与 `three.module.min.js` 的目录。页面打包后可在支持 WebGL 2 的浏览器离线打开。可切换自由视角、跟随、第一视角及连续取瓶回放。可选参数 `--local-fit` 将 112 张源帧预览嵌入“对照”视图，仅在本地使用。省略后隐藏对照按钮。画面资料和生成物不随仓库发布。载入 MJCF 时请保留 world 目录中的所有纹理。
+
+**房间误差**　复用上一版评分命令，将场景换为 `$D/world` 并使用新输出路径。评价仍包含被遮挡物、缺失表面与原站人形角色。评分器冻结位置和可视化使用的运动学示意有区别。动态服装与人形示意未加入评分。
+
+| 同一路线 112 帧 | 10 cm 内 | 深度绝对误差中位数 | 平均绝对误差 | RGB 平均绝对误差 / 255 | 前景被外壳替代 |
+|---|---:|---:|---:|---:|---:|
+| 第一版 | 40.12% | 15.41 cm | 52.03 cm | 51.50 | 26.72% |
+| 仅更新分区及照明，入口有碰撞，已弃用 | 42.27% | 13.68 cm | 42.32 cm | 49.67 | 27.61% |
+| 重新装配三个区域 | 51.72% | 9.53 cm | 31.42 cm | 42.40 | 18.83% |
+| 加入多视角材质校正 | 51.72% | 9.53 cm | 31.42 cm | 39.17 | 18.83% |
+
+按原有几何可见性剔除投影边缘，逐视图计算图像残差，以中位数和离散程度限制每个几何体的单一漫反射修正。937 个几何体得到修正。与第一版相比，106 个时刻的 10 cm 内像素比例提高。另有 113 张同路线相邻留帧的 RGB 误差由 56.31 降到 49.79，最后一帧仍缺相机。90 分位深度误差为 88.58 cm，说明部分区域仍严重错位。主要盲区包括手、衣物及其后方设备。房间整体尺度使用首帧相机高度假设。将点和相机平移同时等比例放大，投影不会变化。
+
+**示意轨迹**　相机解保持固定。手臂和躯干姿态按拟合帧推断，允许连杆伸缩。服装由色块轮廓约束的薄片近似，缺少布料和抓取动力学。身体路线先在静态障碍投影上规划，再按 25 Hz 采样检查转身和绕障。门和瓶按可视化轨迹更新。检查只覆盖躯干、骨盆、双腿和脚的代理形状与场景的重叠，不覆盖双臂、自碰撞、平衡、支撑力或采样间连续碰撞。5 Hz 的 563 次检查从 282 个姿态穿透超过 1 cm 降至零。25 Hz 的 2,811 个姿态仍有 6 个超过 1 cm，发生在 38.44、38.68、63.88、69.52、73.72、73.76 秒，最深约 3.74 cm。不能将这条轨迹用于人形控制器验收。
+
+**接触实验**　仿真频率 500 Hz。第一套固定装置用已训练的关节回归器勾开冰箱门，要求门角至少 1.35 弧度且瓶子仍由门架支撑。第二套装置用仿真瓶位对准平行夹爪。夹爪最后一秒必须持续双侧受力，瓶子全程至少抬高 10 cm，不能有额外支撑。两套装置均限制电机输出并检查非预期接触。整个回合只重置一次，未强制设置门或瓶子轨迹。
+
+标准起点及 10 个小扰动起点都通过了，最后 500 步最低抬升 21.02 cm，两侧法向力均不低于 6.35 N。仅开门和全静止对照均保留瓶子在门架上。初始机械臂角扰动限于 ±0.002 弧度，瓶子水平偏移限于 ±2 mm。独立的开门底座偏移 2 cm 测试仍仅通过 2/4。夹爪装在简化的直线滑台上。结果依赖位姿反馈和假设的摩擦、质量，不能外推到人形机器人或视觉闭环控制。

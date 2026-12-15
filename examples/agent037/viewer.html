@@ -1,0 +1,309 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Ego-Sim · 037 互动实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e4e6e5;color:#1d2d32;font:14px system-ui,sans-serif;overflow:hidden}canvas{display:block;touch-action:none}
+header,footer{transition:opacity .2s;position:fixed;inset:18px 20px auto;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.box{pointer-events:auto;background:#fffffff2;box-shadow:0 4px 24px #172b3d21;border:1px solid #ffffff94;backdrop-filter:blur(12px);display:flex;align-items:center;padding:5px;border-radius:14px;gap:3px}
+b{letter-spacing:-.5px;font-size:18px;padding:0 10px}small{color:#52656d;font-size:12px}button{font:600 14px system-ui;cursor:pointer;background:none;color:inherit;padding:9px 14px;border:0;border-radius:10px}button:hover{background:#e4eeed}button.on{background:#123c41;color:white}
+footer{inset:auto max(20px,(100vw - 1030px)/2) 21px;display:block}.bar{padding:12px 16px;gap:14px}input{min-width:25px;flex:1;accent-color:#138479;cursor:pointer}
+#clock{font:13px ui-monospace,monospace;white-space:nowrap}#context{background:#123138ef;color:white;border-radius:11px;padding:10px 14px;display:inline-block;margin-bottom:10px}
+#play{background:#ef7657;color:#181e24;min-width:58px}#marks{margin:0 auto 9px;width:max-content;max-width:100%;overflow:auto;white-space:nowrap}
+#help{position:fixed;top:82px;right:20px;max-width:min(336px,92vw);line-height:1.8;padding:18px;display:block}
+#help[hidden]{display:none}a{color:#006c65}#err{position:absolute;left:10%;top:45%;color:#5e3022}
+@media(max-width:760px){header{top:8px;left:8px;right:8px;flex-wrap:wrap;gap:6px}button{font-size:12px;padding:7px 9px}nav{order:3;width:100%;justify-content:center}.bar{gap:5px;padding:6px}footer{left:9px;right:9px;bottom:10px}#clock{font-size:11px}#context{font-size:11px}#help{top:103px}b{font-size:14px}small{font-size:11px}}
+body.quiet header,body.quiet footer{opacity:0;visibility:hidden}
+#reference{position:absolute;left:0;top:50%;width:50%;transform:translateY(-50%);z-index:0}
+body.compare{background:#101c22}body.compare canvas{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+body.compare #context{background:#246463}
+@media(max-aspect-ratio:1/1){#reference{width:100%;transform:translateY(-100%)}body.compare canvas{transform:none}}
+@media(max-width:520px){nav button{padding:8px 6px;font-size:11px}.bar button{font-size:11px}}
+</style>
+<img id="reference" hidden alt="同一时刻原站的头戴相机视角"><div id="err">正在载入本地三维场景…</div>
+<header><div class="box"><b>◈　Ego-Sim</b><small>037　/　RGB　</small></div>
+<nav class="box"><button id="orbit">自由视角</button><button id="follow">跟随</button><button id="ego">第一视角</button><button id="compare">对照</button><button id="physics">接触实验</button></nav>
+<div class="box"><button id="home">全景</button><button id="info">说明</button><button id="full">全屏</button></div></header>
+<footer><div id="context"></div><div class="box" id="marks"></div>
+<div class="box bar"><button id="play">播放</button><input id="seek" type="range" min="0" step=".01" aria-label="时间"><span id="clock"></span><button id="speed">1×</button></div></footer>
+<aside id="help" class="box" hidden>拖动旋转，滚轮缩放，右键拖动平移，双击定位。空格控制播放，左右方向键跳转。<p>第一视角来自 RGB 相机解。房间、双足机器人、抓握和衣物变形均为推断。人形动作仅作运动学示意。足部沿途避障，仍有滑步、肢体伸缩和局部穿模。下肢与躯干的检查结果见 stride 报告。</p><p>接触实验单独显示三关节臂与独立夹爪在 MuJoCo 中真实计算的轨迹。夹爪从仿真状态读取瓶子位置。被动门铰链与自由瓶体未绑定。</p><a href="https://k1000dai.github.io/aura-real2sim/" target="_blank" rel="noopener">原站回放 ↗</a>　<small id="sceneid"></small></aside>
+<!-- Three.js r180, Copyright 2010-2025 Three.js Authors.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. -->
+<script type="module">
+const $=id=>document.getElementById(id);
+window.onunhandledrejection=e=>$('err').textContent=String(e.reason);
+window.onerror=e=>$('err').textContent=String(e);
+const moduleURL=src=>URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+const core=moduleURL(atob('__CORE__'));
+const T=await import(moduleURL(atob('__MODULE__').replaceAll('./three.core.min.js',core)));
+const data=__DATA__;
+$('compare').hidden=!data.reference.length;
+$('sceneid').textContent='MJCF '+data.scene.slice(0,10);
+const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
+renderer.setClearColor(0xe4e6e5);
+renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
+const canvas=renderer.domElement;
+document.body.prepend(canvas);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(46,1,.015,80);
+cam.up.set(0,0,1);
+const vec=(...a)=>new T.Vector3(...a);
+const key=new T.DirectionalLight(0xfff9f1,1.38);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=T.PCFSoftShadowMap;
+key.position.set(-1,2,12);
+key.target.position.set(-4.1,4.6,0);
+scene.add(key.target);
+Object.assign(key.shadow.camera,{left:-8,right:8,bottom:-8,top:8,near:.3,far:22});
+key.shadow.camera.updateProjectionMatrix();
+key.shadow.mapSize.set(2048,2048);
+key.shadow.normalBias=.009;
+key.shadow.bias=-.00025;
+key.castShadow=true;
+scene.add(key,new T.AmbientLight(0xf2f6ff,2.03));
+const fill=new T.DirectionalLight(0xe5efff,.61);
+fill.position.set(-5,4,3);
+scene.add(fill);
+const layers={},shapes={box:new T.BoxGeometry(2,2,2),sphere:new T.SphereGeometry(1,20,14),
+ cylinder:new T.CylinderGeometry(1,1,2,20).rotateX(Math.PI/2)};
+for(const [k,[vertices,indices]] of Object.entries(data.meshes)){
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ geo.setIndex(indices);geo.computeVertexNormals();shapes[k]=geo;
+}
+function layer(id){
+ if(!layers[id]){layers[id]=new T.Group();scene.add(layers[id]);}
+ return layers[id];
+}
+const maps={};
+await Promise.all(Object.entries(data.textures).map(async ([k,png])=>{
+ const tex=await new T.TextureLoader().loadAsync('data:image/png;base64,'+png);
+ tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;tex.flipY=false;maps[k]=tex;
+}));
+const batches=new Map();
+for(const [id,kind,tex,name,v] of data.parts){
+ const key=[id,kind,tex,v[13]].join('|');
+ if(!batches.has(key))batches.set(key,[]);
+ batches.get(key).push({name,v});
+}
+const matrix=new T.Matrix4(),q=new T.Quaternion();
+for(const [key,rows] of batches){
+ const [id,kind,texture,alpha]=key.split('|');
+ const surface=new T.MeshLambertMaterial({map:maps[texture]||null,opacity:+alpha,transparent:+alpha<1,
+ depthWrite:+alpha>=1,side:kind.startsWith('mesh')?T.DoubleSide:T.FrontSide});
+ const batch=new T.InstancedMesh(shapes[kind],surface,rows.length);
+ rows.forEach(({v},i)=>{
+  batch.setMatrixAt(i,matrix.compose(vec().fromArray(v),q.fromArray(v,3),vec().fromArray(v,7)));
+  batch.setColorAt(i,new T.Color().fromArray(v,10).convertSRGBToLinear());
+ });
+ batch.receiveShadow=true;
+ batch.castShadow=id!=='ceiling' && +alpha>=1;
+ layer(id).add(batch);
+}
+// Original biped visual design. Unit-length link frames come from the IK preview.
+const dark=0x222830,white=0xf0f3f5,teal=0x26b3a9,gray=0x697280;
+function part(id,kind,p,d,color){
+ const mesh=new T.Mesh(shapes[kind],new T.MeshStandardMaterial({color,roughness:.51,metalness:.13}));
+ mesh.castShadow=mesh.receiveShadow=true;mesh.position.set(...p);mesh.scale.set(...d);layer(id).add(mesh);return mesh;
+}
+part('helmet','sphere',[0,0,0],[.114,.124,.135],white);
+part('helmet','sphere',[0,0,-.075],[.108,.085,.071],dark);
+part('helmet','box',[0,-.003,-.145],[.052,.006,.005],teal);
+part('neck','cylinder',[0,0,0],[.059,.059,.5],dark);
+part('neck','cylinder',[0,0,.18],[.063,.063,.03],teal);
+part('trunk','sphere',[0,0,0],[.207,.135,.203],white);
+part('trunk','box',[0,.109,.01],[.092,.027,.063],dark);
+part('trunk','box',[0,.139,.013],[.062,.003,.005],teal);
+part('pelvis','sphere',[0,0,0],[.166,.116,.113],gray);
+part('spine','cylinder',[0,0,0],[.106,.093,.47],dark);
+for(let j of [-1,1]){
+ for(const [id,r] of [['thigh',.082],['shin',.068],['upper',.058],['lower',.052]]){
+  const k=id+j;
+  part(k,'cylinder',[0,0,0],[r*.86,r*.86,.49],dark);
+  part(k,'sphere',[0,0,-.45],[r*1.13,r*1.13,.176],dark);
+  part(k,'sphere',[0,0,-.02],[r,r,.37],id==='lower'?dark:white);
+  part(k,'cylinder',[0,0,.326],[r*.94,r*.94,.023],teal);
+ }
+ part('foot'+j,'box',[0,.05,-.048],[.065,.135,.039],dark);
+ part('foot'+j,'sphere',[0,.064,-.01],[.065,.116,.048],white);
+ part('hand'+j,'box',[0,0,-.006],[.042,.027,.046],dark);
+ part('hand'+j,'box',[0,.021,-.003],[.04,.009,.039],white);
+ for(let k=0;k<4;k++){
+  for(let h=0;h<3;h++){
+   let x=.021*k-.032,y=-.005*h*h,z=.056+.023*h;
+   part('hand'+j,'box',[x,y,z],[.009,.011,.012],white).rotation.x=.35*h;
+   part('hand'+j,'sphere',[x,y-.006*h,z+.011],[.009,.011,.008],dark);
+  }
+ }
+ part('hand'+j,'cylinder',[-.045*j,-.027,.016],[.014,.014,.04],white).rotation.x=.69;
+}
+part('redpen','cylinder',[0,0,0],[.007,.007,.5],0xbb2227);
+part('trunk','sphere',[0,-.077,.053],[.164,.094,.161],gray);
+part('trunk','box',[0,-.164,.07],[.084,.007,.017],dark);
+part('trunk','box',[0,-.172,.069],[.06,.002,.005],teal);
+for(let j of [-1,1]){
+ part('helmet','cylinder',[j*.102,0,0],[.05,.05,.017],dark).rotation.y=Math.PI/2;
+ part('helmet','cylinder',[j*.12,0,0],[.032,.032,.004],teal).rotation.y=Math.PI/2;
+ part('pelvis','sphere',[j*.111,0,.024],[.07,.117,.09],white);
+}
+for(let j=0;j<4;j++)part('spine','cylinder',[0,0,.04-j*.086],[.121,.108,.032],gray);
+const ink=new T.BufferGeometry();
+ink.setFromPoints(data.demo.redpen.slice(449,463).map(a=>vec(-.706,6.551,.636).set(a[0]+.0355,a[1],.636)));
+scene.add(new T.Line(ink,new T.LineBasicMaterial({color:0xc12542})));
+const orbit={focus:vec(-4.12,4.55,.63),az:-.26,el:.951,dist:18};
+const prm=new URLSearchParams(location.hash.slice(1));
+let mode='',playing=false,t=0,speed=1,duration,old=0,drag=null,dirty=true;
+const chapters=[[0,'入口'],[16.4,'冰箱'],[32,'衣架'],[41,'折叠'],[54,'休息区'],[77,'实验室'],[87,'书写'],[102,'返回']];
+function home(){
+ orbit.focus.set(-4.12,4.55,.63);orbit.el=.98;orbit.az=-.29;orbit.dist=cam.aspect<1?Math.max(16,11/cam.aspect):Math.max(19.6,18/cam.aspect);
+}
+function select(next){
+ if(!['orbit','ego','follow','physics','compare'].includes(next)||(next==='compare'&&!data.reference.length))next='orbit';
+ if((mode==='physics')!==(next==='physics')) t=0;
+ mode=next;dirty=true;
+ document.body.classList.toggle('compare',mode==='compare');
+ $('reference').hidden=mode!=='compare';
+ resize();
+ for(const id of ['orbit','follow','ego','physics','compare'])$(id).classList.toggle('on',id===mode);
+ duration=mode==='physics'?(data.angles.length-1)/25:mode==='compare'?111:(data.demo.cam.length-1)/5;
+ t=Math.min(duration,t);
+ $('seek').max=duration;
+ if(mode==='physics'){orbit.focus.set(1.062,3.58,.73);orbit.az=-1.96;orbit.el=.56;orbit.dist=1.98;}
+ else if(mode==='orbit')home();
+ $('marks').replaceChildren();
+ for(const [pos,label] of mode==='physics'?[[0,'起点'],[1.5,'接触'],[4,'牵引'],[7.16,'到位'],[9.5,'夹持'],[12.36,'抬升']]:chapters){
+  const button=document.createElement('button');button.textContent=label;
+  button.onclick=()=>{t=pos;dirty=true;if(mode==='orbit')select('follow');};
+  $('marks').append(button);
+ }
+}
+function sample(obj,path,k){
+ const i=Math.min(Math.floor(k),path.length-1),a=path[i],b=path[i+1]||a,u=k-i;
+ obj.position.fromArray(a).lerp(vec().fromArray(b),u);
+ obj.quaternion.fromArray(a,3).slerp(q.fromArray(b,3),u);
+ obj.scale.fromArray(a,7).lerp(vec().fromArray(b,7),u);
+}
+function frame(){
+ const compare=mode==='compare',sim=mode==='physics',ego=mode==='ego'||compare;
+ const moment=compare?Math.floor(t):t,idx=moment*(sim?25:5);
+ if(compare&&$('reference').dataset.t!==String(moment)){
+  $('reference').src='data:image/jpeg;base64,'+data.reference[moment];
+  $('reference').dataset.t=moment;
+ }
+ for(const [id,path] of Object.entries(data.demo)){
+   const obj=layer(id);
+   obj.visible=sim?['henley','rolls'].includes(id):!(ego&&['helmet','trunk','pelvis','spine','thigh1','thigh-1','shin1','shin-1','foot1','foot-1'].includes(id));
+   sample(obj,path,sim?0:idx*(path.length-1)/(data.demo.cam.length-1));
+ }
+ for(const [id,path] of Object.entries(data.trial)){
+  if(sim){layer(id).visible=true;sample(layer(id),path,idx);}
+  else if(!data.demo[id])layer(id).visible=false;
+ }
+ ink.setDrawRange(0,sim||idx>483?0:Math.min(14,Math.max(0,Math.floor(idx)-448)));
+ const neck=layers.neck,link=layers.helmet.position.clone().sub(layers.trunk.position);
+ neck.visible=!sim&&!ego;
+ neck.position.copy(layers.trunk.position).addScaledVector(link,.5);
+ neck.scale.z=link.length();
+ neck.quaternion.setFromUnitVectors(vec(0,0,1),link.normalize());
+ const eye=layers.cam;
+ cam.fov=ego?data.fov:46;
+ if(ego&&cam.aspect<1.77)cam.fov=360/Math.PI*Math.atan(Math.tan(data.fov*Math.PI/360)*1.7778/cam.aspect);
+ if(!ego&&cam.aspect<1)cam.fov=76;
+ if(ego){
+   cam.position.copy(eye.position);cam.quaternion.copy(eye.quaternion);
+ }else if(mode==='follow'){
+   const forward=vec(0,1,0).applyQuaternion(layers.trunk.quaternion);
+   const aim=layers.trunk.position.clone().addScaledVector(forward,.42);aim.z-=.25;
+   cam.position.copy(aim).addScaledVector(forward,-2.45).add(vec(.49,.51,1.23));
+   cam.position.clamp(vec(-10.06,-.484,.18),vec(1.892,9.78,3.03));
+   const delta=cam.position.clone().sub(aim);
+   if((aim.y-5.86)*(cam.position.y-5.86)<0&&aim.x+(5.86-aim.y)*delta.x/delta.y< -4.53){
+    cam.position.copy(aim).addScaledVector(delta,Math.max(.1,(5.86-aim.y)/delta.y-.05));
+   }
+   if(cam.position.distanceTo(aim)<1.9){
+    const correction=1.9-cam.position.distanceTo(aim);
+    cam.position.z+=1.75*correction;
+    cam.position.x+=Math.sign(-4.1-aim.x)*correction;
+   }
+   cam.lookAt(aim);
+ }else{
+   const {focus,el,az,dist}=orbit;
+   cam.position.set(Math.cos(el)*Math.sin(az),-Math.cos(el)*Math.cos(az),Math.sin(el)).multiplyScalar(dist).add(focus);
+   cam.lookAt(focus);
+ }
+ layer('ceiling').visible=ego;
+ cam.updateProjectionMatrix();
+ $('seek').value=t;
+ $('clock').textContent=moment.toFixed(1)+' / '+duration.toFixed(1)+' s';
+ $('context').textContent=compare?(innerWidth<=innerHeight?'上 · Aura RGB　 下 · Ego-Sim':'左 · Aura RGB　 右 · Ego-Sim')+'　/　1 Hz 动作示意':sim?'MuJoCo　/　开门取瓶　·　门角 '+(data.angles[Math.round(idx)]*180/Math.PI).toFixed(1)+'°　·　抬升 '+(data.lifts[Math.round(idx)]*100).toFixed(1)+' cm':
+   '轨迹示意　/　'+chapters.filter(a=>a[0]<=t).at(-1)[1]+'　·　相机由 RGB 估计，动作由程序推断';
+ renderer.render(scene,cam);
+ document.body.dataset.ready=mode;
+}
+function resize(){
+ const ref=mode==='compare';
+ const w=ref&&innerWidth>innerHeight?innerWidth/2:innerWidth;
+ const h=ref?w*9/16:innerHeight;
+ renderer.setSize(w,h);cam.aspect=w/h;dirty=true;
+ if(mode==='orbit')home();
+}
+onresize=resize;resize();
+for(const id of ['orbit','follow','ego','physics','compare'])$(id).onclick=()=>select(id);
+$('home').onclick=()=>select('orbit');
+$('info').onclick=()=>$('help').hidden=!$('help').hidden;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+$('seek').oninput=e=>{t=+e.target.value;dirty=true;};
+$('speed').onclick=()=>{speed=speed===2?.5:speed*2;$('speed').textContent=speed+'×';};
+$('play').onclick=()=>{if(t>=duration)t=0;playing=!playing;$('play').textContent=playing?'暂停':'播放';};
+onkeydown=e=>{
+ if(e.code==='Space'){e.preventDefault();$('play').click();}
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight'){
+   e.preventDefault();t=Math.max(0,Math.min(duration,t+(e.code==='ArrowLeft'?-1:1)));dirty=true;
+ }
+};
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId);};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+canvas.onpointermove=e=>{
+ if(!drag||!['orbit','physics'].includes(mode))return;
+ const x=e.clientX-drag.clientX,y=e.clientY-drag.clientY;
+ if(drag.button===2||e.shiftKey)orbit.focus.add(vec(-x,y,0).applyQuaternion(cam.quaternion).multiplyScalar(.001*orbit.dist));
+ else{orbit.az-=x*.006;orbit.el=Math.max(-.3,Math.min(1.569,orbit.el+y*.006));}
+ drag=e;dirty=true;
+};
+canvas.onwheel=e=>{orbit.dist=Math.min(45,Math.max(.18,orbit.dist*Math.exp(e.deltaY*.001)));dirty=true;};
+canvas.ondblclick=e=>{
+ if(!['orbit','physics'].includes(mode))return;
+ const ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+ const hit=ray.intersectObjects(Object.values(layers).filter(g=>g.visible))[0];
+ if(hit){orbit.focus.copy(hit.point);orbit.dist=Math.min(3,orbit.dist);dirty=true;}
+};
+select(prm.get('view'));t=Math.max(0,Math.min(duration,Number(prm.get('t'))||0));
+$('err').textContent='';
+let timer;
+function wake(){
+ document.body.classList.remove('quiet');clearTimeout(timer);
+ timer=setTimeout(()=>{if(playing&&$('help').hidden)document.body.classList.add('quiet');},2400);
+}
+for(const event of ['pointerdown','pointermove','keydown'])window.addEventListener(event,wake);
+function animate(now){
+ if(playing){
+   t=Math.min(duration,t+speed*Math.min(.25,(now-old)/1000));dirty=true;
+   if(t>=duration){playing=false;wake();$('play').textContent='播放';}
+ }
+ old=now;if(dirty){frame();dirty=false;}
+ requestAnimationFrame(animate);
+}
+animate(performance.now());
+</script></html>
