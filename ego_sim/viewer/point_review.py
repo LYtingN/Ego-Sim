@@ -1,6 +1,5 @@
 """Replay frozen multi-scene recordings with calibrated comparisons and missing-aware trajectories."""
 
-import re
 from contextlib import closing, nullcontext
 
 import cv2
@@ -12,10 +11,9 @@ from scipy.spatial.transform import Rotation
 
 from ego_sim.io import read_json, sha256, write_json
 from ego_sim.motion.landmarks import captures, nearest
-from ego_sim.perception.texture import source_camera_transform
-from ego_sim.viewer.bundle import status
 from ego_sim.viewer.point_gallery import gallery
 from ego_sim.viewer.point_scene import PointScene
+from ego_sim.viewer.replay_source import check_output, episodes, reference_frame, slug, snapshot
 
 COLORS = [(255, 192, 53), (17, 222, 236), (255, 88, 126)]
 INK = (13, 25, 39)
@@ -58,19 +56,6 @@ def trails(img, pixels):
         if np.isfinite(xy).all() and 0 <= xy[0] < w and 0 <= xy[1] < h:
             for rad, color in [(11, INK), (9, (255, 255, 255)), (7, col)]:
                 cv2.circle(img, tuple(xy.round().astype(int)), rad, color, -1, cv2.LINE_AA)
-
-
-def reference_frame(scene, key, mode=None):
-    raw = scene.folder.parent / "capture/images" / f"{key:06d}.jpg"
-    source = cv2.imread(str(raw))
-    if source is None:
-        raise ValueError(f"Unreadable image {raw}")
-    size = (scene.w, scene.h)
-    transform = source_camera_transform(
-        source.shape[1::-1], size, scene.cfg["replay"].get("source_preprocessing", mode)
-    )
-    valid = cv2.warpAffine(np.ones(source.shape[:2], np.uint8), transform[:2], size, flags=cv2.INTER_NEAREST) > 0
-    return cv2.warpAffine(source, transform[:2], size)[:, :, ::-1].copy(), valid
 
 
 def compare(scene, r, key, index, mode):
@@ -239,41 +224,6 @@ def render(s, view, dest, preview=False):
     return summary
 
 
-def slug(name):
-    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", name):
-        raise ValueError("Invalid review ID")
-    return name
-
-
-def snapshot(base, view):
-    result = source_snapshot(base, view)
-    if "world" in view:
-        from ego_sim.worlds.cli import verify
-
-        world = (base / view["world"]).resolve()
-        artifacts = verify(world)
-        if read_json(world / "provenance.json")["source"] != result:
-            raise ValueError("Authored world and replay refer to different sources")
-        result = dict(source=result, world=artifacts)
-    return result
-
-
-def source_snapshot(base, view):
-    if "bundle" in view:
-        root = (base / view["bundle"]).resolve()
-        digest = sha256(root / "bundle.json")
-        report = status(root)
-        if not report["complete"] or sha256(root / "bundle.json") != digest:
-            raise ValueError("Incomplete or changing bundle")
-        return dict(bundle_sha256=digest, episodes=report["episodes"])
-    folder = (base / view["scene"]).resolve()
-    env = (base / view["environment"]).resolve()
-    files = {f"env/{p.relative_to(env)}": p for p in env.rglob("*") if p.is_file()}
-    files.update({p: folder / p for p in ["scene.json", "episode.npz"]})
-    files.update({f"images/{p.name}": p for p in (folder.parent / "capture/images").glob("*.jpg")})
-    return dict(files={k: sha256(p) for k, p in files.items()})
-
-
 def review(request, output, preview=False):
     """Render all episodes and bind diagnostics to their inputs."""
     base = request.resolve().parent
@@ -282,11 +232,7 @@ def review(request, output, preview=False):
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("Expected unique scenes")
     for view in views:
-        for key in ("bundle", "scene", "environment", "world"):
-            if key in view:
-                root = (base / view[key]).resolve()
-                if output.resolve().is_relative_to(root.parent if key == "scene" else root):
-                    raise ValueError("Output inside source")
+        check_output(base, view, output)
     inputs = {v["id"]: snapshot(base, v) for v in views}
     output.mkdir(parents=True, exist_ok=False)
     rows = []
@@ -294,21 +240,12 @@ def review(request, output, preview=False):
         sid = view["id"]
         before = inputs[sid]
         write_json(output / f"{sid}-inputs.json", before)
-        if "bundle" in view:
-            bundle = (base / view["bundle"]).resolve()
-            episodes = {
-                slug(row["id"]): bundle / row["scene"] for row in read_json(bundle / "gallery.json")["episodes"]
-            }
-            env = None
-        else:
-            scene = (base / view["scene"]).resolve()
-            episodes = {slug(scene.parent.name): scene}
-            env = (base / view["environment"]).resolve()
-        for name, folder in episodes.items():
+        paths, env = episodes(base, view)
+        authored = (base / view["world"]).resolve() if "world" in view else None
+        for name, folder in paths.items():
             path = f"{sid}/{name}"
             print(path, flush=True)
-            label = view["label"] + (f"   {name}" if len(episodes) > 1 else "")
-            authored = (base / view["world"]).resolve() if "world" in view else None
+            label = view["label"] + (f"   {name}" if len(paths) > 1 else "")
             metrics = render(PointScene(folder, env, authored), dict(view, label=label), output / path, preview)
             rows.append(dict(path=path, label=label, **metrics))
         if before != snapshot(base, view):

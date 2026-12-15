@@ -28,6 +28,38 @@ class RecipeTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ["mujoco", "cv2", "imageio_ffmpeg"]), "requires worlds")
 class AssemblyTests(unittest.TestCase):
+    def test_episode_ids_cannot_silently_shadow_each_other(self):
+        from ego_sim.viewer.replay_source import episodes
+
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            rows = [dict(id="clip", scene=folder) for folder in ["first", "second"]]
+            write_json(base / "gallery.json", dict(episodes=rows))
+            with self.assertRaisesRegex(ValueError, "unique episodes"):
+                episodes(base, dict(bundle="."))
+
+    def test_palette_uses_only_valid_pixels_and_restores_render_mode(self):
+        from collections import defaultdict
+        from unittest.mock import Mock
+
+        import mujoco as mj
+
+        from ego_sim.worlds.palette import collect
+
+        model = mj.MjModel.from_xml_string('<mujoco><worldbody><geom name="ball" size="1"/></worldbody></mujoco>')
+        target = np.zeros((10, 10, 3), dtype=np.uint8)
+        target[:4] = [100, 150, 0]
+        valid = np.zeros((10, 10), dtype=bool)
+        valid[:4] = True
+        renderer = Mock()
+        seg = np.zeros((10, 10, 2), dtype=int)
+        seg[..., 1] = mj.mjtObj.mjOBJ_GEOM
+        renderer.render.side_effect = [np.full_like(target, 10), seg]
+        samples = defaultdict(list)
+        collect(samples, model, renderer, target, valid)
+        np.testing.assert_array_equal(samples["ball"], [[90, 140, -10]])
+        renderer.disable_segmentation_rendering.assert_called_once()
+
     def test_binary_mesh_and_free_dynamics(self):
         import mujoco as mj
 
@@ -60,7 +92,7 @@ class AssemblyTests(unittest.TestCase):
             self.assertGreater(passive(m)["free_body_drift_m"]["toy"], 0.1)
 
     def test_derived_pose_changes_reference_only(self):
-        from ego_sim.viewer.point_scene import PointScene
+        from ego_sim.viewer.point_scene import PointScene, Recording
         from ego_sim.worlds.builder import World
         from ego_sim.worlds.interior import hinged_panel
 
@@ -100,7 +132,9 @@ class AssemblyTests(unittest.TestCase):
                 camera=cam,
                 hands=np.zeros((3, 2, 21, 3)),
             )
-            scene = PointScene(root, authored=root)
+            recording = Recording(root)
+            scene = PointScene(recording, authored=root)
+            self.assertIs(scene.episode, recording.episode)
             np.testing.assert_equal(scene.qpos[0, :3], [0, 1, 0])
             self.assertEqual(scene.qpos[1, 2], -100)
             self.assertEqual(scene.qpos[1, -1], 0.5)

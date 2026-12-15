@@ -22,8 +22,67 @@ def correction(samples):
     return np.clip(estimate, -42, 42) * 0.85 / (1 + (scatter / 25) ** 2)
 
 
-def calibrate(world, fit, out):
+def collect(samples, model, renderer, target, valid=None, *, textured=False):
+    """Collect one median RGB residual per visible surface, excluding mixed boundaries."""
     import cv2
+    import mujoco as mj
+
+    residual = target.astype(float) - renderer.render()
+    renderer.enable_segmentation_rendering()
+    try:
+        seg = renderer.render()
+    finally:
+        renderer.disable_segmentation_rendering()
+    ids = seg[..., 0].astype(np.float32)
+    mask = (seg[..., 1] == mj.mjtObj.mjOBJ_GEOM) & (ids >= 0)
+    mask &= cv2.erode(ids, None) == cv2.dilate(ids, None)
+    if valid is not None:
+        mask &= valid
+    visible = ids[mask].astype(int)
+    order = visible.argsort()
+    diff = residual[mask]
+    for row in np.split(order, np.flatnonzero(np.diff(visible[order])) + 1):
+        if len(row) < 16:
+            continue
+        i = visible[row[0]]
+        if model.geom_group[i] > 1 or model.geom_rgba[i, 3] < 0.99:
+            continue
+        if not textured and model.geom_matid[i] >= 0:
+            continue
+        samples[model.geom(i).name].append(np.median(diff[row], axis=0))
+
+
+def apply_colors(world, model, samples, *, texture_dir=None):
+    """Apply bounded corrections only to materials owned by this candidate."""
+    report = {}
+    for node in world.node.iter("geom"):
+        key = node.get("name")
+        delta = correction(samples.get(key, ()))
+        if delta is None:
+            continue
+        if material := node.get("material"):
+            if texture_dir is None or "/" in material:
+                continue
+            import cv2
+
+            path = texture_dir / (material + ".png")
+            if not path.is_file() or path.is_symlink():
+                continue
+            im = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
+            im[:, :, :3] = np.clip(im[:, :, :3] + delta[::-1], 0, 255).astype("uint8")
+            if not cv2.imwrite(str(path), im):
+                raise OSError(path)
+        else:
+            rgba = model.geom(key).rgba.copy()
+            if texture_dir is None:
+                rgba = rgba.astype(float)
+            rgba[:3] = np.clip(rgba[:3] + delta / 255, 0.01, 1)
+            node.set("rgba", vec(rgba))
+        report[key] = dict(views=len(samples[key]), rgb_offset=delta.tolist())
+    return report
+
+
+def calibrate(world, fit, out):
     import mujoco as mj
     from PIL import Image
 
@@ -46,36 +105,10 @@ def calibrate(world, fit, out):
                 d.joint("fridge_hinge").qpos[0] = pose["door"]
             mj.mj_forward(m, d)
             r.update_scene(d, camera="ego")
-            native = r.render().astype(float)
-            r.enable_segmentation_rendering()
-            seg = r.render()
-            r.disable_segmentation_rendering()
             with Image.open(path) as im:
                 target = np.array(im.convert("RGB").resize((384, 216)))
             frames.append(path.name)
-            ids = seg[..., 0].astype(np.float32)
-            mask = (seg[..., 1] == mj.mjtObj.mjOBJ_GEOM) & (ids >= 0)
-            mask &= cv2.erode(ids, None) == cv2.dilate(ids, None)
-            visible = ids[mask].astype(int)
-            order = visible.argsort()
-            diff = (target - native)[mask]
-            for row in np.split(order, np.flatnonzero(np.diff(visible[order])) + 1):
-                if len(row) < 16:
-                    continue
-                i = visible[row[0]]
-                if m.geom_matid[i] >= 0 or m.geom_rgba[i, 3] < 0.99 or m.geom_group[i] > 1:
-                    continue
-                samples[m.geom(i).name].append(np.median(diff[row], axis=0))
-    summary = {}
-    for element in world.node.iter("geom"):
-        key = element.get("name")
-        if key not in samples:
-            continue
-        delta = correction(samples[key])
-        if delta is not None:
-            color = m.geom(key).rgba.astype(float)
-            color[:3] = np.clip(color[:3] + delta / 255, 0.01, 1)
-            element.set("rgba", vec(color))
-            summary[key] = {"views": len(samples[key]), "rgb_offset": delta.tolist()}
+            collect(samples, m, r, target)
+    summary = apply_colors(world, m, samples)
     (out / "appearance.json").write_text(json.dumps({"frames": frames, "corrections": summary}, indent=2))
     return len(summary)

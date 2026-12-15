@@ -6,20 +6,19 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
-import cv2
 import mujoco as mj
 import numpy as np
 from scipy.spatial.transform import Rotation
 
 from ego_sim.io import read_json, sha256, write_json
 from ego_sim.motion.landmarks import captures
-from ego_sim.viewer.point_review import reference_frame, slug, snapshot
-from ego_sim.viewer.point_scene import PointScene
+from ego_sim.viewer.point_scene import CV_GL, PointScene, Recording
+from ego_sim.viewer.replay_source import check_output, episodes, reference_frame, slug, snapshot
 
 from .builder import World, vec
 from .clearance import audit
 from .interior import asset, components, hinged_panel
-from .palette import correction
+from .palette import apply_colors, collect
 
 
 def transform(obj):
@@ -55,9 +54,8 @@ def assemble(world, scene, env, cfg, out):
     for key in cfg["retain"]:
         o = objects[key]
         asset(world, out, slug(key), scene.folder / o["asset_npz"], T @ transform(o), color=colors.get(key))
-    tracks = {"prop": scene.cfg["object"], **{o["name"]: o for o in layout.get("moving_objects", [])}}
-    for key, o in tracks.items():
-        pose = T @ scene.actors[key][0]
+    for key, o in scene.assets.items():
+        pose = T @ scene.tracks[key][0]
         if not np.isfinite(pose).all():
             raise ValueError("Missing initial pose")
         pose[2, 3] += cfg.get("rest_offset", {}).get(key, 0)
@@ -72,7 +70,7 @@ def assemble(world, scene, env, cfg, out):
         sensorsize=vec([scene.w, scene.h]),
         focalpixel=vec(scene.lens[0, :2]),
         pos=vec((T @ scene.episode["camera"][0])[:3, 3]),
-        quat=vec(Rotation.from_matrix((T @ scene.cameras[0])[:3, :3]).as_quat(scalar_first=True)),
+        quat=vec(Rotation.from_matrix((T @ (scene.episode["camera"][0] @ CV_GL))[:3, :3]).as_quat(scalar_first=True)),
     )
     return dict(world_from_source=T.tolist(), hinges={p["name"]: p["reference"] for p in cfg.get("hinges", [])})
 
@@ -91,40 +89,8 @@ def fit_colors(world, scene, view, fit, out):
             scene.set_frame(i)
             target, valid = reference_frame(scene, key, view.get("source_preprocessing"))
             r.update_scene(scene.data, camera="ego", scene_option=scene.options)
-            diff = target.astype(float) - r.render()
-            r.enable_segmentation_rendering()
-            ids = r.render()[:, :, 0].astype("f")
-            r.disable_segmentation_rendering()
-            mask = valid & (ids >= 0) & (cv2.erode(ids, None) == cv2.dilate(ids, None))
-            visible = ids[mask].astype(int)
-            order = np.argsort(visible)
-            residual = diff[mask]
-            for rows in np.split(order, np.flatnonzero(np.diff(visible[order])) + 1):
-                if len(rows) < 16:
-                    continue
-                g = visible[rows[0]]
-                if m.geom_group[g] <= 1 and m.geom_rgba[g, 3] >= 0.99:
-                    samples[m.geom(g).name].append(np.median(residual[rows], axis=0))
-    report = {}
-    for node in world.node.iter("geom"):
-        key = node.get("name")
-        if key in samples and (delta := correction(samples[key])) is not None:
-            if node.get("material"):
-                # Only the private candidate's per-asset image, never the source.
-                name = node.get("material")
-                path = out / (slug(name) + ".png")
-                if not path.is_file():
-                    continue
-                im = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
-                im[:, :, :3] = np.clip(im[:, :, :3] + delta[::-1], 0, 255).astype("uint8")
-                if not cv2.imwrite(str(path), im):
-                    raise OSError(path)
-            else:
-                rgba = m.geom(key).rgba.copy()
-                rgba[:3] = np.clip(rgba[:3] + delta / 255, 0.01, 1)
-                node.set("rgba", vec(rgba))
-            report[key] = dict(views=len(samples[key]), rgb_offset=delta.tolist())
-    return report
+            collect(samples, m, r, target, valid, textured=True)
+    return apply_colors(world, m, samples, texture_dir=out)
 
 
 def passive(model, seconds=2):
@@ -148,23 +114,15 @@ def passive(model, seconds=2):
 
 def build_one(base, view, cfg, out):
     before = snapshot(base, view)
-    env = None
-    if "bundle" in view:
-        root = (base / view["bundle"]).resolve()
-        paths = {r["id"]: root / r["scene"] for r in read_json(root / "gallery.json")["episodes"]}
-        folder = paths[cfg["fit_episode"]]
-    else:
-        folder = (base / view["scene"]).resolve()
-        env = (base / view["environment"]).resolve()
-        if folder.parent.name != cfg["fit_episode"]:
-            raise ValueError("Episode mismatch")
+    paths, env = episodes(base, view)
+    folder = paths[cfg["fit_episode"]]
     if not cfg["observations"] or not cfg["priors"]:
         raise ValueError("Missing provenance")
     for item in cfg["components"]:
         slug(item["name"])
     world = World(view["id"])
     out.mkdir()
-    scene = PointScene(folder, env)
+    scene = Recording(folder, environment=env is not None)
     binding = assemble(world, scene, env, cfg, out)
     crops = {p["capture"] for p in cfg["components"] if p.get("texture") == "patch"}
     if not crops.issubset(set(cfg["fit"])):
@@ -199,7 +157,7 @@ def build_one(base, view, cfg, out):
             node.set("quat", vec(d.qpos[idx + 3 : idx + 7]))
         xml.write_text(world.xml())
     fit = cfg["fit"]
-    colors = fit_colors(world, PointScene(folder, env, out), view, fit, out)
+    colors = fit_colors(world, PointScene(scene, env, out), view, fit, out)
     write_json(out / "appearance.json", colors)
     xml.write_text(world.xml())
     model = mj.MjModel.from_xml_path(str(xml))
@@ -237,11 +195,7 @@ def compose(request, output):
     views = {v["id"]: v for v in read_json(path)}
     base = path.parent
     for key in spec["scenes"]:
-        for field in ("bundle", "scene", "environment"):
-            if field in views[key]:
-                root = (base / views[key][field]).resolve()
-                if output.resolve().is_relative_to(root.parent if field == "scene" else root):
-                    raise ValueError("Output inside source")
+        check_output(base, views[key], output)
     output.mkdir(parents=True, exist_ok=False)
     rows = []
     for key, cfg in spec["scenes"].items():

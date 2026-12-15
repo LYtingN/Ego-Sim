@@ -10,8 +10,8 @@ import numpy as np
 from ego_sim.io import read_json, sha256, write_json
 from ego_sim.motion.landmarks import captures
 from ego_sim.perception.texture import resize_transform
-from ego_sim.viewer.point_review import reference_frame, slug, snapshot
 from ego_sim.viewer.point_scene import CV_GL, PointScene
+from ego_sim.viewer.replay_source import check_output, episodes, reference_frame, snapshot
 from ego_sim.worlds.sweep import filter_views, sources, sweep
 
 
@@ -110,26 +110,21 @@ def fit_ids(manifest):
 def run(request, scene_id, manifest, output):
     base = request.resolve().parent
     (view,) = [v for v in read_json(request) if v["id"] == scene_id]
-    bundle = (base / view["bundle"]).resolve()
-    if output.resolve().is_relative_to(bundle):
-        raise ValueError("Keep depth diagnostics outside source")
+    check_output(base, view, output)
     authored = (base / view["world"]).resolve() if "world" in view else None
-    if authored and output.resolve().is_relative_to(authored):
-        raise ValueError("Keep diagnostics outside authored scene")
     before = snapshot(base, view)
     split_sha = sha256(manifest)
     allowed = fit_ids(read_json(manifest))
-    episodes = read_json(bundle / "gallery.json")["episodes"]
-    selected = [row for row in episodes if row["id"] in allowed]
+    paths, env = episodes(base, view)
+    selected = {name: path for name, path in paths.items() if name in allowed}
     if not selected:
         raise ValueError("No matching fit episodes")
     output.mkdir(parents=True, exist_ok=False)
     report = {}
-    for row in selected:
-        name = slug(row["id"])
+    for name, folder in selected.items():
         print(name, flush=True)
         report[name] = depth_check(
-            PointScene(bundle / row["scene"], authored=authored),
+            PointScene(folder, env, authored),
             view.get("source_preprocessing"),
             output / f"{name}.npz",
         )

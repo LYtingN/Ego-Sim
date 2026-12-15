@@ -36,7 +36,30 @@ def contact(folder, cfg, episode):
     return poses
 
 
-def mesh_replay(folder, cfg, episode):
+class Recording:
+    """Load a frozen timeline once, without compiling the previous MuJoCo world."""
+
+    def __init__(self, folder, *, environment=False):
+        self.folder = Path(folder)
+        self.cfg = read_json(self.folder / "scene.json")
+        self.episode = e = read_npz(self.folder / "episode.npz")
+        self.w, self.h = map(int, e["image_size"])
+        self.lens = np.array([native_intrinsics(k, (self.w, self.h)) for k in e["intrinsics_per_frame"]])
+        self.assets = {}
+        self.tracks = {}
+        if not environment:
+            self.assets["prop"] = self.cfg.get("object")
+            self.tracks["prop"] = contact(self.folder, self.cfg, e)
+            for item in self.cfg["physical_scene"].get("moving_objects", []):
+                name = item["name"]
+                if name in self.assets:
+                    raise ValueError(f"Duplicate actor: {name}")
+                self.assets[name] = item
+                self.tracks[name] = actor_poses(e, item, e["t"])
+
+
+def mesh_replay(recording):
+    folder, cfg, episode = recording.folder, recording.cfg, recording.episode
     spec = mj.MjSpec()
     spec.visual.headlight.ambient = [0.78] * 3
     spec.visual.headlight.diffuse = [0.22] * 3
@@ -55,24 +78,21 @@ def mesh_replay(folder, cfg, episode):
     for item in layout["static_objects"]:
         body = spec.worldbody.add_body(pos=item["position"], quat=item["quaternion"])
         add_asset(spec, body, item["name"], folder / item["asset_npz"], visible=not item.get("collision_only"))
-    actors = {"prop": contact(folder, cfg, episode)}
-    for key, item in [("prop", cfg["object"]), *((actor["name"], actor) for actor in layout.get("moving_objects", []))]:
-        if key != "prop":
-            actors[key] = actor_poses(episode, item, episode["t"])
+    for key, item in recording.assets.items():
         body = spec.worldbody.add_body(name=key, mocap=True)
         add_asset(spec, body, key, folder / item["asset_npz"])
-    return spec.compile(), actors
+    return spec.compile()
 
 
 class PointScene:
     """Visual-only replay copy. Dynamic simulation remains a separate experiment."""
 
     def __init__(self, folder, environment=None, authored=None):
-        self.folder = Path(folder)
-        self.cfg = cfg = read_json(self.folder / "scene.json")
-        self.episode = e = read_npz(self.folder / "episode.npz")
-        self.w, self.h = map(int, e["image_size"])
-        self.lens = np.array([native_intrinsics(K, (self.w, self.h)) for K in e["intrinsics_per_frame"]])
+        source = folder if isinstance(folder, Recording) else Recording(folder, environment=environment is not None)
+        self.folder, self.cfg, self.episode = source.folder, source.cfg, source.episode
+        self.w, self.h, self.lens = source.w, source.h, source.lens
+        e = self.episode
+        self.actors = {}
         self.qpos = None
         world = np.eye(4)
         if environment is not None:
@@ -85,7 +105,6 @@ class PointScene:
             ):
                 raise ValueError("Camera binding mismatch between MJCF and episode")
             self.model = mj.MjModel.from_xml_path(str((authored or environment) / "scene.xml"))
-            self.actors = {}
             self.qpos = ref["qpos"]
             if self.qpos.shape != (len(e["t"]), self.model.nq):
                 raise ValueError("Invalid joint timeline")
@@ -93,12 +112,8 @@ class PointScene:
             self.model = mj.MjModel.from_xml_path(str(authored / "scene.xml"))
             binding = read_json(authored / "binding.json")
             world = np.array(binding["world_from_source"])
-            self.actors = {}
             self.qpos = np.tile(self.model.qpos0, (len(e["t"]), 1))
-            tracks = {"prop": contact(self.folder, cfg, e)}
-            for item in cfg["physical_scene"].get("moving_objects", []):
-                tracks[item["name"]] = actor_poses(e, item, e["t"])
-            for key, track in tracks.items():
+            for key, track in source.tracks.items():
                 poses = world @ track
                 ok = np.isfinite(poses).all((1, 2))
                 offset = int(self.model.joint(key + "-joint").qposadr[0])
@@ -111,7 +126,8 @@ class PointScene:
                 ts, angles = np.array(pairs).T
                 self.qpos[:, self.model.joint(key).qposadr[0]] = np.interp(e["t"], ts, angles)
         else:
-            self.model, self.actors = mesh_replay(self.folder, cfg, e)
+            self.model = mesh_replay(source)
+            self.actors = source.tracks
         self.cameras = world @ e["camera"] @ CV_GL
         if not np.isfinite(self.cameras).all():
             raise ValueError("Cannot render invalid cameras")
