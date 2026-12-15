@@ -5,6 +5,7 @@ import runpy
 import sys
 
 COMMANDS = {
+    "world": "worlds.cli",
     "workflow": "scene_workflow",
     "bootstrap": "workflow.bootstrap",
     "photos": "perception.photos",

@@ -1,0 +1,10 @@
+{
+  "name": "Aura 037 RGB office candidate",
+  "scope": "single replay diagnostic only, existing acceptance gates remain in force",
+  "inputs": "5 Hz 768x432 PNG RGB. No renderer metadata, scene meshes, depth, original camera poses or labels for modeling.",
+  "authoring": "indices modulo 5 other than 3. Withheld indices are temporally adjacent frames from the same replay, not independent videos. Previous work inspected this scene.",
+  "scale": "object and camera height priors, no measured dimension. All physical estimates provisional.",
+  "scoring": "Freeze the candidate before scoring. Prior 112 integer seconds, 512x288. Missing camera counts as zero. Same views overlap fit. Geometry hits include the shell. Report depth agreement within 10 cm, depth MAE, appearance and foreground confusion separately.",
+  "coverage_targets": {"route": 0.95, "office": 0.95, "fridge": 0.95},
+  "cannot_certify": ["independent views", "metric ground truth from real capture", "robot grasp", "robot training readiness"]
+}

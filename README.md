@@ -5,6 +5,10 @@
 Agent-operated reconstruction of mesh scenes and hand–object references from
 photos and egocentric videos, with versioned workflows and native mjlab checks.
 
+## 可编程场景与接触实验
+
+外层 agent 可以编写场景专用 Python 程序，生成可编辑的 MuJoCo 世界，也可以继续使用下方的受管工作流。[Aura 037 实验](examples/agent037/README.md) 从仿真头戴相机 RGB 恢复相机和稀疏地图，再用几何先验装配房间。示例提供三关节机械臂、被动冰箱门与模仿学习任务。场景使用估计尺度，未通过独立真实视频或 G1 策略验收。
+
 ## 公开数据集演示
 
 从左到右依次是**实拍视频、人手与物体的仿真回放、G1/Dex3 手部参考**。点击动图可查看完整 MP4，包含外部视角和原视频时间。青绿色机械手按参考轨迹运动，手指闭合仅作示意。两个场景均未验证机器人自主抓取。
@@ -95,6 +99,9 @@ photos and egocentric videos, with versioned workflows and native mjlab checks.
 ```mermaid
 flowchart TD
     A[照片、ego 视频与任务描述] --> B[外层 agent 检查素材与事件]
+    B --> W[编写或修改 Python 场景程序]
+    W --> X[world build 与原生碰撞检查]
+    X --> H
     B --> C[编写场景请求 JSON]
     C --> D[status / diagnose / next]
     D --> E[选择 allowlisted step]
@@ -103,6 +110,7 @@ flowchart TD
     G --> H[外层 agent 看图审阅]
     H -->|通过| I[提交绑定 SHA256 的 review]
     I --> J[下游阶段或独立 demo]
+    H -->|修正场景程序并新建候选| W
     H -->|可修复| K[修改请求并 fork 新运行]
     K --> D
     H -->|缺证据或达到候选预算| L[记录失败与缺失证据]
