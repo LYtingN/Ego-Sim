@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chair",
+    "source_preprocessing": "resize_pad",
+    "bundle": "../runs/desk-chairs-final-demo",
+    "eye": [
+      -2.35,
+      -1.38,
+      1.86
+    ],
+    "target": [
+      -0.4,
+      0.38,
+      0.08
+    ],
+    "fov": 50,
+    "label": "桌椅房间  /  搬罐"
+  },
+  {
+    "id": "carton",
+    "bundle": "../runs/baseline-20261209/reconstruction-object-candidate",
+    "eye": [
+      1.6,
+      1.14,
+      2.49
+    ],
+    "target": [
+      0.4,
+      -0.1,
+      -0.1
+    ],
+    "fov": 53,
+    "label": "EgoHumanoid  /  搬纸盒",
+    "up": [
+      0.68,
+      0.64,
+      0.35
+    ]
+  },
+  {
+    "id": "mug",
+    "bundle": "../runs/public-hot3d/demo",
+    "eye": [
+      0.82,
+      0.31,
+      0.29
+    ],
+    "target": [
+      -0.12,
+      -0.21,
+      -0.43
+    ],
+    "fov": 45,
+    "rotate": true,
+    "label": "HOT3D  /  持杯倾倒"
+  },
+  {
+    "id": "fridge",
+    "scene": "../runs/ego-loco-1215/assembly-03/operations/scene.assemble/000/scene/open-fridge/mjlab",
+    "environment": "../runs/ego-loco-1215/delivery/environment",
+    "eye": [
+      2.38,
+      -2.54,
+      2.04
+    ],
+    "target": [
+      -0.14,
+      -0.62,
+      1.04
+    ],
+    "fov": 55,
+    "label": "EgoHumanoid-V2  /  开冰箱"
+  }
+]

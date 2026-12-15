@@ -102,3 +102,26 @@
 旧 `shared_world` 独立入口已移除。掩码像素变换统一在 `perception/texture.py`，物体观察检查统一在 `validation/assembly.py`；物体重建仍通过 `assets.build → scene.assemble → assembly.review`。独立 demo 将历史 provenance 存入证据归档，运行时只依赖包内资产和轨迹。
 
 物体模型的可选接缝：`perception/sam3.py` 统一图像和视频分割接口；`geometry/generation.py` 生成带证据的补全网格；`motion/frozen_sources.py` 从冻结包读取源采样；`motion/pose_initialization.py` 复用 MoGe 深度并产生 FoundationPose 初值。只在现有 `rigid_motion` 操作目录按请求插入 depth/track，轮廓拟合、导出和验收继续共用原入口。接口范围与证据限制见 [物体适配器](object_model_adapters.md)。真实罐子全流程已完成共同评测，最终候选未超过冻结 source 基线，保留原默认路径；执行成功不构成重建验收。
+
+## 跨场景回放和几何检查
+
+`ego_sim.motion.landmarks` 统一了三点轨迹的时间、单位、顺序和来源。Aura 037 的场景程序和通用回放器都导出同一份 CSV 格式。每行是秒、相机光心与左右掌心的世界坐标（米），以及三列来源。常规手关节数据用腕点和四个非拇指掌指关节均值的中点估计掌心。无效坐标留空，保留插值、接触修正与先验标记。相机光心不能直接用作机器人的头部关节目标。
+
+安装 `.[worlds]` 和 Noto Sans CJK 字体。下列本地例子要求已持有对应回放包。示例 JSON 中的路径相对 JSON 文件，仓库不附带私人视频。只加载可信的本机场景，使用全新输出目录。
+
+```bash
+MUJOCO_GL=egl python -m ego_sim world replay examples/point-review.json runs/my-review
+```
+
+- `viewer.point_scene` 读取已校验的 bundle，或同时读取 `scene` 目录及配套的 `environment`。后一种模式需提供带 ego 相机的 scene.xml 和含相同时间、内外参及关节序列的 reference.npz。回放使用记录的关节位置。在已导出的接触区间内，网格包使用其物体修正，仅在有手部支持时应用手部修正。
+- `viewer.point_review` 用每个采集时刻最近的轨迹姿态渲染第一视角。原生比较写入 frames.json，逐帧记录时间差、有效画面几何覆盖率和 0–255 RGB 平均绝对差。忽略预处理补边。RGB 差包含光照、手遮挡和材质差异。覆盖率包括先验几何。两者只用于排查。右侧轨迹透过遮挡显示，外部视角由 eye、target、fov 和可选的 up 指定。
+- 输出 index.html 可离线切换片段、查看视频、来源 CSV 和指标。加 `--preview` 仅抽四帧用于构图检查。每段至少需要四张采样图。输出含原图，按源数据要求保管。
+- `worlds.episode_depth` 对显式标记为 fit 的片段逐段运行 Aura 037 使用的平面扫描。每个文件保存带采集编号的点、RGB、交叉验证票数、仿真可见几何编号和光轴深度绝对差。坐标使用回放相机和估计尺度。未命中仿真表面的误差为空值。移动的手、反光和遮挡可产生误匹配。点不写回资产或碰撞体。
+
+```bash
+MUJOCO_GL=egl python -m ego_sim.worlds.episode_depth examples/point-review.json chair \
+  runs/model-convergence-20261210-evaluation/manifest.json runs/my-fit-depth
+MUJOCO_GL=egl python -m ego_sim.viewer.asset_turntable path/to/asset.npz runs/my-asset
+```
+
+最后一条命令在同一视角并排渲染视觉网格和分色碰撞体，姿态以资产本地 Z 轴向上展示。回放、转台和深度一致性均不计入自由动力学或策略验收。

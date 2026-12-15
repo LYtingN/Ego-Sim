@@ -84,7 +84,16 @@ def main():
     create.add_argument("inputs", type=Path)
     create.add_argument("output", type=Path)
     sub.add_parser("verify").add_argument("output", type=Path)
+    replay = sub.add_parser("replay", help="Compare recorded episodes with three-point trajectories")
+    replay.add_argument("request", type=Path)
+    replay.add_argument("output", type=Path)
+    replay.add_argument("--preview", action="store_true")
     a = parser.parse_args()
+    if a.op == "replay":
+        from ego_sim.viewer.point_review import review
+
+        review(a.request, a.output, a.preview)
+        return
     print(json.dumps(build(a.module, a.inputs, a.output) if a.op == "build" else verify(a.output), indent=2))
 
 

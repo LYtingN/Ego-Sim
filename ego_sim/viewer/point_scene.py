@@ -1,0 +1,121 @@
+"""Adapt a frozen mesh replay or a passive MJCF recording to a common optical-center/palm timeline."""
+
+from pathlib import Path
+
+import mujoco as mj
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from ego_sim.geometry.camera_model import native_intrinsics
+from ego_sim.io import read_json, read_npz
+from ego_sim.motion.landmarks import from_episode, nearest
+from ego_sim.motion.playback import SurfaceContactPlayback, actor_poses
+from ego_sim.viewer.retarget_video import add_asset, add_background
+
+CV_GL = np.diag([1.0, -1.0, -1.0, 1.0])
+
+
+def contact(folder, cfg, episode):
+    """Use the released correction only where supported, keep unobserved palms missing."""
+    poses = episode["object"].copy()
+    if "surface_contact" in cfg:
+        data = read_npz(folder / cfg["surface_contact"]["file"])
+        t = episode["t"]
+        active = np.flatnonzero((t >= data["t"][0]) & (t <= data["t"][-1]))
+        if len(active):
+            state = SurfaceContactPlayback(data).sample(t[active])
+            poses[active, :3, :3] = state["object_rotation"]
+            poses[active, :3, 3] = state["object_position"]
+            side = int(data["side"])
+            support = data["source_hand_supported"][nearest(data["t"], t[active])]
+            use = support.astype(bool) & np.isfinite(episode["hands"][active, side]).all((1, 2))
+            episode["hands"][active[use], side] = state["joints"][use]
+            labels = episode.get("hand_status", np.full((len(t), 2), "reference")).astype("U64")
+            labels[active[use], side] = np.char.add("fit+", labels[active[use], side])
+            episode["hand_status"] = labels
+    return poses
+
+
+def mesh_replay(folder, cfg, episode):
+    spec = mj.MjSpec()
+    spec.visual.headlight.ambient = [0.78] * 3
+    spec.visual.headlight.diffuse = [0.22] * 3
+    spec.visual.headlight.specular = [0] * 3
+    width, height = map(int, episode["image_size"])
+    spec.worldbody.add_camera(
+        name="ego",
+        resolution=[width, height],
+        sensor_size=[width, height],
+        focal_pixel=episode["intrinsics"].diagonal()[:2],
+    )
+    if cfg.get("background_asset_npz"):
+        add_background(spec, folder / cfg["background_asset_npz"])
+        spec.material("background").emission = 0.02
+    layout = cfg["physical_scene"]
+    for item in layout["static_objects"]:
+        body = spec.worldbody.add_body(pos=item["position"], quat=item["quaternion"])
+        add_asset(spec, body, item["name"], folder / item["asset_npz"], visible=not item.get("collision_only"))
+    actors = {"prop": contact(folder, cfg, episode)}
+    for key, item in [("prop", cfg["object"]), *((actor["name"], actor) for actor in layout.get("moving_objects", []))]:
+        if key != "prop":
+            actors[key] = actor_poses(episode, item, episode["t"])
+        body = spec.worldbody.add_body(name=key, mocap=True)
+        add_asset(spec, body, key, folder / item["asset_npz"])
+    return spec.compile(), actors
+
+
+class PointScene:
+    """Visual-only replay copy. Dynamic simulation remains a separate experiment."""
+
+    def __init__(self, folder, environment=None):
+        self.folder = Path(folder)
+        self.cfg = cfg = read_json(self.folder / "scene.json")
+        self.episode = e = read_npz(self.folder / "episode.npz")
+        self.w, self.h = map(int, e["image_size"])
+        self.lens = np.array([native_intrinsics(K, (self.w, self.h)) for K in e["intrinsics_per_frame"]])
+        self.qpos = None
+        world = np.eye(4)
+        if environment is not None:
+            ref = read_npz(environment / "reference.npz")
+            world = ref["world_from_source"]
+            if not (
+                np.array_equal(ref["t"], e["t"])
+                and np.allclose(ref["camera_gl"], world @ e["camera"] @ CV_GL, atol=1e-6, rtol=0)
+                and np.allclose(ref["intrinsic"], self.lens, atol=1e-4, rtol=0)
+            ):
+                raise ValueError("Camera binding mismatch between MJCF and episode")
+            self.model = mj.MjModel.from_xml_path(str(environment / "scene.xml"))
+            self.actors = {}
+            self.qpos = ref["qpos"]
+            if self.qpos.shape != (len(e["t"]), self.model.nq):
+                raise ValueError("Invalid joint timeline")
+        else:
+            self.model, self.actors = mesh_replay(self.folder, cfg, e)
+        self.cameras = world @ e["camera"] @ CV_GL
+        if not np.isfinite(self.cameras).all():
+            raise ValueError("Cannot render invalid cameras")
+        self.points = from_episode(e, world)
+        self.model.vis.global_.offwidth = max(768, self.w)
+        self.model.vis.global_.offheight = max(640, self.h)
+        self.model.vis.quality.offsamples = 2
+        self.data = mj.MjData(self.model)
+        self.options = mj.MjvOption()
+        self.options.geomgroup[:] = [1, 1, 1, 0, 0, 0]
+        self.options.sitegroup[:] = 0
+
+    def set_frame(self, i):
+        m, d = self.model, self.data
+        if self.qpos is not None:
+            d.qpos[:] = self.qpos[i]
+        for name, poses in self.actors.items():
+            j = m.body(name).mocapid[0]
+            if np.isfinite(poses[i]).all():
+                d.mocap_pos[j] = poses[i, :3, 3]
+                d.mocap_quat[j] = Rotation.from_matrix(poses[i, :3, :3]).as_quat(scalar_first=True)
+            else:
+                d.mocap_pos[j] = [0, 0, -100]
+        cam = m.camera("ego")
+        cam.pos[:] = self.cameras[i, :3, 3]
+        cam.quat[:] = Rotation.from_matrix(self.cameras[i, :3, :3]).as_quat(scalar_first=True)
+        m.cam_intrinsic[cam.id] = self.lens[i]
+        mj.mj_forward(m, d)

@@ -1,6 +1,5 @@
 """Export head-camera and palm centers from RGB poses, sparse image picks and motion priors."""
 
-import csv
 import json
 import sys
 from pathlib import Path
@@ -9,6 +8,7 @@ import numpy as np
 from scipy.linalg import solve
 from scipy.spatial.transform import Rotation
 
+from ego_sim.motion.landmarks import Landmarks
 from ego_sim.worlds.cli import check_split, digest, verify
 
 from .motion import motion
@@ -73,26 +73,11 @@ def build(world, root, cloth, out):
         diagnostics[key] = dict(marked=len(keys), prior=error(raw), fit=error(hand))
     out.mkdir(exist_ok=False, parents=True)
     xyz = np.stack(points, axis=1)
-    with (out / "points.csv").open("x") as f:
-        writer = csv.writer(f)
-        writer.writerow(
-            [
-                "t_s",
-                *(f"{k}_{a}_m" for k in ("camera", "left", "right") for a in "xyz"),
-                "camera_source",
-                "left_source",
-                "right_source",
-            ]
-        )
-        for i, row in enumerate(xyz):
-            writer.writerow(
-                [
-                    i / 5,
-                    *row.ravel().round(6),
-                    views[i]["source"],
-                    *("ray+prior" if str(i) in marks[key] else "prior" for key in ("left", "right")),
-                ]
-            )
+    sources = [
+        [v["source"], *("ray+prior" if str(i) in marks[key] else "prior" for key in ("left", "right"))]
+        for i, v in enumerate(views)
+    ]
+    Landmarks(np.arange(len(xyz)) / 5, xyz, sources).write_csv(out / "points.csv")
     dynamic = {k: prior[k] for k in ("fridge_bottle", "henley", "rolls", "redpen")}
     np.savez_compressed(out / "tracks.npz", xyz=xyz, **dynamic)
     report = dict(
