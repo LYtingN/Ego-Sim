@@ -86,7 +86,7 @@ def frame_layout(title, points, rotate):
 
     def panel(source, native):
         frame = base.copy()
-        for j, (img, title) in enumerate([(source, "实拍"), (native, "仿真第一视角")]):
+        for j, (img, title) in enumerate([(source, "输入画面"), (native, "仿真第一视角")]):
             if rotate:
                 img = np.rot90(img, -1)
             rgb = Image.fromarray(img)

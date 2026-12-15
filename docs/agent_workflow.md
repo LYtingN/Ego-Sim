@@ -124,7 +124,7 @@ PnP 在同一批 RANSAC 训练内点上比较 EPNP/LM 与 SQPnP/LM，按正深�
 
 模板见 `configs/task-scene-plan.example.json` 和 `configs/task-scene.example.json`。先填写已存在的素材/运行库路径、任务资产和阶段请求；模板数字只演示接口。候选计划仍需明确选择可用片段，并在根计划与上游清单保留未配准视频。检查相机可在 `assembly.render.orbit_camera_to_world` 声明 OpenCV 4×4 位姿，在扫描坐标的重力不沿 +Z 时控制画面 roll；不会旋转或缩放原轨迹。
 
-同一时刻只运行选定阶段，不同时加载全部模型。模型分工和本地文件检查见 `python -m ego_sim models`。默认主线使用 Pi4、MoGe-3、EgoHSI3R、GroundingDINO、SAM2；MANO 是形状资产。SAM 3、SAM 3D Objects 和 FoundationPose 的可选接口见 [物体适配器](object_model_adapters.md)，已通过真实权重官方 GPU 冒烟。桌面罐子的三套候选调查已完成，最终共同评测低于冻结 source 基线，原默认后端保持；结果见[最终比较](../maintenance/model-convergence-20261209/candidate-appearance-evaluation-results/REPORT.md)。桌椅/容器等几何先验须由请求明确声明，不能称为观察到的表面。
+同一时刻只运行选定阶段，不同时加载全部模型。模型分工和本地文件检查见 `python -m ego_sim models`。默认主线使用 Pi4、MoGe-3、EgoHSI3R、GroundingDINO、SAM2；MANO 是形状资产。SAM 3、SAM 3D Objects 和 FoundationPose 的可选接口见 [物体适配器](object_model_adapters.md)，已通过真实权重官方 GPU 冒烟。桌面罐子的三套候选调查已完成，最终共同评测低于冻结 source 基线，原默认后端保持；结果见[最终比较](object_model_adapters.md)。桌椅/容器等几何先验须由请求明确声明，不能称为观察到的表面。
 
 背景请求可选 `appearance.mode: "reconstruction"`，通过原有 `appearance.fit/review` 执行。此模式绑定并验证上游 `depth.infer`，用至少两个拟合视角的深度一致性筛选初始点，联合优化 Gaussian 几何和外观。初始点最多 100,000 个，增密达到该数量后停止增长；预测深度约束不等于实测尺度。默认 `"surface"` 保持旧行为。两种模式都继承已有接触参考，不改变碰撞几何；原生对照和独立验证要求相同。
 

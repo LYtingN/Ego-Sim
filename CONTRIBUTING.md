@@ -3,9 +3,10 @@
 Read [AGENTS.md](AGENTS.md) and [the workflow protocol](docs/agent_workflow.md)
 before changing reconstruction behavior.
 
-1. Put scene-specific geometry, labels, event times and validation splits in a
-   request JSON. Add a reusable operation only when existing operations cannot
-   express the method; do not add room-specific pose-fixing scripts.
+1. Keep managed scene geometry, labels, events and splits in request JSON.
+   For a programmable world, isolate its authoring module under `examples/`
+   and document observed inputs and priors separately. Keep room-specific
+   coordinates and pose corrections out of shared modules.
 2. Explain the concrete input failure and resulting behavior in a pull request.
    Preserve raw estimates, coordinate/time conventions and missing-data masks.
 3. Do not overwrite frozen runs, source snapshots or accepted evidence. Fork a

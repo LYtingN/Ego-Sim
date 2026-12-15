@@ -45,11 +45,18 @@ def snapshot(base, view):
 def source_snapshot(base, view):
     if "bundle" in view:
         root = (base / view["bundle"]).resolve()
+        if not (root / "bundle.json").is_file():
+            raise ValueError(
+                f"Missing replay bundle at {root}. Supply a local bundle or follow examples/synthetic/README.md."
+            )
         digest = sha256(root / "bundle.json")
         report = status(root)
         if not report["complete"] or sha256(root / "bundle.json") != digest:
             raise ValueError("Incomplete or changing bundle")
-        return dict(bundle_sha256=digest, episodes=report["episodes"])
+        source = dict(bundle_sha256=digest, episodes=report["episodes"])
+        if "episode_ids" in view:
+            source["episode_ids"] = list(episodes(base, view)[0])
+        return source
     folder = (base / view["scene"]).resolve()
     env = (base / view["environment"]).resolve()
     files = {f"env/{p.relative_to(env)}": p for p in env.rglob("*") if p.is_file()}
@@ -66,7 +73,16 @@ def episodes(base, view):
         paths = {slug(row["id"]): bundle / row["scene"] for row in rows}
         if len(paths) != len(rows) or not paths:
             raise ValueError("Expected unique episodes in a nonempty bundle")
+        if "episode_ids" in view:
+            ids = view["episode_ids"]
+            if not isinstance(ids, list) or not ids or not all(isinstance(k, str) and k in paths for k in ids):
+                raise ValueError("Expected a nonempty list of known episode IDs")
+            if len(set(ids)) != len(ids):
+                raise ValueError("Duplicate episode IDs")
+            paths = {k: paths[k] for k in ids}
         return paths, None
+    if "episode_ids" in view:
+        raise ValueError("Episode selection requires a replay bundle")
     scene = (base / view["scene"]).resolve()
     return {slug(scene.parent.name): scene}, (base / view["environment"]).resolve()
 

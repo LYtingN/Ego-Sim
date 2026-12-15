@@ -3,10 +3,11 @@
 The root MIT license covers original Ego Sim code and documentation. It does
 not relicense external repositories, checkpoints, datasets, MANO assets, or
 third-party portions identified below. The source release excludes `third_party/`,
-`models/`, private captures, reconstructed demo assets and run history.
+`models/`, raw private captures, complete reconstructed scene bundles and run history.
 
 The repository also contains [edited demonstration media](docs/demos/README.md).
-These clips and animations have separate source terms, including the HOT3D
+The chair transfer is an authorized project recording for display. The original footage and generated scene bundles remain local.
+The other clips and animations have separate source terms, including the HOT3D
 terms for sequence, hand and model data. The code license does not apply to the media.
 
 ## Material included in this source release

@@ -3,19 +3,17 @@
 SAM 3, SAM 3D Objects and FoundationPose are optional adapters. CPU tests use
 fake model interfaces and synthetic geometry. Official real-checkpoint GPU smoke
 tests pass on the allocated PRO 6000 environment. The completed desk-can
-evaluation did not improve the frozen source baseline. See
-[current evidence](../maintenance/model-convergence-20261209/WEIGHTS-ENV-STATUS.md).
+evaluation did not improve the frozen source baseline. See the [adapter inventory](../third_party.lock.json) for revisions and checkpoint hashes.
 GroundingDINO/SAM2 remain the default until equivalent scene evidence exists.
 The original cameras and hands remain frozen; no new workflow pipeline is added.
 
 The complete second desk-can candidate regressed on the frozen common evaluation:
-26/50 frames passed, compared with 34/50 for the source baseline. See the
-[per-episode comparison](../maintenance/model-convergence-20261209/candidate-dense-evaluation-results/REPORT.md).
+26/50 frames passed, compared with 34/50 for the source baseline. The development set used 50 matched frames across 12 episodes.
 The final candidate preserves mesh colors for FoundationPose and passed 28/50
 common frames, still below the source baseline's 34/50 (median IoU 0.6748 versus
 0.8069). All twelve episodes were refined and inspected. The three-candidate
 investigation is complete; retain the baseline and skip the conditional contact
-refit. See the [final comparison](../maintenance/model-convergence-20261209/candidate-appearance-evaluation-results/REPORT.md).
+refit. The [evaluation summary](guide.md#已知结果与限制) distinguishes frame scores from delivery checks. Detailed private records stay local.
 Neither GPU execution nor successful export constitutes acceptance.
 
 ## Segmentation

@@ -2,6 +2,18 @@
 
 这是基于一条[仿真头戴回放](https://k1000dai.github.io/aura-real2sim/#view=ego&t=0)编写的场景程序。原站发布的是装配后的场景与离线运动，详见[来源说明](https://k1000dai.github.io/aura-real2sim/credits.txt)。这里未分发原站媒体。示例在本地使用已经采集的 RGB 帧。真实第一视角采集、独立视频验证、全身移动操作和 G1 实机迁移仍未完成。
 
+## 选择入口
+
+首次使用请先运行[公开合成示例](../../README.md#快速开始)。这个目录记录特定录像的建模过程。公开源码不带 564 张输入图、相机解、评分缓存或已生成的房间，空仓库中不能直接运行下方的 verify 命令。
+
+| 想做什么 | 先读哪些文件 | 需要的输入 |
+|---|---|---|
+| 重建相机和第一版房间 | [帧准备](prepare.py)、[相机细化](refine.py)、[装配入口](program.py) | [一组同源 PNG](#从已有第一视角帧重建) |
+| 复查连续开门取瓶 | [房间修订](revision.py)、[动作序列](sequence.py) | [第二版房间和策略](#第二版实验室与连续开门取瓶) |
+| 导出稠密几何与三点轨迹 | [双目深度](densify.py)、[多视角检查](sweep.py)、[支撑面拟合](surfaces.py)、[轨迹](triplet.py) | [相机解和第二版地图](#稠密几何与三点轨迹) |
+
+复现实验时保留模块名和相邻文件。构建记录会对作者目录的 Python 和 JSON 文件计算哈希。新场景的通用构建入口见 [worlds](../../docs/codebase_architecture.md#从冻结回放构建可编辑的房间)。
+
 ## 开始
 
 在源码根目录运行 `python -m pip install -e ".[worlds]"` 安装依赖。需要 Python 3.11、NumPy、SciPy、Pillow、OpenCV、MuJoCo 和 imageio-ffmpeg。此次使用 MuJoCo 3.11.0 和 PyCOLMAP 3.13.0 CPU。原生视频另需 Mesa EGL 和 DejaVu 字体。命令显式选择当前 Python 解释器，已有本地环境可先设置 `source .venv-interaction-cpu/bin/activate`。

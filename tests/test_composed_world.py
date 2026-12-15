@@ -28,6 +28,34 @@ class RecipeTests(unittest.TestCase):
 
 @unittest.skipUnless(all(find_spec(k) for k in ["mujoco", "cv2", "imageio_ffmpeg"]), "requires worlds")
 class AssemblyTests(unittest.TestCase):
+    def test_world_uses_only_declared_bundle_episodes(self):
+        from ego_sim.viewer.replay_source import episodes
+
+        with TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            rows = [dict(id=k, scene=k) for k in ["cup", "box", "cup2"]]
+            write_json(base / "gallery.json", dict(episodes=rows))
+            paths, _ = episodes(base, dict(bundle=".", episode_ids=["cup2", "cup"]))
+            self.assertEqual(list(paths), ["cup2", "cup"])
+            self.assertEqual(list(episodes(base, dict(bundle="."))[0]), ["cup", "box", "cup2"])
+            for ids in [[], ["cup", "cup"], ["absent"], "cup"]:
+                with self.assertRaises(ValueError):
+                    episodes(base, dict(bundle=".", episode_ids=ids))
+
+    def test_fixed_camera_intrinsics_share_the_timeline(self):
+        from ego_sim.viewer.point_scene import Recording
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_json(root / "scene.json", {})
+            cfg = dict(t=[0, 1], image_size=[32, 24], intrinsics=[[20, 0, 15], [0, 18, 14], [0, 0, 1]])
+            np.savez(root / "episode.npz", **cfg)
+            recording = Recording(root, environment=True)
+            np.testing.assert_equal(recording.lens, [[20, 18, 1, -2]] * 2)
+            np.savez(root / "episode.npz", **cfg, intrinsics_per_frame=[np.eye(3)])
+            with self.assertRaisesRegex(ValueError, "per timestamp"):
+                Recording(root, environment=True)
+
     def test_episode_ids_cannot_silently_shadow_each_other(self):
         from ego_sim.viewer.replay_source import episodes
 

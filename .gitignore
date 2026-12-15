@@ -1,9 +1,16 @@
 # Private captures, licensed assets and generated evidence stay local.
 /fig/
 /video/
-# Keep the personal room and hand footage out of bulk staging.
-/docs/demos/can.gif
-/docs/demos/can.mp4
+# Only reviewed demonstration exports belong in the public gallery.
+/docs/demos/*
+!/docs/demos/README.md
+!/docs/demos/Apache-2.0.txt
+!/docs/demos/chair.gif
+!/docs/demos/chair.mp4
+!/docs/demos/carton.gif
+!/docs/demos/carton.mp4
+!/docs/demos/mug.gif
+!/docs/demos/mug.mp4
 /data/
 /inputs/
 /runs/

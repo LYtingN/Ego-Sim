@@ -44,7 +44,13 @@ class Recording:
         self.cfg = read_json(self.folder / "scene.json")
         self.episode = e = read_npz(self.folder / "episode.npz")
         self.w, self.h = map(int, e["image_size"])
-        self.lens = np.array([native_intrinsics(k, (self.w, self.h)) for k in e["intrinsics_per_frame"]])
+        if "intrinsics_per_frame" in e:
+            self.lens = np.array([native_intrinsics(k, (self.w, self.h)) for k in e["intrinsics_per_frame"]])
+            if len(self.lens) != len(e["t"]):
+                raise ValueError("Expected one calibration per timestamp")
+        else:
+            lens = native_intrinsics(e["intrinsics"], (self.w, self.h))
+            self.lens = np.broadcast_to(lens, (len(e["t"]), 4))
         self.assets = {}
         self.tracks = {}
         if not environment:

@@ -2,8 +2,10 @@
 
 Run commands from the repository root. Linux and Python 3.11 are the current
 reference platform. The workflow uses POSIX file locks; Windows is not tested.
-Use an editable source checkout: source snapshots, configs and scripts live
-alongside the Python package. A standalone wheel is not the supported distribution.
+Use an editable source checkout. Source snapshots, configs and example scripts
+live alongside the Python package. A standalone wheel supports synthetic preflight
+without weights, but omits the source tree needed for the full workflows.
+For a separate model inventory, pass `python -m ego_sim models --config /path/to/Ego-Sim/configs/model-stack.json`.
 
 ## Choose an installation tier
 
@@ -322,4 +324,4 @@ those conclusions separate in your request and reports.
 
 ## Optional object adapters
 
-SAM 3, SAM 3D Objects and FoundationPose require separately provisioned environments and checkpoints. Their official real-checkpoint GPU smoke tests passed on the recorded RTX PRO 6000 environment. Real desk-can segmentation, mesh generation, scale fitting, depth/pose initialization and trajectory refinement have run. Both complete candidates regressed against the frozen source baseline. The final candidate preserving mesh colors passed 28/50 common frames versus the baseline's 34/50; all twelve episodes are evaluated and the three-candidate investigation is closed. These results do not certify other installations or reconstruction quality. Keep the default stack; the new adapters remain optional. See [object adapter setup and evidence](object_model_adapters.md), [common evaluation results](../maintenance/model-convergence-20261209/candidate-appearance-evaluation-results/REPORT.md) and [third-party terms](../THIRD_PARTY_NOTICES.md). Runtime import checks support `python -m ego_sim models --runtimes runtimes.json --segmentation-backend sam3`; import checks alone do not establish GPU compatibility.
+SAM 3, SAM 3D Objects and FoundationPose require separately provisioned environments and checkpoints. Their official real-checkpoint GPU smoke tests passed on the recorded RTX PRO 6000 environment. Real desk-can segmentation, mesh generation, scale fitting, depth/pose initialization and trajectory refinement have run. Both complete candidates regressed against the frozen source baseline. The final candidate preserving mesh colors passed 28/50 common frames versus the baseline's 34/50; all twelve episodes are evaluated and the three-candidate investigation is closed. These results do not certify other installations or reconstruction quality. Keep the default stack; the new adapters remain optional. See [object adapter setup and evidence](object_model_adapters.md), [desk evaluation](guide.md#已知结果与限制) and [third-party terms](../THIRD_PARTY_NOTICES.md). Runtime import checks support `python -m ego_sim models --runtimes runtimes.json --segmentation-backend sam3`; import checks alone do not establish GPU compatibility.

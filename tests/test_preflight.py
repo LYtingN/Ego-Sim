@@ -19,7 +19,7 @@ class PreflightTests(unittest.TestCase):
     def test_cpu_probe_uses_active_python_without_neural_weights(self):
         with patch("ego_sim.workflow.preflight.probe") as probe_mock:
             probe_mock.return_value = dict(runtimes=[dict(roles=["sim_python"], errors=["missing mjlab"])])
-            row = check("synthetic", self.cfg)["stages"][0]
+            row = check("synthetic", self.cfg.with_name("absent.json"))["stages"][0]
         self.assertEqual(row["python"], sys.executable)
         self.assertEqual(row["models"], [])
         self.assertFalse(row["ready"])

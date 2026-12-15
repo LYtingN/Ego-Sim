@@ -38,6 +38,39 @@ def estimate(data, mesh, kind, held):
     return poses, states, scores
 
 
+def world_requests(root, inputs):
+    """Share the exported bundle while keeping each shape and its holdouts separate."""
+    views, scenes = [], {}
+    support = read_npz(root / "support.npz")
+    top = float(support["collision_vertices_0"][:, 2].max())
+    for kind in ("cylinder", "handle"):
+        fit = f"{kind}-fit"
+        ids = [name for name, layout in inputs["episodes"].items() if layout["object"]["asset"] == kind]
+        held = {x["frame"] for x in inputs["observations"] if x["episode"] == fit}
+        frames = read_json(root / "source" / fit / "fit.json")["scores"]
+        # The first platform is the world anchor. Only the free initial state rests on it.
+        pose = read_npz(root / "source" / fit / "mjlab/episode.npz")["object"][0]
+        mesh = read_npz(root / f"{kind}.npz")
+        hull = np.concatenate([v for k, v in mesh.items() if k.startswith("collision_vertices_")])
+        bottom = float((hull @ pose[2, :3] + pose[2, 3]).min())
+        views.append(dict(id=kind, label=f"Synthetic / {kind}", bundle="demo", episode_ids=ids))
+        scenes[kind] = dict(
+            fit_episode=fit,
+            fit=[row["frame"] for row in frames if row["frame"] not in held],
+            anchor="platform0",
+            retain=["platform0", "platform1"],
+            rest_offset={"prop": top - bottom},
+            settle=["prop"],
+            components=[],
+            colors=dict(platform0="7c92b0", platform1="7c92b0", prop="f2842b" if kind == "cylinder" else "1b9595"),
+            orbit=dict(eye=[1.6, -1.3, 0.95], target=[0.21, -0.39, 0.2], fov=50),
+            observations="Calibrated synthetic images and silhouette fits from the fit recording.",
+            priors="Known metric objects, convex parts, support poses and mass from the synthetic generator.",
+        )
+    write_json(root / "views.json", views)
+    write_json(root / "worlds.json", dict(replays="views.json", scenes=scenes))
+
+
 def prepare(root):
     """Write a calibrated baseline with fitted object poses and observed keypoints."""
     inputs = read_json(root / "inputs.json")
@@ -94,6 +127,7 @@ def prepare(root):
         )
         episodes.append(dict(id=name))
         print(name, "fits", sum(states == "silhouette_fit"), "missing", sum(states == "missing"), flush=True)
+    world_requests(root, inputs)
     write_json(src / "parameters.json", dict(episodes=episodes, scope="Synthetic keypoints and image-fitted poses"))
     common = dict(
         schema="ego_sim.scene_workflow.v1",

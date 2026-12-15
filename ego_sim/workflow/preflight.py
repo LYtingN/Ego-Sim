@@ -79,7 +79,7 @@ def check(tier, config, profile=None, backend="grounded_sam2"):
         modules["hand_python"].append("av")
         modules["vision_python"] = ["torch", "torchvision", "sam2", "cv2", "numpy", "trimesh"]
     probes = probe(roles, segmentation_backend=backend, modules_by_role=modules)
-    inventory = {r["name"]: r for r in status(config)["components"]}
+    inventory = {r["name"]: r for r in status(config)["components"]} if any(row[2] for row in entries) else {}
     rows = []
     for label, role, weights, sources in entries:
         details = next((r for r in probes["runtimes"] if role in r["roles"]), None)

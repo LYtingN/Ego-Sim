@@ -128,6 +128,10 @@ MUJOCO_GL=egl python -m ego_sim.viewer.asset_turntable path/to/asset.npz runs/my
 
 ## 从冻结回放构建可编辑的房间
 
+**从公开输入开始**　先跑[合成示例](../README.md#快速开始)，它用普通的回放包生成两个世界和四段对照。下方四场景命令需要自行准备相应的本地包，示例请求里的房间坐标不能直接套用到其他录制。
+
+一个 bundle 可以有多种物体。用视图中的 `episode_ids` 列出使用同一物体和场景的片段，缺省时读取全部。选集会写入输入绑定，重复、空白或未知的片段列表会被拒绝。用 `fit_episode` 指定外观拟合片段，验证片段只做回放检查。
+
 `world compose` 把 Aura 037 使用的 MJCF 构造器、碰撞分离、外观校正和穿透检查应用到已有相机及任务资产。外层 agent 检查拟合画面后，把房间布局、可复用物体、关节、取样范围和结构先验写在 [房间描述](../examples/interiors.json) 中。四个例子共享构造器。任意新场景仍需针对可见证据做布局与建模决策。旧的受管工作流、`world build` 和不指定新世界的回放都可单独使用。
 
 安装 `.[worlds]` 和 Noto Sans CJK 后，在拥有 [原始回放请求](../examples/point-review.json) 所列本地输入的环境运行。两个输出路径均须为新目录。

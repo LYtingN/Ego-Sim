@@ -50,6 +50,8 @@ if __name__ == "__main__":
         "--preflight", choices=["synthetic", "public", "own"], help="Check only the selected workflow stages"
     )
     args = parser.parse_args()
+    if args.preflight != "synthetic" and not args.config.is_file():
+        parser.error("Missing model inventory. Use an editable checkout or pass --config configs/model-stack.json.")
     if args.preflight:
         from ego_sim.workflow.preflight import check
 
