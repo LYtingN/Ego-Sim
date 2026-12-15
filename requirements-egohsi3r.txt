@@ -1,2 +1,0 @@
-# From the repository root, after matching Torch/TorchVision; see docs/installation.md.
--e .[motion]

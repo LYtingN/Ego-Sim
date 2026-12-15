@@ -1,5 +1,5 @@
 include README.md LICENSE THIRD_PARTY_NOTICES.md CONTRIBUTING.md AGENTS.md
-include pyproject.toml third_party.lock.json requirements-*.txt
+include pyproject.toml third_party.lock.json
 recursive-include ego_sim *.py
 recursive-include configs *.example.json
 include configs/model-stack.json configs/photo-pi4.json configs/photo-calibrated.json configs/surface-completion.json

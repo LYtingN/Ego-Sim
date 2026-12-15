@@ -82,9 +82,10 @@ the intended inference execution context before diagnosing a missing driver.
 Failed checks return a nonzero exit status and do not create a reconstruction.
 
 The upstream models require different Torch/Transformers/NumPy combinations.
-`requirements-*.txt` and `third_party.lock.json` are component/provenance records,
-not a single universally solvable lockfile. Never install every upstream's
-requirements into a shared training environment. This source release has not
+Use the extras in [pyproject.toml](../pyproject.toml) for Python packages
+and [third_party.lock.json](../third_party.lock.json) for upstream revisions.
+Install `.[sim]`, `.[motion]` and `.[reconstruction]` in their respective environments.
+This source release has not
 repeated a clean full-stack download/build/inference run.
 
 ## 3. Obtain pinned upstream checkouts
@@ -199,8 +200,8 @@ workflows do not import gsplat or require this environment.
 CPU or CUDA target in `.venv-map`, then:
 
 ```bash
-SAM2_BUILD_CUDA=0 .venv-map/bin/python -m pip install \
-  --no-build-isolation -r requirements-reconstruction.txt
+SAM2_BUILD_CUDA=0 .venv-map/bin/python -m pip install --no-build-isolation -e third_party/sam2
+.venv-map/bin/python -m pip install -e '.[reconstruction]'
 ```
 
 `SAM2_BUILD_CUDA=0` avoids building its optional CUDA extension; it is not a global
@@ -243,8 +244,7 @@ Set `motion_python` to this interpreter and `motion.device` to `cpu`. Keep
 registration in `vision_python` and registered hand/contact work in the contact
 environment above. The extra includes the runtime used by Ego Sim's inference
 wrapper; it does not install the upstream training or interactive viewer stack.
-The legacy `requirements-egohsi3r.txt` delegates to this same extra, so it no
-longer maintains a conflicting NumPy pin. Official model/detector checkpoints,
+Official model/detector checkpoints,
 MANO assets and upstream source remain separate required inputs.
 
 `motion` uses `opencv-python` as required by its detector; geometry/contact use

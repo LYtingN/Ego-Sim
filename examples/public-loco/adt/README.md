@@ -200,9 +200,8 @@ meshes, not a newly trained 3DGS background.
 
 The [motion installation](../../../docs/installation.md#4-install-the-selected-components)
 now uses a separate `motion` extra and a matching CPU Torch/TorchVision pair.
-`requirements-egohsi3r.txt` delegates to this extra. Fresh installation exposed
-missing `einops`, detector-checkpoint `dill` and model-checkpoint `omegaconf`;
-all are explicit dependencies. Inference disables automatic package installation.
+The extra includes `einops`, detector-checkpoint `dill` and model-checkpoint
+`omegaconf`. Inference disables automatic package installation.
 `workflow step/run` also returns a nonzero exit code for execution failure or
 evidence blockage while retaining its JSON diagnostics. A completed but rejected
 quality candidate is a separate outcome.
