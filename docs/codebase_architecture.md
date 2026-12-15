@@ -125,3 +125,31 @@ MUJOCO_GL=egl python -m ego_sim.viewer.asset_turntable path/to/asset.npz runs/my
 ```
 
 最后一条命令在同一视角并排渲染视觉网格和分色碰撞体，姿态以资产本地 Z 轴向上展示。回放、转台和深度一致性均不计入自由动力学或策略验收。
+
+## 从冻结回放构建可编辑的房间
+
+`world compose` 把 Aura 037 使用的 MJCF 构造器、碰撞分离、外观校正和穿透检查应用到已有相机及任务资产。外层 agent 检查拟合画面后，把房间布局、可复用物体、关节、取样范围和结构先验写在 [房间描述](../examples/interiors.json) 中。四个例子共享构造器。任意新场景仍需针对可见证据做布局与建模决策。旧的受管工作流、`world build` 和不指定新世界的回放都可单独使用。
+
+安装 `.[worlds]` 和 Noto Sans CJK 后，在拥有 [原始回放请求](../examples/point-review.json) 所列本地输入的环境运行。两个输出路径均须为新目录。
+
+```bash
+export MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
+python -m ego_sim world compose examples/interiors.json runs/rooms
+python -m ego_sim world verify runs/rooms/chair
+python -m ego_sim world replay runs/rooms/replay.json runs/rooms-review
+python -m ego_sim.worlds.episode_depth runs/rooms/replay.json chair \
+  runs/model-convergence-20261210-evaluation/manifest.json runs/rooms-depth
+```
+
+每个子目录中的 scene.xml 都可独立运行。保留同目录内的网格和纹理。进入 MuJoCo 后可切到 overview 相机，关闭几何组 0 查看房间剖面。第一视角比较始终显示完整几何。重放原动作另外依赖原始输入和 replay.json。
+
+| 模块 | 责任 |
+|---|---|
+| `worlds.builder`、`worlds.interior` | 构建房间和局部零件，保留指定资产与独立碰撞体。面板、网格排列与零件列表用米和弧度，箱体尺寸为全长。曲面椅背由一系列切向板和细肋近似。 |
+| `worlds.compose` | 读取校验后的场景，按锚点统一坐标，设置可自由移动的物体或被动铰链。对拟合视角渲染分割，排除轮廓边缘和补边，用 `worlds.palette.correction` 汇总每个表面的颜色残差。 |
+| `viewer.point_scene` | 把相机、物体和掌心变换到新世界。仅参考回放载入逐帧 qpos。铰链参考按秒线性插值。 |
+| `worlds.clearance`、`worlds.episode_depth` | 检查默认姿态下跨装配体的穿透。深度扫描保持原相机系中的输入和配对，在新世界坐标导出点云并对照同一时刻的仿真深度。 |
+
+房间描述中，`fit_episode`、`fit` 指定用于外观拟合的片段与采集编号。`anchor` 为源资产名，`retain` 列出继续使用的静态资产。附属零件可用 `attach` 绑定到已有运动体。局部零件依次给出位置、尺寸、颜色和可选复制参数。圆柱尺寸为半径和高度。纹理样本用拟合画面的四个像素角点定义，镜像平铺的区域属于先验。原始观测网格留在冻结包中。HOT3D 依赖数据集标注，冰箱继承先前的被动铰链。桌面与纸盒例子沿用已有的单目配准。
+
+`provenance.json` 记录输入、版本和假设，`appearance.json` 记录多视角颜色修正。启用 `settle` 的自由物体先执行两秒无控制积分，取静置后的初值装配。随后所有世界都独立执行两秒静置测试。漂移和超过 1 cm 的初始跨装配体穿透写入 checks.json。回放中仍可能发生穿透，静置检查不覆盖运动、手部接触或策略执行。打包时保持上游数据访问范围，私有采集及贴图不入库。

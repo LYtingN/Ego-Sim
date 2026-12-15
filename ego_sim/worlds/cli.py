@@ -88,7 +88,15 @@ def main():
     replay.add_argument("request", type=Path)
     replay.add_argument("output", type=Path)
     replay.add_argument("--preview", action="store_true")
+    author = sub.add_parser("compose", help="Build physical worlds from frozen replays and room descriptions")
+    author.add_argument("request", type=Path)
+    author.add_argument("output", type=Path)
     a = parser.parse_args()
+    if a.op == "compose":
+        from ego_sim.worlds.compose import compose
+
+        compose(a.request, a.output)
+        return
     if a.op == "replay":
         from ego_sim.viewer.point_review import review
 

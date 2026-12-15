@@ -1,0 +1,102 @@
+{"replays":"point-review.json", "scenes":{
+"chair": {
+  "fit_episode": "can-transfer-01",
+  "fit": [0,3,6,9,15,18,21,24,30,33,36,39,45,48,51,54,60,63,66,69],
+  "anchor": "table_0",
+  "retain": ["table_0","table_1","container_0"],
+  "observations": "RGB table registration. Fit-only desk views 01, 02, 03, 05–10, 12 and multi-view support on dark pixels near the seat. Origin at first table. Camera and can references frozen.",
+  "priors": "Desk heights 0.755 m and can mass 0.2 kg from bundle. Ribs, caster structure, storage, carpet, pleats, extent and unseen wall positions inferred. Static chair. No inferred points promoted to scan. The carpet repeats a rectified patch from capture 0. Drape depth informed by multi-view samples. Support feet and backrest bow are approximate.",
+  "orbit": {"eye":[-2.63,2.48,1.61],"target":[-0.05,0.48,-0.05],"fov":48},
+  "components": [
+    {"kind":"panel","name":"carpet","pos":[-0.65,0.7,-0.779],"size":[4.6,6.6,0.048],"color":"948c80","texture":"patch","repeat":[4.5,7],"capture":0,"quad":[[161,134],[231,134],[253,205],[133,205]]},
+    {"kind":"panel","name":"drape","pos":[0.792,0.7,0.52],"size":[0.045,6.6,2.55],"color":"1e344c"},
+    {"name":"folds","pos":[0.74,-2.52,0.52],"parts":[[[0,0,0],[0.044,2.54],"28415a",{"count":59,"step":[0,0.11,0],"collision":false}],[[0.006,0.049,0],[0.025,2.54],"16283c",{"count":58,"step":[0,0.11,0],"collision":false}]]},
+    {"kind":"panel","name":"return","pos":[-1.055,3.89,0.52],"size":[3.55,0.04,2.55],"color":"263d55","group":0},
+    {"kind":"panel","name":"wall","pos":[-1.055,-2.48,0.52],"size":[3.55,0.04,2.55],"color":"6d635e"},
+    {"kind":"panel","name":"end","pos":[-2.85,0.7,0.52],"size":[0.04,6.33,2.55],"color":"ddd2c3","group":0},
+    {"name":"cupboard","pos":[-0.02,-1.48,-0.755],"parts":[[[0,0,0.49],[0.47,0.42,0.97],"dadad4"],[[0,0.214,0.5],[0.446,0.014,0.91],"e7e8df",{"collision":false}],[[0.157,0.23,0.83],[0.055,0.022,0.012],"636e75",{"collision":false}]]},
+    {"name":"trolley","pos":[-0.63,-1.48,-0.755],"parts":[[[0,0,0.39],[0.59,0.43,0.77],"252930"],[[0,0.22,0.12],[0.55,0.02,0.19],"3c434c",{"count":3,"step":[0,0,0.225],"collision":false}],[[0,0.236,0.16],[0.13,0.018,0.014],"73777c",{"count":3,"step":[0,0,0.225],"collision":false}]]},
+    {"name":"partition","pos":[-0.38,2.45,-0.755],"parts":[[[0,0,0.69],[1.45,0.055,1.38],"bb9976"],[[0,-0.034,1.35],[1.47,0.018,0.03],"e6cab0",{"collision":false}]]},
+    {"kind":"seat","name":"chair","pos":[-0.235,0.143,-0.755],"size":[0.494,0.462,0.802],"seat":0.465,"bow":0.028,"colors":["15181c","27292d","abb2b6"]}
+  ]
+},
+"carton": {
+  "fit_episode": "carton-carry",
+  "fit": [0,1,3,4,5,6,8,9,10,11,13,14,15,16,18,19,20,21,23,24,25,26,28,29,30,31,33,34,35,36,38,39],
+  "anchor": "bin",
+  "retain": ["bin"],
+  "colors": {"bin":"383943"},
+  "observations": "EgoHumanoid RGB. Fixed bin frame and carried mesh, fit rays to tabletop at initial lower surface and floor from the recovered scan. Laptop, tissue pack, grid and neighboring container visible.",
+  "priors": "Floor -0.28 in bin frame. Lower skirt bridges mismatch between recovered floor and bin base. Desk, tile and lid dimensions, passive joint, materials and unseen extents inferred. Lid reference angles only for playback. Retain unmeasured mass from bundle. Initial carton pose settled under gravity. Repeated surface swatch from capture 0. Original movement retained even where it conflicts with the tabletop.",
+  "orbit": {"eye":[-1.88,-2.45,2.03],"target":[0.79,-0.67,0.43],"fov":51},
+  "hinges": [{"name":"lid","pos":[0,0.144,0.484],"axis":[-1,0,0],"limits":[0,1.88],"size":[0.417,0.302,0.029],"center":[0,-0.144,0],"color":"b6b19e","mass":0.27,"reference":[[48,0],[61,0],[61.5,0.7],[62.5,1.55],[67.5,1.59]]}],
+  "components": [
+    {"kind":"panel","name":"floor","pos":[0.5,-0.4,-0.304],"size":[6.1,5.6,0.048],"color":"565d73"},
+    {"kind":"grid","name":"tiles","pos":[-2.28,-2.94,-0.2796],"size":[0.503,0.503,0.0007],"step":[0.507,0.507],"count":[12,11],"colors":["39445d","666b7b"]},
+    {"kind":"panel","name":"far","pos":[0.52,2.24,0.94],"size":[5.82,0.04,2.44],"color":"c4b79c"},
+    {"kind":"panel","name":"side","pos":[3.46,-0.4,0.94],"size":[0.04,5.23,2.44],"color":"242633"},
+    {"kind":"panel","name":"edge","pos":[-2.49,-0.4,0.94],"size":[0.04,5.2,2.44],"color":"6e727c","group":0},
+    {"kind":"panel","name":"near","pos":[0.5,-3.1,0.94],"size":[5.9,0.04,2.44],"color":"a39b86","group":0},
+    {"kind":"panel","name":"plinth","pos":[0,0,-0.14],"size":[0.397,0.276,0.28],"color":"222228"},
+    {"name":"pedal","pos":[0,0,0],"parts":[[[0,-0.164,-0.24],[0.184,0.061,0.025],"adaea2"],[[0,-0.142,0.24],[0.07,0.005,0.12],"646366",{"collision":false}]]},
+    {"kind":"panel","name":"top","pos":[1.47,-1.347,0.354],"size":[0.919,1.53,0.04],"color":"b48958","texture":"patch","repeat":[2,3],"yaw":0.064,"capture":0,"quad":[[160,103],[273,111],[259,153],[151,128]]},
+    {"name":"stands","pos":[1.47,-1.347,-0.28],"parts":[[[-0.366,-0.68,0.307],[0.052,0.05,0.614],"303239",{"count":2,"step":[0,1.36,0],"collision":true}],[[0.366,-0.68,0.307],[0.052,0.05,0.614],"303239",{"count":2,"step":[0,1.36,0],"collision":true}]],"yaw":0.064},
+    {"name":"laptop","pos":[1.57,-1.36,0.374],"parts":[[[0,0,0.01],[0.237,0.33,0.02],"afb9ce"],[[0,0,0.021],[0.018,0.002],"36383e",{"collision":false}]],"yaw":0.04},
+    {"name":"tissues","pos":[1.775,-0.824,0.374],"parts":[[[0,0,0.038],[0.106,0.165,0.076],"b8c9b6"],[[0,0,0.084],[0.07,0.11,0.018],"f5f6ec",{"collision":false}]]},
+    {"name":"basket","pos":[0.84,0.22,-0.28],"parts":[[[0,0,0.026],[0.46,0.37,0.052],"141824"],[[-0.223,0,0.21],[0.014,0.37,0.37],"21212a",{"count":2,"step":[0.446,0,0],"collision":true}],[[0,-0.178,0.21],[0.43,0.014,0.37],"252832",{"count":2,"step":[0,0.356,0],"collision":true}],[[0,0,0.13],[0.42,0.33,0.154],"3b3943"],[[0.083,-0.05,0.285],[0.182,0.109,0.15],"9f79aa",{"yaw":0.23}],[[-0.118,0.041,0.266],[0.128,0.19,0.11],"bdb3ac"]]},
+    {"name":"screen","pos":[2.06,-1.28,-0.28],"parts":[[[0,0,0.835],[0.06,2.49,1.67],"1a1c25"]]},
+    {"name":"frame","pos":[1.994,-1.28,-0.28],"parts":[[[0,0,0.12],[0.025,2.5,0.025],"0e1119",{"count":2,"step":[0,0,0.19],"collision":true}],[[0,-1.21,0.215],[0.021,0.018,0.189],"121720",{"count":15,"step":[0,0.171,0],"collision":false}]]}
+  ],
+  "settle": ["prop"]
+},
+"mug": {
+  "fit_episode": "clip",
+  "fit": [0,4,8,16,20,24,28,36,40,44,48,56,60,64,68,76,80,84,88,96,100,104,108,116,120,124,128,136,140,144,148],
+  "anchor": "table",
+  "retain": ["keyboard","glasses","mouse","holder"],
+  "colors": {"prop":"f3eee4","vase":"eeebec","keyboard":"5d6167","glasses":"16151a","mouse":"d4d4cc","holder":"272331"},
+  "observations": "HOT3D calibrated fixture with supplied meshes, object, hand and camera references. RGB shows keyboard, black display, aluminum racks, cables and stands. Preserve original task identities, sizes and tracks.",
+  "priors": "Desktop extended under the keyboard. Monitor, lighting rig, keys, rack dimensions and unseen walls inferred. Mug and vase use source masses, no liquid. No left palm estimate. Small writing implements are static decoration. No fluid or hand model.",
+  "orbit": {"eye":[1.04,1.26,0.96],"target":[0,-0.2,0.235],"fov":48},
+  "components": [
+    {"kind":"panel","name":"floor","pos":[0,0,-0.78],"size":[3.8,4,0.04],"color":"3e414a"},
+    {"kind":"panel","name":"back","pos":[0,-1.46,0.45],"size":[3.6,0.07,2.42],"color":"777f8b"},
+    {"kind":"panel","name":"left","pos":[-1.72,0.1,0.45],"size":[0.05,3,2.42],"color":"494c55"},
+    {"kind":"panel","name":"right","pos":[1.72,0.1,0.45],"size":[0.05,3,2.42],"color":"5e626c","group":0},
+    {"kind":"panel","name":"near","pos":[0,1.5,0.45],"size":[3.3,0.05,2.42],"color":"444651","group":0},
+    {"kind":"panel","name":"oak","pos":[0.01,0,-0.014],"size":[0.74,0.82,0.028],"color":"be945f","texture":"wood"},
+    {"name":"feet","pos":[0,0,-0.76],"parts":[[[-0.308,-0.34,0.366],[0.036,0.036,0.732],"232832",{"count":2,"step":[0,0.68,0],"collision":true}],[[0.308,-0.34,0.366],[0.036,0.036,0.732],"232832",{"count":2,"step":[0,0.68,0],"collision":true}]]},
+    {"name":"display","pos":[0.114,-0.734,0.578],"parts":[[[0,0,0],[0.669,0.044,0.396],"13141a"],[[0,0.024,0],[0.639,0.006,0.366],"202129",{"collision":false}],[[0,-0.025,-0.33],[0.043,0.054,0.33],"22212a"],[[0,-0.008,0.222],[0.06,0.05,0.039],"171924"],[[0,0.022,0.224],[0.014,0.02],"454852",{"axis":"y","collision":false}]]},
+    {"name":"rack","pos":[0,-0.9,-0.76],"parts":[[[-0.735,0,0.964],[0.042,0.042,1.928],"1d222b",{"count":2,"step":[1.47,0,0],"collision":true}],[[0,0,0.89],[1.45,0.041,0.056],"1f2129",{"count":2,"step":[0,0,0.662],"collision":true}],[[0,0.029,0.884],[1.445,0.011,0.009],"8a909b",{"collision":false}],[[-0.512,0,1.605],[0.069,0.061,0.072],"171721",{"count":4,"step":[0.343,0,0],"collision":false}],[[-0.512,0.037,1.605],[0.019,0.027],"393d47",{"count":4,"step":[0.343,0,0],"collision":false,"axis":"y"}]]},
+    {"name":"cables","pos":[0,-0.935,0.01],"parts":[[[0.22,0,0.49],[0.006,0.82],"252731",{"count":3,"step":[0.018,0.01,0],"collision":false}]]},
+    {"name":"side-rack","pos":[-0.554,-0.21,-0.76],"parts":[[[0,0,0.775],[0.053,0.053,1.55],"191d25"],[[0,0,1.052],[0.08,0.67,0.054],"22242a"],[[0,-0.14,0.91],[0.087,0.145,0.246],"181a21"]]},
+    {"kind":"grid","name":"keys","pos":[-0.232,0.021,0.018],"size":[0.016,0.016,0.004],"step":[0.019,0.019],"count":[18,6],"colors":["39373a","414046"]},
+    {"kind":"panel","name":"ceiling","pos":[0,0,1.65],"size":[3.4,2.8,0.02],"color":"7c8283","group":0},
+    {"name":"pens","pos":[0.215,-0.33,0.005],"parts":[[[0.002,-0.007,0.12],[0.003,0.109],"b3c4cb",{"count":4,"step":[0.005,0.006,0],"collision":false}],[[-0.012,0,0.099],[0.005,0.119],"212129",{"collision":false}]]},
+    {"name":"rack-crossbar","pos":[0,-0.87,1.05],"parts":[[[0,0.003,0],[1.52,0.042,0.038],"8b929e"],[[-0.73,0.39,0.001],[0.044,0.81,0.04],"969ba1",{"count":2,"step":[1.46,0,0],"collision":true}]]}
+  ]
+},
+"fridge": {
+  "fit_episode": "open-fridge",
+  "fit": [0,1,3,4,5,6,8,9,10,11,13,14,15,16,18,19,20,21,23,24,25,26,28,29,30,31,33,34,35,38,39],
+  "observations": "EgoHumanoid-V2 RGB. Reuse assembly-03 passive fridge and camera registration. Frames 32 and 36 excluded. Visible rear storage, dark side divider, truss, industrial gray and tan floor tiles.",
+  "priors": "Keep cabinet, hinge, reference, friction and existing support collisions unchanged. Panel and tile dimensions, storage depth, far boundaries and lighting inferred. Low rail and rear stop have existing colliders. Decorative shelf trim and energy label only. Extra trim has no collision or inertia.",
+  "orbit": {"eye":[-2.23,-2.59,1.88],"target":[-0.11,-0.18,0.85],"fov":52},
+  "components": [
+    {"kind":"grid","name":"tiles","pos":[-2.205,-2.416,0.00035],"size":[0.583,0.583,0.0007],"step":[0.588,0.588],"count":[6,7],"colors":["896949","524e53"]},
+    {"kind":"panel","name":"skirting","pos":[-0.7,-0.61,-0.018],"size":[3.6,4.2,0.036],"color":"3b3332","collision":false},
+    {"kind":"panel","name":"room","pos":[-0.78,1.347,1.29],"size":[3.44,0.052,2.58],"color":"efbe93","collision":false},
+    {"kind":"panel","name":"divider","pos":[0.97,-0.13,1.16],"size":[0.064,1.2,2.32],"color":"221d1d","collision":false},
+    {"kind":"panel","name":"side","pos":[-2.455,-0.59,1.18],"size":[0.06,3.8,2.36],"color":"704f3e","group":0},
+    {"kind":"panel","name":"near","pos":[-0.72,-2.64,1.18],"size":[3.4,0.06,2.36],"color":"8e6e54","group":0},
+    {"name":"storage","pos":[-1.65,1.245,0.56],"parts":[[[0,0,0.35],[1.042,0.11,1.655],"a26c42"],[[-0.252,-0.061,0.35],[0.491,0.021,1.63],"c98b55",{"count":2,"step":[0.503,0,0],"collision":false}],[[-0.055,-0.089,0.35],[0.02,0.038,0.086],"6d5140",{"count":2,"step":[0.115,0,0],"collision":false}],[[1.13,0,0.35],[0.905,0.11,1.655],"b99756"]]},
+    {"name":"rail","pos":[-0.8,0.85,0.095],"parts":[[[0,0,-0.062],[3.25,0.123,0.022],"352628",{"count":2,"step":[0,0,0.126],"collision":false}],[[-1.52,-0.062,0],[0.021,0.019,0.199],"31272a",{"count":21,"step":[0.152,0,0],"collision":false}],[[-1.596,0,1.103],[0.042,0.042,2.2],"292226",{"count":3,"step":[1.575,0,0],"collision":false}]]},
+    {"name":"stanchions","pos":[0.902,-0.13,0],"parts":[[[0,-0.61,1.13],[0.027,2.26],"251e21",{"count":2,"step":[0,1.2,0],"collision":true}],[[0,-0.61,0.017],[0.063,0.034],"625348",{"count":2,"step":[0,1.2,0],"collision":false}]]},
+    {"kind":"panel","name":"ceiling","pos":[-0.7,-0.61,2.51],"size":[3.55,4.15,0.04],"color":"deb998","group":0},
+    {"kind":"panel","name":"east","pos":[1.06,-0.59,1.22],"size":[0.048,3.8,2.44],"color":"30211c"},
+    {"name":"upper-truss","pos":[-0.8,0.85,0.04],"parts":[[[-1.55,-0.036,0],[0.021,0.018,0.19],"251f22",{"count":21,"step":[0.152,0,0],"collision":false}]]},
+    {"name":"facade","pos":[0,0,0],"parts":[[[0,-0.042,1.368],[0.689,0.006,0.009],"765944",{"collision":false}],[[0.304,-0.043,1.283],[0.068,0.003,0.019],"d39b45",{"count":3,"step":[0,0,-0.052],"collision":false}],[[0,-0.043,1.286],[0.092,0.002,0.012],"ada098",{"collision":false}]],"attach":"door"},
+    {"name":"shelf-fascia","pos":[0,-0.265,0],"parts":[[[0,0,0.249],[0.641,0.018,0.029],"ada197",{"count":4,"step":[0,0,0.263],"collision":false}],[[0,0.001,0.339],[0.63,0.014,0.016],"a1988a",{"count":4,"step":[0,0,0.263],"collision":false}]],"attach":"cabinet"}
+  ]
+}
+}}

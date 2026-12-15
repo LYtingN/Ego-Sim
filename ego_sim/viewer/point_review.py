@@ -172,7 +172,12 @@ def render(s, view, dest, preview=False):
             s.model.cam_sensorsize[cam.id][:] = 0
             lens_view(cam, eye, view["target"], angle, view.get("up", [0, 0, 1]))
             mj.mj_camlight(s.model, s.data)
-            orbit.update_scene(s.data, camera="ego", scene_option=s.options)
+            outside_options = mj.MjvOption()
+            outside_options.geomgroup[:] = s.options.geomgroup
+            outside_options.sitegroup[:] = s.options.sitegroup
+            if view.get("cutaway"):
+                outside_options.geomgroup[0] = 0
+            orbit.update_scene(s.data, camera="ego", scene_option=outside_options)
             img = orbit.render()
             s.model.cam_sensorsize[cam.id][:] = old_size
             cam.fovy[:] = old_fovy
@@ -241,6 +246,19 @@ def slug(name):
 
 
 def snapshot(base, view):
+    result = source_snapshot(base, view)
+    if "world" in view:
+        from ego_sim.worlds.cli import verify
+
+        world = (base / view["world"]).resolve()
+        artifacts = verify(world)
+        if read_json(world / "provenance.json")["source"] != result:
+            raise ValueError("Authored world and replay refer to different sources")
+        result = dict(source=result, world=artifacts)
+    return result
+
+
+def source_snapshot(base, view):
     if "bundle" in view:
         root = (base / view["bundle"]).resolve()
         digest = sha256(root / "bundle.json")
@@ -264,7 +282,7 @@ def review(request, output, preview=False):
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("Expected unique scenes")
     for view in views:
-        for key in ("bundle", "scene", "environment"):
+        for key in ("bundle", "scene", "environment", "world"):
             if key in view:
                 root = (base / view[key]).resolve()
                 if output.resolve().is_relative_to(root.parent if key == "scene" else root):
@@ -290,7 +308,8 @@ def review(request, output, preview=False):
             path = f"{sid}/{name}"
             print(path, flush=True)
             label = view["label"] + (f"   {name}" if len(episodes) > 1 else "")
-            metrics = render(PointScene(folder, env), dict(view, label=label), output / path, preview)
+            authored = (base / view["world"]).resolve() if "world" in view else None
+            metrics = render(PointScene(folder, env, authored), dict(view, label=label), output / path, preview)
             rows.append(dict(path=path, label=label, **metrics))
         if before != snapshot(base, view):
             raise ValueError(f"Source changed during replay: {sid}")

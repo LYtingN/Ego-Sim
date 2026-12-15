@@ -67,7 +67,7 @@ def mesh_replay(folder, cfg, episode):
 class PointScene:
     """Visual-only replay copy. Dynamic simulation remains a separate experiment."""
 
-    def __init__(self, folder, environment=None):
+    def __init__(self, folder, environment=None, authored=None):
         self.folder = Path(folder)
         self.cfg = cfg = read_json(self.folder / "scene.json")
         self.episode = e = read_npz(self.folder / "episode.npz")
@@ -84,11 +84,32 @@ class PointScene:
                 and np.allclose(ref["intrinsic"], self.lens, atol=1e-4, rtol=0)
             ):
                 raise ValueError("Camera binding mismatch between MJCF and episode")
-            self.model = mj.MjModel.from_xml_path(str(environment / "scene.xml"))
+            self.model = mj.MjModel.from_xml_path(str((authored or environment) / "scene.xml"))
             self.actors = {}
             self.qpos = ref["qpos"]
             if self.qpos.shape != (len(e["t"]), self.model.nq):
                 raise ValueError("Invalid joint timeline")
+        elif authored:
+            self.model = mj.MjModel.from_xml_path(str(authored / "scene.xml"))
+            binding = read_json(authored / "binding.json")
+            world = np.array(binding["world_from_source"])
+            self.actors = {}
+            self.qpos = np.tile(self.model.qpos0, (len(e["t"]), 1))
+            tracks = {"prop": contact(self.folder, cfg, e)}
+            for item in cfg["physical_scene"].get("moving_objects", []):
+                tracks[item["name"]] = actor_poses(e, item, e["t"])
+            for key, track in tracks.items():
+                poses = world @ track
+                ok = np.isfinite(poses).all((1, 2))
+                offset = int(self.model.joint(key + "-joint").qposadr[0])
+                self.qpos[~ok, offset + 2] = -100.0
+                self.qpos[ok, offset : offset + 3] = poses[ok, :3, 3]
+                self.qpos[ok, offset + 3 : offset + 7] = Rotation.from_matrix(poses[ok, :3, :3]).as_quat(
+                    scalar_first=True
+                )
+            for key, pairs in binding["hinges"].items():
+                ts, angles = np.array(pairs).T
+                self.qpos[:, self.model.joint(key).qposadr[0]] = np.interp(e["t"], ts, angles)
         else:
             self.model, self.actors = mesh_replay(self.folder, cfg, e)
         self.cameras = world @ e["camera"] @ CV_GL

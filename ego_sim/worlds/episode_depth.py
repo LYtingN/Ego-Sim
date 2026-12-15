@@ -49,7 +49,8 @@ def depth_check(scene, mode, output):
         image, valid = reference_frame(scene, key, mode)
         image[~valid] = 0
         colors.append(cv2.warpPerspective(image, warp, size))
-    z, votes = estimate(colors, cameras, k)
+    # Keep the sweep in the original camera frame so rotating an assembly cannot change support.
+    z, votes = estimate(colors, scene.episode["camera"][ids], k)
     data = {key: [] for key in ("xyz", "rgb", "capture", "votes", "error", "geom")}
     far = scene.model.stat.extent * scene.model.vis.map.zfar
     with mj.Renderer(scene.model, scene.h, scene.w) as renderer:
@@ -112,6 +113,9 @@ def run(request, scene_id, manifest, output):
     bundle = (base / view["bundle"]).resolve()
     if output.resolve().is_relative_to(bundle):
         raise ValueError("Keep depth diagnostics outside source")
+    authored = (base / view["world"]).resolve() if "world" in view else None
+    if authored and output.resolve().is_relative_to(authored):
+        raise ValueError("Keep diagnostics outside authored scene")
     before = snapshot(base, view)
     split_sha = sha256(manifest)
     allowed = fit_ids(read_json(manifest))
@@ -125,7 +129,9 @@ def run(request, scene_id, manifest, output):
         name = slug(row["id"])
         print(name, flush=True)
         report[name] = depth_check(
-            PointScene(bundle / row["scene"]), view.get("source_preprocessing"), output / f"{name}.npz"
+            PointScene(bundle / row["scene"], authored=authored),
+            view.get("source_preprocessing"),
+            output / f"{name}.npz",
         )
         print(report[name]["overlap"], flush=True)
     if before != snapshot(base, view) or split_sha != sha256(manifest):
