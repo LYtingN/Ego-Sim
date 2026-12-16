@@ -2,7 +2,7 @@
 
 从第一视角视频和多视角照片构建可编辑的 MuJoCo 场景，回放手与物体的运动，导出 G1 / Dex3 参考轨迹。
 
-[快速开始](docs/guide.md#快速开始) · [使用自己的数据](docs/guide.md#用自己的场景运行) · [架构](docs/codebase_architecture.md) · [Aura 037](examples/agent037/README.md)
+[快速开始](docs/guide.md#快速开始) · [使用自己的数据](docs/guide.md#用自己的场景运行) · [架构](docs/codebase_architecture.md)
 
 ## 桌间搬罐
 

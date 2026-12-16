@@ -73,7 +73,7 @@ geometry are unfinished. The carton can deform, while this model is rigid.
 G1 export preserves the repaired contact center but does not validate Dex3
 contact or whole-body control. This recipe retains the existing scientific
 parameters and thresholds; it must not be used to reset repair budgets. See
-[recorded results](../../../docs/public_loco_resources.md).
+[dataset overview](../README.md).
 
 ## Add observed background from the video
 

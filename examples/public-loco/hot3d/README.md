@@ -107,7 +107,7 @@ signed penetration for the open visual scan, and no independent recording.
 The recipe reproduces the final scientific configuration (candidate 3/3); do not
 relax its thresholds or add another fitting candidate to make it pass. Inspect
 native comparison images before submitting a hash-bound workflow review. See
-[results and remaining evidence](../../../docs/public_loco_resources.md).
+[dataset overview](../README.md).
 
 For a changed configuration, use a fresh fork according to the
 [workflow protocol](../../../docs/agent_workflow.md). Do not overwrite frozen

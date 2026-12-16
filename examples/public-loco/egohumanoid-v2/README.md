@@ -94,4 +94,4 @@ The earlier 384/SIFT candidate had cameras but no hand scale; a 512/SIFT trial
 was unlocalized at the first frame. Camera-only output preserves missing hands,
 and entirely unlocalized batches report `insufficient_evidence` before export.
 Use `--until motion` or `--until assembly` for component inspection. See the
-[executed results and limitations](../../../docs/public_loco_resources.md).
+[dataset overview](../README.md).

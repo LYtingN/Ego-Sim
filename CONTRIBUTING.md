@@ -65,4 +65,16 @@ before/after comparisons only when you have permission to share their contents.
 An automatic pass and a visual acceptance are separate results. Keep failed
 checks visible and describe which claims remain unverified.
 
-See [adding an operation or an asset](docs/extending.md) for implementation and review steps.
+## Extending the project
+
+**Workflow operations.** Declare dependencies and runtime in `workflow/catalog.py`.
+Validate requests in `requests.py` and bind input files in `sources.py`. Use fixed
+argument lists in `commands.py`. Write to a fresh operation directory, retain
+failure logs and use the existing diagnostics and review checks. Test missing
+inputs, stale hashes, compatibility with frozen catalogs and a fresh fork.
+
+**Asset types.** Start with a `compound` or `mesh`. For a new procedural shape,
+update `geometry/parametric.py` and `geometry/assets.py`. Specify metres and kg,
+record observed and inferred parts, and keep visuals separate from numbered
+convex colliders. Validate with `mesh_summary`, test placement and rejection of
+unsupported requests, and update the [support matrix](docs/codebase_architecture.md#物体支持矩阵).
