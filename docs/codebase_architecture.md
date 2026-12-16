@@ -54,7 +54,7 @@
 
 新快照递归保存包目录和相对路径哈希。执行旧运行时，使用旧快照的命令构造器，不改写旧源文件或证据。根目录的 `reference_gallery.py` 仅兼容已导出且不可修改的 demo 启动脚本；新导出使用统一 CLI。
 
-重复的旧罐子拟合、摆放修复、视频注册入口和早期预览器已移除。保留完整 pipeline 所需的拟合、独立验证和来源检查；没有将验收判断合并进优化目标。CI 使用编译、CLI 检查和标准库 unittest，覆盖 retarget 几何、逐视频失败隔离、候选依赖绑定与组装时原轨迹不变。
+重复的旧罐子拟合、摆放修复、视频注册入口和早期预览器已移除。拟合、独立验证和来源检查各自执行。[本地检查](../CONTRIBUTING.md#checks)包括编译、CLI 检查和标准库 unittest，覆盖 retarget 几何、逐视频失败隔离、候选依赖绑定与组装时原轨迹不变。
 
 场景构建参考 [Real2Worlds2Real](https://github.com/real2worlds2real/real2worlds2real/blob/main/end_to_end/docs/reconstruction.md) 的资产构建、组装、对照修复分工。`geometry/parametric.py` 构建局部资产，`kind: "reconstruction"` 通过 `geometry/object_reconstruction.py` 用固定相机和物体参考拟合有界 visual hull、投影可见纹理并保留原碰撞体；`geometry/assembly.py` 将资产放入已有坐标系并保留运动；`validation/assembly.py` 以固定源相机评估逐实例掩码。已有参数化模型和独立拟合网格共用同一构建清单，旧罐子场景导出及专用家具拟合入口已移除。新运行冻结操作目录及 Blender 导出脚本，旧运行保持原操作依赖。房间参数全部留在请求里；没有新调度框架。`workflow/plan.py` 将候选构建、质量验收和最终交付分开，支持一次运行推进并导出。一个片段缺少配准证据不会丢弃其他片段，完整请求清单及失败原因继续保留。
 

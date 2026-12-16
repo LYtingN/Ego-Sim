@@ -47,8 +47,9 @@ python3.11 -m venv .venv-map
 
 No checkpoint or GPU is needed. `models` reporting `ready: false` is expected
 before weights are installed; the command inventories files, not neural runtime
-health. CI builds a source archive, installs its `geometry,captures,robot` extras and
-runs the tests from the unpacked archive. This also checks the shipped examples.
+health. The [local test instructions](../CONTRIBUTING.md#checks) cover building
+a source archive, installing its `geometry,captures,robot` extras and running
+tests from the unpacked archive.
 
 ## 2. Separate runtime environments
 

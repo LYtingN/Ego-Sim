@@ -137,8 +137,8 @@ matches. The 169-file bundle is self-contained; G1 export has 90 valid frames an
 zero grasp-center alignment error. Quality acceptance stays false for the same
 documented failures. Inspect `demo/movies/clip.mp4` and `installation-evidence/`.
 
-The clean contact environment runs 129 tests (127 pass, two optional tests skip).
-The smaller geometry/capture CI environment runs the same suite (122 pass, seven
-optional tests skip). Native contact/rendering was exercised separately by this
-real run. Both execute the unpacked source distribution, including the shipped
-recipe documentation.
+At the time of this run, the clean contact environment passed 127 of 129 tests
+and skipped two optional tests. The smaller geometry/capture environment passed
+122 and skipped seven. Both used the unpacked source distribution, including
+the shipped recipe documentation. This real run exercised native contact and
+rendering separately.

@@ -20,14 +20,16 @@ before changing reconstruction behavior.
 
 ## Checks
 
-Run from a clean checkout in a fresh Python 3.11 environment. CI checks the
-unpacked source distribution, including test fixtures, without checkpoints,
-private recordings or a GPU. Verbose output identifies optional tests
-that need a separate runtime.
+Run the checks locally from a clean checkout in a fresh Python 3.11 environment.
+The commands below test the unpacked source distribution, including fixtures,
+without checkpoints, private recordings or a GPU. Verbose output identifies
+optional tests that need a separate runtime.
 
 ```bash
 work=$(mktemp -d)
-python -m pip install build
+python -m pip install build ruff==0.17.6
+ruff check ego_sim scripts tests examples/synthetic examples/agent037
+ruff format --check ego_sim scripts tests examples/synthetic examples/agent037
 python -m build --sdist --outdir "$work/dist"
 mkdir "$work/source"
 tar -xzf "$work"/dist/ego_sim-*.tar.gz --strip-components=1 -C "$work/source"
@@ -46,6 +48,9 @@ python -m ego_sim workflow catalog
 python -m ego_sim workflow catalog --pipeline surface_contact
 python -m ego_sim workflow catalog --pipeline assembly
 ```
+
+For a CPU test of both editable worlds, follow the [synthetic quick start](README.md#快速开始)
+in a separate simulation environment.
 
 For geometry/simulation changes, use a prepared environment as described in
 [installation](docs/installation.md). Verify an existing bundle without editing

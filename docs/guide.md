@@ -467,7 +467,7 @@ docs/                       安装、架构及 agent 协议
 
 ## 检查与当前验证范围
 
-公开 CI 在 Python 3.11 中构建源码包，核对测试文件和固定样本，再从解包目录安装并运行全部 unittest。它不下载模型或录制数据。用干净环境从源码包复现的步骤见 [贡献指南](../CONTRIBUTING.md#checks)。在已有开发环境里可直接运行以下检查。
+按[贡献指南](../CONTRIBUTING.md#checks)在本地使用 Python 3.11 构建源码包，核对测试文件和固定样本，再从解包目录安装并运行全部 unittest。此过程无需下载模型或录制数据。在已有开发环境里可直接运行以下检查。
 
 ```bash
 python -m pip install -e '.[geometry,captures,robot]'
