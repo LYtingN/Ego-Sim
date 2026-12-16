@@ -13,7 +13,7 @@ ACCESS = {
     "SAM 3": "Request gated access at https://huggingface.co/facebook/sam3 and follow docs/object_model_adapters.md.",
 }
 INSTALL = {
-    "sim_python": "Follow README Quick Start to install the sim extra and Mesa EGL.",
+    "sim_python": "Follow the quick start in docs/guide.md to install the sim extra and Mesa EGL.",
     "hand_python": "Install the contact extra with CPU Torch and set hand_python to that interpreter.",
     "vision_python": "Install the geometry extra and segmentation dependencies from docs/installation.md.",
     "photo_python": "Install pinned Pi4 and FlexGEMM on the CUDA inference host.",

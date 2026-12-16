@@ -49,7 +49,7 @@ python -m ego_sim workflow catalog --pipeline surface_contact
 python -m ego_sim workflow catalog --pipeline assembly
 ```
 
-For a CPU test of both editable worlds, follow the [synthetic quick start](README.md#快速开始)
+For a CPU test of both editable worlds, follow the [synthetic quick start](docs/guide.md#快速开始)
 in a separate simulation environment.
 
 For geometry/simulation changes, use a prepared environment as described in

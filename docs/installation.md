@@ -13,7 +13,7 @@ Run `python -m ego_sim models --preflight TIER` from an editable checkout. Use `
 
 ### Tier 1 · Synthetic transfer
 
-Use the [README quick start](../README.md#快速开始) with one CPU environment. Activate it and run `python -m ego_sim models --preflight synthetic`. Without a profile this probes the active interpreter. No upstream checkout, model or dataset is required. The four videos and their G1 references exercise only the calibrated, kinematic endpoint.
+Use the [quick start](guide.md#快速开始) with one CPU environment. Activate it and run `python -m ego_sim models --preflight synthetic`. Without a profile this probes the active interpreter. No upstream checkout, model or dataset is required. The four videos and their G1 references exercise only the calibrated, kinematic endpoint.
 
 ### Tier 2 · Public examples
 

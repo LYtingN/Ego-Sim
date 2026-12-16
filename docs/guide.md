@@ -1,6 +1,6 @@
 # Ego Sim 使用手册
 
-[返回首页](../README.md) · [CPU 快速开始](../README.md#快速开始) · [演示说明](demos/README.md)
+[返回首页](../README.md) · [快速开始](#快速开始) · [演示说明](demos/README.md)
 
 项目展示名为 **Ego Sim**，Python 包名保持 `ego_sim`。适合将一个静态场景的多张照片、多个任务视频整理为可检查、可迭代、可在 mjlab 中回放的重建结果。
 
@@ -117,11 +117,12 @@ flowchart TD
 
 ## 快速开始
 
-下面使用完整分辨率和两次人工审阅。只想跑自动检查和生成可编辑场景，可先用[首页的精简流程](../README.md#快速开始)。
+用合成录制演示圆柱和带把手物体的搬运，无需模型权重或私人素材。完成环境安装后，选择[生成可编辑场景](#生成可编辑场景)或[完整审阅流程](#完整审阅流程)。
 
-在 Linux x86-64 上用 Python 3.11、[uv](https://docs.astral.sh/uv/) 和 Mesa EGL 运行双支撑面搬运。Ubuntu 需要 `libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglib2.0-0`。生成器创建圆柱和有把手的非凸物体。无需 GPU、权重、私有素材、MANO 或 Blender。首次安装及 CPU 编译可能需要数分钟。以下命令使用 Bash 和新目录，从源码仓库根目录执行脚本。
+在 Linux x86-64 上使用 Python 3.11、Bash 和 [uv](https://docs.astral.sh/uv/)。Ubuntu 需要 Mesa EGL 和中文字体。请在源码目录安装，配置和示例随源码提供。
 
 ```bash
+sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libglib2.0-0 fonts-noto-cjk
 git clone https://github.com/LYtingN/Ego-Sim.git
 cd Ego-Sim
 uv venv --python 3.11 .venv-sim
@@ -130,6 +131,39 @@ uv pip install --torch-backend cpu -e '.[sim]'
 export CUDA_VISIBLE_DEVICES="" MUJOCO_GL=egl EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
 python -m ego_sim models --preflight synthetic
+```
+
+### 生成可编辑场景
+
+在同一终端运行下面的命令。首次 CPU 编译可能需要几分钟。再次运行时请更换 `out` 目录。
+
+```bash
+out=runs/public
+python examples/synthetic/generate.py "$out" --small
+python examples/synthetic/fit.py "$out"
+python -m ego_sim plan run "$out/plan.json"
+python examples/synthetic/score.py "$out"
+python -m ego_sim world compose "$out/worlds.json" "$out/worlds"
+python -m ego_sim world verify "$out/worlds/cylinder"
+python -m ego_sim world verify "$out/worlds/handle"
+python -m ego_sim world replay "$out/worlds/replay.json" "$out/replay"
+```
+
+打开 **`runs/public/replay/index.html`** 对照四段录制。合成数据只有右手关键点，左掌缺失是预期结果。
+
+| 想检查什么 | 在 `runs/public/` 下打开 |
+|---|---|
+| 可编辑场景、视觉网格与碰撞体 | `worlds/handle/scene.xml` 或 `worlds/cylinder/scene.xml`，保留同目录的网格与纹理 |
+| 初始穿透、自由静置漂移和几何来源 | 各场景的 `checks.json` 和 `provenance.json` |
+| 位姿误差、三点轨迹和机器人参考 | `errors.json`、`replay/handle/handle-validation/points.csv` 和 `g1/` |
+
+精简流程只运行自动检查。评分打印 `Scoped acceptance: False` 表示候选尚未经过人工审阅。`world verify` 校验产物哈希。完整的两次视觉审阅见[完整审阅流程](#完整审阅流程)。
+
+### 完整审阅流程
+
+在上方环境中用新目录生成完整分辨率的样例，分别审阅装配和轨迹。
+
+```bash
 out=runs/synthetic
 python examples/synthetic/generate.py "$out"
 ```

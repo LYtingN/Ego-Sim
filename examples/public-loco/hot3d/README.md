@@ -8,7 +8,7 @@ fixture, not RGB reconstruction or a locomotion benchmark; use
 
 ## CPU setup from a fresh checkout
 
-Run these commands from the repository root on Linux with the [quick start](../../../README.md#快速开始) system libraries and uv. Review the [HOT3D terms](https://www.projectaria.com/datasets/hot3d/license/) and [upstream licenses](../../../THIRD_PARTY_NOTICES.md) before downloading. Request [MANO](https://mano.is.tue.mpg.de/) separately and place the licensed right-hand model in `models/mano/MANO_RIGHT.pkl`. If you have the synthetic environment, inspect missing items immediately, before installing either extra environment or downloading any data.
+Run these commands from the repository root on Linux with the [quick start](../../../docs/guide.md#快速开始) system libraries and uv. Review the [HOT3D terms](https://www.projectaria.com/datasets/hot3d/license/) and [upstream licenses](../../../THIRD_PARTY_NOTICES.md) before downloading. Request [MANO](https://mano.is.tue.mpg.de/) separately and place the licensed right-hand model in `models/mano/MANO_RIGHT.pkl`. If you have the synthetic environment, inspect missing items immediately, before installing either extra environment or downloading any data.
 
 ```bash
 .venv-sim/bin/python -m ego_sim models --preflight public

@@ -1,6 +1,6 @@
 # Calibrated CPU transfer
 
-Follow the [quick start](../../README.md#快速开始). Each of the two object types has separate fit and validation captures with different paths. The generator writes calibrated RGB, masks, keypoints, motion events, independent convex parts, and an isolated truth directory. The handled object is a solid rectangular body with an open grip, without a liquid cavity. The synthetic hand is a keypoint occluder with placeholder finger rotations.
+Follow the [quick start](../../docs/guide.md#快速开始). Each of the two object types has separate fit and validation captures with different paths. The generator writes calibrated RGB, masks, keypoints, motion events, independent convex parts, and an isolated truth directory. The handled object is a solid rectangular body with an open grip, without a liquid cavity. The synthetic hand is a keypoint occluder with placeholder finger rotations.
 
 A fixed seed controls camera translation and rotation noise and one-pixel mask boundary perturbations. See inputs.json and the requests for the amplitudes. Source masks use independently rasterized parts. The cylinder uses the existing upright fitter and the handled object uses the general mesh fitter. Each capture is inferred independently from its own non-held measurements. No fit is transferred between videos. Three image times in each capture are withheld entirely from estimation and checked by the native assembly renderer. The planning stage checks geometry and timing. The final score loads truth only after both predictions and the G1 delivery exist. It reports all frames, including interpolated times. Rotation uses full SO(3) distance, including unobservable cylinder yaw.
 
@@ -8,7 +8,7 @@ The CLI runs assembly and task trajectory workflows from the estimated calibrate
 
 ## Editable worlds
 
-Run the [CPU quick start](../../README.md#快速开始) to build both shapes from scratch.
+Run the [CPU quick start](../../docs/guide.md#快速开始) to build both shapes from scratch.
 For an existing, complete synthetic bundle produced by this version, use fresh output directories.
 
 ```bash
